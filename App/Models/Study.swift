@@ -51,6 +51,13 @@ enum Validation {
   }
 }
 
+struct Usage: Codable, Hashable {
+  let de, tr, en, easy: String
+  func translation(_ language: String) -> String {
+    language == "EN" ? en : language == "DE" ? easy : tr
+  }
+}
+
 struct Card: Codable, Identifiable, Hashable {
   var word: String
   var tr: String
@@ -59,6 +66,33 @@ struct Card: Codable, Identifiable, Hashable {
   var example = ""
   var forms = ""
   var chunks = ""
+  var sentences: [Usage]?
+  var context: String?
+  var usages: [Usage] { sentences ?? Lexicon.all.first(where: { $0.id == id })?.sentences ?? [] }
+  var isVerb: Bool {
+    article == nil && (forms.contains(" · hat ") || forms.contains(" · ist "))
+  }
+  var plural: String? {
+    article == nil ? nil : forms.components(separatedBy: " · ").dropFirst().first
+  }
+  var pluralLabel: String? {
+    guard let plural else { return nil }
+    guard plural.hasPrefix("die ") else { return plural }
+    let stem = String(plural.dropFirst(4))
+    if stem == bare { return plural + " (–)" }
+    if stem.hasPrefix(bare) { return plural + " (-" + stem.dropFirst(bare.count) + ")" }
+    return plural
+  }
+  var pattern: String? {
+    [
+      "warten": "auf + Akk.", "helfen": "+ Dat.", "fragen": "nach + Dat.", "sprechen": "mit + Dat.",
+      "vertreten": "+ Akk.", "kündigen": "+ Akk.", "schreiben": "an + Akk.",
+    ][word]
+  }
+  var level: String {
+    let group = Lexicon.groups.first { $0.value.contains { $0.id == self.id } }?.key
+    return group == "Job" ? "B2" : group == "Common" ? "A1" : group ?? ""
+  }
   var id: String { word.lowercased() }
   var article: String? {
     let first = word.components(separatedBy: " ").first ?? ""
@@ -89,16 +123,40 @@ enum Lexicon {
     }
     return row[b.count]
   }
-  static func suggest(_ input: String) -> Card? {
+  // Inflected forms and nouns without an article can be normalized automatically.
+  // Never save a fuzzy suggestion or silently replace a wrong article.
+  static func canonical(_ input: String) -> Card? {
+    let key = clean(input).lowercased()
+    guard let card = suggest(key, fuzzy: false) else { return nil }
+    if ["der ", "die ", "das "].contains(where: key.hasPrefix),
+      card.id != key && !card.forms.lowercased().components(separatedBy: " · ").contains(key)
+    {
+      return nil
+    }
+    return card
+  }
+  static func suggest(_ input: String, fuzzy: Bool = true) -> Card? {
     let key = clean(input).lowercased()
     guard !key.isEmpty, key.count <= 50 else { return nil }
     let base =
       ["der ", "die ", "das ", "den ", "dem ", "des "].contains(where: key.hasPrefix)
       ? String(key.dropFirst(4)) : key
     let aliases = [
+      "mitarbeitern": "mitarbeiter", "büchern": "buch", "äpfeln": "apfel", "häusern": "haus",
+      "zügen": "zug",
+      "abgesagt": "absagen", "komme": "kommen", "kommst": "kommen", "kennst": "kennen",
+      "isst": "essen", "essen": "essen",
+      "nehme": "nehmen", "nimmst": "nehmen", "fährst": "fahren", "gebe": "geben", "gibst": "geben",
+      "siehst": "sehen",
+      "lese": "lesen", "kaufe": "kaufen", "kauften": "kaufen", "bezahle": "bezahlen",
+      "kündige": "kündigen", "warte": "warten",
+      "lerne": "lernen", "arbeite": "arbeiten", "mache": "machen", "wohne": "wohnen",
+      "fahre": "fahren",
+      "spreche": "sprechen", "helfe": "helfen", "hilfst": "helfen", "aßen": "essen",
+      "fuhren": "fahren", "schrieben": "schreiben",
       "gehe": "gehen", "gehst": "gehen", "gingen": "gehen", "schreibe": "schreiben",
       "schreibst": "schreiben", "verschieben": "verschieben", "verschiebe": "verschieben",
-      "lese": "lesen", "liest": "lesen", "vertrittst": "vertreten", "sprecht": "sprechen",
+      "liest": "lesen", "vertrittst": "vertreten", "sprecht": "sprechen",
       "sprichst": "sprechen", "umgezogen": "umziehen",
     ]
     guard
@@ -106,31 +164,30 @@ enum Lexicon {
         "hat", "ist", "am", "der", "die", "das", "des", "um", "meist", "kein", "plural", "singular",
       ].contains(base)
     else { return nil }
+    if let exact = all.first(where: { $0.bare.lowercased() == (aliases[base] ?? base) }) {
+      return exact
+    }
     if let match = all.first(where: { card in
-      if card.bare.lowercased() == (aliases[base] ?? base) { return true }
       return card.forms.lowercased().components(separatedBy: " · ").contains { form in
         let tokens = form.split(separator: " ")
-        return form == key || (tokens.count == 2 && tokens.last == Substring(base)) || form == base
+        return form == key
+          || (tokens.count == 2
+            && ["der", "des", "die", "hat", "ist", "am"].contains(String(tokens[0]))
+            && tokens.last == Substring(base))
+          || form == base
       }
     }) {
       return match
     }
-    guard base.count >= 4 else { return nil }
-    return all.first { distance(base, $0.bare.lowercased()) <= 1 }
-  }
-}
-
-struct Review: Codable {
-  var stage = 0
-  var due = Date.distantPast
-  mutating func mark(_ correct: Bool, now: Date) {
-    stage = correct ? min(5, stage + 1) : 0
-    let days = [0, 1, 3, 7, 14, 30][stage]
-    due =
-      correct
-      ? Calendar.current.date(
-        byAdding: .day, value: days, to: Calendar.current.startOfDay(for: now)) ?? now
-      : now.addingTimeInterval(600)
+    guard fuzzy, base.count >= 3 else { return nil }
+    return all.first { card in
+      let target = card.bare.lowercased()
+      if abs(target.count - base.count) > 1 { return false }
+      if distance(base, target) <= 1 { return true }
+      let diffs = zip(base, target).filter { $0 != $1 }
+      return base.count == target.count && diffs.count == 2 && diffs[0].0 == diffs[1].1
+        && diffs[0].1 == diffs[1].0
+    }
   }
 }
 
@@ -141,6 +198,12 @@ struct ProgressBook: Codable {
   var learned: Set<String> = []
   var drop: [String] = []
   var lastDay: Date?
+  var seen: Set<String>?
+  var rules: [String: RuleReview]?
+  var stamps: [String: Date]?
+  var dialogues: [String: String]?
+  var checkInDay: Date?
+  var energy: String?
   var attempts = 0
   var hits = 0
   var drafts: [String: String] = [:]
@@ -151,10 +214,15 @@ struct ProgressBook: Codable {
     let eligible = pool.filter { !learned.contains($0.id) }
     let due = eligible.filter { (reviews[$0.id]?.due ?? .distantFuture) <= now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
-    let fresh = eligible.filter { reviews[$0.id] == nil }
+    let shown = seen ?? Set(drop)
+    let fresh =
+      eligible.filter { reviews[$0.id] == nil && !shown.contains($0.id) }
+      + eligible.filter { reviews[$0.id] == nil && shown.contains($0.id) }
     let later = eligible.filter { (reviews[$0.id]?.due ?? .distantPast) > now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
     drop = (due + fresh + later).prefix(5).map(\.id)
+    seen = shown.union(drop)
+    if eligible.allSatisfy({ seen?.contains($0.id) == true }) { seen = Set(drop) }
     lastDay = now
     tasks = []
     return true

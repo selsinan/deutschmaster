@@ -1,35 +1,63 @@
-# Deutsch Master
+# MitKarte · Mit Karte, bitte!
 
 SwiftUI ile iPhone için hazırlanmış Türkçe arayüzlü Almanca sınav çalışma uygulaması. Minimum iOS 17. İçerik bağımsız alıştırmalardan oluşur. Resmî deneme, seviye tespiti ve geçme puanı tahmini sunmaz.
 
+## 0.2 test sürümüne geçiş
+
+Xcode’u kapatın. Eski simülatörü silmeden proje klasöründe çalıştırın.
+
+```sh
+cd ~/Desktop/deutschmaster
+git status --short --branch
+git pull --ff-only
+open DeutschMaster.xcodeproj
+```
+
+Bu adımlar `codex/ios-test` dalı içindir. Git yerel proje değişiklikleri yüzünden durursa önce farkı `git diff -- DeutschMaster.xcodeproj/project.pbxproj` ile kontrol edin. Yalnız bu dosyanın yerel ayarlarını saklamak için `git stash push -m "Xcode yerel ayarları" -- DeutschMaster.xcodeproj/project.pbxproj` kullanıp tekrar çekin. Saklanan ayarlar kendiliğinden geri gelmez. İmzalama için gerekiyorsa aşağıdaki yerel yapılandırmayı kullanın.
+
+Xcode’da **DeutschMaster** şeması ve daha önce kullandığınız iPhone simülatörüyle ⌘R yapın. Ana ekranda **MitKarte** görünecek. Varsayılan uygulama kimliği, kitapçık dizini ve çalışma kayıtlarının anahtarları korunuyor. Başka bir Bundle ID, başka bir simülatör veya uygulamayı silip kurmak mevcut verilere erişimi değiştirir. İlk açılışta tanıtımı izleyebilir veya **Doğrudan seviyemi seç** ile geçebilirsiniz.
+
 ## İki kişi için başlangıç
 
-1. **Çevrimdışı çalış → B2 → telc Deutsch** yolunda kurs iptali, mahalle trafiği ve spor kulübü üyeliği çalışılır.
+1. **B2 → telc Deutsch** yolunda kurs iptali, mahalle trafiği ve spor kulübü üyeliği çalışılır.
 2. **B2 → Deutsch-Test für den Beruf B2** yolunda vardiya devri, kurum içi eğitim ve ürün şikâyeti çalışılır. Kayıt belgesindeki tam sınav adını kontrol edin. DTB B2 ve telc Deutsch B2+ Beruf farklı sınavlardır.
 3. Bugün ekranındaki menüden senaryoyu değiştirin. Rota değiştirildiğinde kelimeler, yazı taslakları ve ilerleme ayrı tutulur. Aynı cihazda aynı misafir rotasını kullanan iki kişi aynı veriyi görür.
 4. A1, A2, B1, C1 ve C2 için birer giriş senaryosu var. Goethe, ÖSD, DTZ, TestDaF ve DSH seçenekleri ilgili seviye materyalini paylaşır. Her kurumun özgün sınav biçimini simüle etmez.
 
 ### Günlük 25 dakikalık örnek
 
-- **5 dakika** — Önce Türkçeden Almancasını yazın. Tıkanınca seçenekleri açın. Hataları aynı gün “Yanlışları tekrarla” ile yeniden çağırın.
+- **5 dakika** — Günün kartlarında artikeli veya fiil biçimini, ardından bağlamdaki boşluğu çözün. Son olarak anlamından Almancayı hatırlayın. Hataları aynı gün “Yanlışları tekrarla” ile yeniden çağırın.
 - **7 dakika** — Lesen sorusunda kararı değiştiren şartı işaretleyin. Metne basılı tutup “Kartlara ekle” seçin. Hören metnini yanıtlamadan önce dinleyin ve tarih, kişi veya istisnayı not alın.
 - **8 dakika** — İstenen maddelere göre kendi metninizi yazın. Kontrol listesindeki her maddeye metinde kanıt bulun.
 - **5 dakika** — Sprechen görevini birlikte yapın. Biri öneri sunsun, diğeri itiraz etsin. İkinci turda rolleri değiştirin.
 
-Kartlar günlük ilk açılışta seçilir. Sıra önce zamanı gelmiş tekrarlar, sonra yeni kartlar ve son olarak en yakın tekrarlar şeklindedir. En fazla beş kart gelir. Doğru yanıtlarda tekrar aralığı 1, 3, 7, 14 ve 30 güne çıkar. Yanlışta aralık sıfırlanır. Bu süreler uygulamanın başlangıç ayarlarıdır. Arşivlenen kartlar günlük liste oluşturulurken dışarıda kalır. Çekim oyununda yeni tur tüm havuzdan seçilir.
+Kartlar günlük ilk açılışta seçilir. Sıra önce zamanı gelmiş tekrarlar, sonra yeni kartlar ve son olarak en yakın tekrarlar şeklindedir. En fazla beş kart gelir. Kart tekrarında dört hatırlama derecesi ve FSRS-5 ağırlıklarıyla kişisel aralık hesaplanır. Yanlış kart turun sonuna gider. Eski oyunların ilk doğru yanıtı ertesi güne planlanır. Gramer hataları ayrı bir kuyrukta 1, 3, 7 ve 14 günlük aralıklarla farklı cümlelerde tekrar edilir. Arşivlenen kartlar günlük liste oluşturulurken dışarıda kalır. Çekim oyununda yeni tur yalnız fiillerden seçilir.
 
 Tekrar yaklaşımının dayandığı çalışmalar [Roediger ve Karpicke, 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x) ve [Cepeda ve ark., 2006](https://doi.org/10.1037/0033-2909.132.3.354). Güncel sınav kitapçıklarını [telc](https://www.telc.net/) ve [BAMF](https://www.bamf.de/) üzerinden ayrıca kontrol edin. Bu bağlantıların içeriği geliştirme ortamında canlı olarak doğrulanamadı.
+
+## iPhone deneme listesi
+
+- **Bugün** ekranında Lumi’ye “Ich habe müde” yazın. Yanıtı okuyup temponuzu belirleyin. Profil’den tonu ve isteğe bağlı hava durumunu ayarlayın. Şehir adı ve şehir merkezi Open-Meteo’ya gider. GPS kullanılmaz. Ticari yayımdan önce hizmet koşullarını ve atıf gereklerini kontrol edin.
+- **Kartlar** içinde `ging`, `Mitarbeitern`, `Tish` ve `das Tisch` deneyin. İlk ikisi sözlük biçimine döner. Son ikisinde öneriyi kabul etmeden kaydetmeyin. Dil seçimiyle iki örneğin açıklamasını değiştirin. Sözlük dışındaki kelimelerde model veya yüklü Almanca iOS sözlüğü ve elle örnek girişi kullanılabilir. Otomatik denetim yanılabilir.
+- Kartlardaki tarama simgesiyle defter fotoğrafı seçin veya bir sayfa tarayın. Vision işlemi cihazda yapılır. El yazısı ve tarama hatalarını düzelttikten sonra eklemek istediğiniz kelimeyi seçin. Kamera taramasında ilk sayfa işlenir.
+- **Hayat ve Sınav** içinde 12 günlük görev ve **Gemeinsam etwas planen** var. Beş kalıp okuyup üç yanıtı yazın veya klavyeyle dikte edin. Sonuçta kendi yanıtınızı ve örneği karşılaştırın. Profil’de senaryo başına son konuşma saklanır. Damga alıştırmayı tamamladığınızı gösterir. Yanıtların doğruluğunu belgelemez.
+- **Röntgen** içinde bir soruyu yanlış yanıtlayın. Açıklamayı ve tekrar tarihini kontrol edin. **Profil → Hata defterini yedekle** ile seçili rota için Dosyalar veya iCloud Drive’a JSON kaydedin. Birleştirme aynı rotada eksik hataları ekler. Özel kart metinleri yedekte yer alabilir. Otomatik bulut eşitlemesi yoktur.
+- **Nachrichten** içinde Nachrichtenleicht veya Tagesschau’dan bir haberi açın. **Metni al** ile seçili metni veya makale paragraflarını okuyun. Sayfa yapısı değişirse metni yapıştırın. Site internet ister. Otomatik haber indirme yoktur. Okuma, sınav metni ve haberlerde kelimeye dokunun veya bir ifadeyi basılı tutup **Kartlara ekle** seçin.
+- **Lumi** soru yanıtlama, haber özeti, serbest yazı değerlendirmesi ve ek örnekler için cihazdaki Apple Foundation Models çerçevesini kullanır. Bunlar için Xcode 26+ SDK, iOS 26+ ve Apple Intelligence açık, modeli hazır, desteklenen cihaz ve dil gerekir. Simülatörde bulunmayabilir. Harici ücretli model çağrısı yoktur. Almanca seslendirme AVSpeechSynthesizer ile ayrıdır. Uçak modunda kullanmadan önce Almanca sesi indirin. Klavye diktesi iOS ayarlarına bağlıdır.
+- Ana ekran veya kilit ekranına **Tages-Karte** ekleyip kartı çevirin. Spotlight’ta `Löffel` arayın. Kestirmeler’de **Almanca artikel bul** için `Löffel` deneyin. Widget yerleşik isimlerden günlük birini seçer. Spotlight sadece yerleşik isimleri dizinler.
+- **Deneme sınavları → Deutsch-Test für den Beruf B2** içinde 9. sayfada a–h başlıklarını, “Mitarbeitern” kelimesini ve metin boyutunu kontrol edin. Bir yanıt seçip iptal edin. Alttaki sayaç her iki değişikliği de yansıtmalı. Kâğıt görünümüyle karşılaştırın.
 
 ## Xcode ile çalıştırma
 
 Mac üzerinde Xcode 16 veya daha yeni bir sürüm kullanın. App Store için Apple'ın güncel SDK şartını kontrol edin. Ek Swift paketi gerekmez.
 
 1. `DeutschMaster.xcodeproj` dosyasını açın. `DeutschMaster` şemasını ve iOS 17+ bir iPhone simülatörünü seçin. ⌘R ile çalıştırın. Misafir modu için sunucu gerekmez.
-2. Gerçek cihaz için Xcode → Settings → Accounts üzerinden Apple hesabını ekleyin. Kök dizinde Git'e girmeyen `Local.xcconfig` oluşturun. Aşağıdaki ilk iki satırı kendi benzersiz Bundle ID ve Team ID değerlerinizle doldurun. Signing & Capabilities altında otomatik imzalamayı kontrol edin.
+2. Gerçek cihaz için Xcode → Settings → Accounts üzerinden Apple hesabını ekleyin. Kök dizinde Git'e girmeyen `Local.xcconfig` oluşturun. Aşağıdaki ilk üç satırı kendi benzersiz Bundle ID ve Team ID değerlerinizle doldurun. Signing & Capabilities altında otomatik imzalamayı kontrol edin.
 3. iPhone'u eşleyip Developer Mode'u etkinleştirin. Hedef olarak cihazı seçin ve Run kullanın.
 
 ```xcconfig
 PRODUCT_BUNDLE_IDENTIFIER = com.sirketiniz.deutschmaster
+WIDGET_BUNDLE_IDENTIFIER = com.sirketiniz.deutschmaster.TagesKarte
 DEVELOPMENT_TEAM = TEAMID
 CLOUD_HOST = proje-referansi.supabase.co
 SUPABASE_PUBLIC_KEY = sb_publishable_...
@@ -42,10 +70,12 @@ Son iki satır yalnız çevrimiçi üyelik içindir. Alan adı protokol ve yol i
 - Yeni bir Supabase projesinin SQL Editor bölümünde yalnız `Backend/setup.sql` dosyasını bir kez çalıştırın. Diğer SQL dosyaları yerel test içindir. Data API'de public şeması açık olmalıdır.
 - Authentication içinde e-posta/parola ve **Confirm email** seçeneklerini açın. OTP uzunluğunu **6** yapın. Confirm signup şablonuna örneğin `Kodunuz {{ .Token }}` koyun. Gerçek alıcılara göndermek için doğrulanmış göndericili özel SMTP kurun. Süre, gönderim sınırı ve kötüye kullanım korumalarını yapılandırın.
 - Local.xcconfig ayarlarından sonra yeniden derleyin. İki test adresi ve iki farklı kullanıcı adıyla kayıt olun. Yanlış kodun reddedildiğini, doğru kodun oturum açtığını ve sonraki girişte kod istenmediğini kontrol edin. Kullanıcı adı doğrulama sırasında benzersiz olmalı. Çakışma olursa kayıt düzeltilmelidir.
-- Gelenler'de diğer kullanıcı adına istek gönderin. Karşı hesap kabul ettikten sonra Kartlar → Kart işlemleri ile paylaşın. Gelenler'i aşağı çekerek yenileyin. “Desteme ekle” kartı seçili yerel desteye aktarır ve gelen kutusundan siler.
+- Profil → Gelenler'de diğer kullanıcı adına istek gönderin. Karşı hesap kabul ettikten sonra Kartlar → Kart işlemleri ile paylaşın. Gelenler'i aşağı çekerek yenileyin. “Desteme ekle” kartı seçili yerel desteye aktarır ve gelen kutusundan siler.
 - Sunucuda kimlik, kullanıcı adı, arkadaşlık ve paylaşılan kartlar saklanır. Kullanıcı adları ve profil kimlikleri giriş yapmış kullanıcılara görünür. Kartlardaki örnek metin de paylaşılır. Yerel ilerleme cihazlar arasında eşitlenmez. Oturum bellektedir. Süre bitiminde yeniden giriş gerekir. Hesap menüsünden silme sunucudaki hesabı ve bu cihazdaki ilgili ilerlemeyi kaldırır. Önceden başkalarının destelerine kaydettiği kopyalar kalır.
 
 ## Doğrulama
+
+Mac’te `bash Scripts/check_ios.sh` ile Swift ve Python testlerini ve ardından imzasız simülatör derlemesini birlikte çalıştırabilirsiniz. Betik simülatöre uygulama yüklemez. Aşağıdaki iki komut tek başına da kullanılabilir.
 
 ```sh
 swift test
@@ -65,7 +95,7 @@ SQL testleri için **yalnızca boş, geçici bir yerel PostgreSQL** veritabanın
 
 ## Kapsam
 
-56 sözlük maddesi, 4 deyim, 10 edat metni ve 3 yazma şablonu başlangıç içeriğidir. Sözcük önerisi yerel sözlükteki biçim ve yakın yazımları kullanır. Serbest yazı ve konuşma öz değerlendirmeye dayanır. Şablon kontrolü hedef ifadeyle eşleştirme yapar. Sesler iOS Almanca konuşma sentezidir. Üretim öncesinde içerik editörü incelemesi, sınav formatı doğrulaması, daha geniş soru bankası, hesap kurtarma, oturum yenileme, gerçek e-posta ve cihaz testleri gerekir.
+96 sözlük maddesi, 45 gramer kuralı, 5 Sprachbausteine metni, 4 deyim, 10 edat metni ve 3 yazma şablonu başlangıç içeriğidir. 1.500 kartlık müfredat ve resmî Goethe A1 kelime listesinin tamamı dahil değildir. Ana menüler, kartlar ve gramer açıklamaları üç dilde hazırlanmıştır. Bazı ekran ve mesajlar Türkçedir. Apple ile giriş ve ücretli abonelik etkin değildir. Sözcük önerisi yerel sözlükteki biçim ve yakın yazımları kullanır. Serbest yazı ve konuşma öz değerlendirmeye dayanır. Şablon kontrolü hedef ifadeyle eşleştirme yapar. Sesler iOS Almanca konuşma sentezidir. Üretim öncesinde içerik editörü incelemesi, sınav formatı doğrulaması, daha geniş soru bankası, hesap kurtarma, oturum yenileme, gerçek e-posta ve cihaz testleri gerekir.
 
 ## Deneme sınavları
 
@@ -108,7 +138,7 @@ Otomatik puanlama yalnızca aşağıdaki Übungstest 1 PDF sürümlerinin SHA-25
 | Deutsch-Test für den Beruf B2 | Okuma ve yazma 65 (45 + 20), dinleme ve telefon notu 25 (20 + 5), dil bilgisi ve yazma 35, hazırlıksız konuşma yaklaşık 16 | 126 | 7, 44–49, 54 |
 | telc Deutsch B2+ Beruf | Okuma ve yazma 120, mola 20, dinleme yaklaşık 30, dil bilgisi 30, hazırlık 20, ikili konuşma 18 | 50 | 7, 41–45, 55 |
 
-Süreli B2 denemelerinde **Metin** görünümü sayfayı telefon genişliğinde gösterir. **Aa** menüsünde 17, 19, 22, 26 veya 30 punto seçebilirsiniz. Uygulama seçimi hatırlar ve iOS yazı boyutuna göre ölçekler. Sayfanın başındaki ve sonundaki oklarla sayfa değiştirin. Sayacın yanındaki liste simgesiyle cevaplara, **Kitapçığa dön** ile aynı sayfanın başına geçebilirsiniz. Bu işlemler süreyi durdurmaz.
+Süreli B2 denemelerinde **Metin** görünümü sayfayı telefon genişliğinde gösterir. **Aa** menüsünde Otomatik veya 16, 17, 19, 22, 26, 30 punto seçebilirsiniz. Uygulama seçimi hatırlar ve iOS yazı boyutuna göre ölçekler. Sayfanın başındaki ve sonundaki oklarla sayfa değiştirin. Alt çubuk işaretlenen yanıtların ve boş olmayan yazı alanlarının bölüm içindeki oranını gösterir. **Yanıtlar** ile cevap kâğıdını açın. **Metin** ile okuduğunuz yere dönün. Bu işlemler süreyi durdurmaz.
 
 Metin cihazda, ilgili baskının sayfa düzeni ve PDF metin katmanından oluşturulur. Tablolar, görseller ve bazı satır sonları farklı görünebilir. Özgün sayfayı kontrol etmek için **PDF** seçeneğine ve gerekirse tam ekran simgesine dokunun. Metin çıkarılamayan sayfalar, sonuç ekranındaki kitapçık ve serbest denemeler doğrudan PDF olarak açılır. Mevcut kitapçıkları yeniden yüklemek gerekmez.
 

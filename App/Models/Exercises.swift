@@ -16,7 +16,8 @@ struct Gap: Identifiable {
     tips = [why, hint]
   }
   func matches(_ text: String, at index: Int) -> Bool {
-    text.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() == answers[index].lowercased()
+    let actual = text.split(whereSeparator: \.isWhitespace).joined(separator: " ").lowercased()
+    return [answers[index], alternatives[index]].contains { actual == $0.lowercased() }
   }
   static let pills = [
     "auf", "in", "an", "mit", "für", "über", "vor", "nach", "aus", "bei", "zu", "von", "um",

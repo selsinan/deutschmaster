@@ -122,7 +122,7 @@ struct ExamShelf: View {
         }
       }
       Section("Cihazdaki kitapçıklar") {
-        if track.exam == Track.beruf {
+        if track.exam == Track.beruf && !papers.contains(where: { $0.exam == .dtb }) {
           Text(
             "DTB için b2-modelltest-bsk.pdf ekle. B2+ Beruf farklı bir sınavdır."
           ).font(.footnote)
@@ -204,6 +204,7 @@ struct PaperPage: UIViewRepresentable {
 }
 
 struct PaperReader: View {
+  @EnvironmentObject private var store: StudyStore
   let paper: LocalPaper
   let owner: String
   @State private var page = 1
@@ -219,7 +220,9 @@ struct PaperReader: View {
       Text(paper.name).font(.headline)
       Text("Serbest çalışma · Cevaplarını kitapçığın anahtarıyla kendin karşılaştır.")
       Text(started, style: .timer).font(.title2.monospacedDigit())
-      if paper.hasAudio {
+      if paper.hasAudio && store.isSilent {
+        QuietButton()
+      } else if paper.hasAudio {
         if tracks.count > 1 {
           Menu("Ses kaydı seç") {
             ForEach(tracks.indices, id: \.self) { i in

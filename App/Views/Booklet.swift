@@ -58,7 +58,8 @@ struct Booklet: View {
           }
         } label: {
           Image(systemName: "textformat.size").frame(width: 44, height: 44)
-        }.accessibilityLabel("Yazı boyutu").accessibilityValue(fontSize == 0 ? "Otomatik" : "\(fontSize) punto")
+        }.accessibilityLabel("Yazı boyutu").accessibilityValue(
+          fontSize == 0 ? "Otomatik" : "\(fontSize) punto")
       }
     }
   }
@@ -102,7 +103,8 @@ struct Booklet: View {
   private func fitText() {
     let target: CGFloat = min(20, max(17, columnWidth / 18))
     let font = UIFont.systemFont(ofSize: target)
-    let widest = reading.flatMap { [$0.title ?? "", $0.text] }
+    let widest =
+      reading.flatMap { [$0.title ?? "", $0.text] }
       .flatMap { $0.split(whereSeparator: \.isWhitespace) }
       .map { (String($0) as NSString).size(withAttributes: [.font: font]).width }.max() ?? 0
     fittedSize = max(16, target * min(1, (columnWidth - 2) / max(1, widest)))
@@ -116,7 +118,8 @@ struct Booklet: View {
         if index > 0 && block.label != nil { Divider().padding(.vertical, 3) }
         VStack(alignment: .leading, spacing: 10) {
           if let label = block.label {
-            let layout = dynamicType.isAccessibilitySize || size > 25
+            let layout =
+              dynamicType.isAccessibilitySize || size > 25
               ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8))
               : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
             layout {
@@ -125,8 +128,7 @@ struct Booklet: View {
                 .frame(minWidth: size * 1.7, minHeight: size * 1.7)
                 .background(Color.indigo.opacity(0.12), in: RoundedRectangle(cornerRadius: 9))
               if let title = block.title {
-                Text(verbatim: title).font(.system(size: size + 1, weight: .bold))
-                  .fixedSize(horizontal: false, vertical: true).padding(.top, 3)
+                StudyText(text: title, size: size + 1, bold: true).padding(.top, 3)
                   .accessibilityAddTraits(.isHeader)
               } else if block.text.count < 90 {
                 bodyText(block, size: size).padding(.top, 3)
@@ -141,26 +143,25 @@ struct Booklet: View {
         .accessibilityElement(children: .combine)
       }
     }
-    .textSelection(.enabled)
     .environment(\.locale, Locale(identifier: "de_DE"))
     .background {
       GeometryReader { geo in
         Color.clear.onChange(of: geo.size.width, initial: true) { _, value in
-          if value > 0 && value != columnWidth { columnWidth = value; fitText() }
+          if value > 0 && value != columnWidth {
+            columnWidth = value
+            fitText()
+          }
         }
       }
     }
     .padding(.horizontal, 14).padding(.vertical, 18)
-    .background(Color(uiColor: .secondarySystemGroupedBackground),
-                in: RoundedRectangle(cornerRadius: 18))
+    .background(
+      Color(uiColor: .secondarySystemGroupedBackground),
+      in: RoundedRectangle(cornerRadius: 18))
   }
 
   private func bodyText(_ block: ExamReading.Block, size: CGFloat) -> some View {
-    Text(verbatim: block.text)
-      .font(.system(size: block.heading ? size + 2 : size,
-                    weight: block.heading ? .bold : .regular))
-      .lineSpacing(size * 0.24).lineLimit(nil)
-      .fixedSize(horizontal: false, vertical: true)
+    StudyText(text: block.text, size: block.heading ? size + 2 : size, bold: block.heading)
       .frame(maxWidth: .infinity, alignment: .leading)
       .accessibilityAddTraits(block.heading ? .isHeader : [])
   }

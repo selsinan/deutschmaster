@@ -2,13 +2,14 @@ import SwiftUI
 
 @main
 struct DeutschMaster: App {
+  @AppStorage("translation") private var language = "TR"
   @StateObject private var store = StudyStore()
   @Environment(\.scenePhase) private var phase
   var body: some Scene {
     WindowGroup {
       Group {
         if !store.active {
-          AccountView()
+          Start()
         } else if let track = store.track {
           MainTabs(track: track).id(track.key)
         } else {
@@ -16,6 +17,8 @@ struct DeutschMaster: App {
         }
       }
       .modifier(Reactions())
+      .environment(\.locale, Locale(identifier: language.lowercased()))
+      .task(id: language) { await DictionaryIndex.update(language: language) }
       .environmentObject(store)
       .onChange(of: phase) { _, next in if next == .active { store.refresh() } }
       .onReceive(
@@ -33,14 +36,15 @@ struct MainTabs: View {
       NavigationStack { Dashboard(track: track) }.tabItem {
         Label("Bugün", systemImage: "sun.max.fill")
       }
-      NavigationStack { Library() }.tabItem {
-        Label("Kartlar", systemImage: "rectangle.stack.fill")
+      NavigationStack { Decks(track: track) }.tabItem {
+        Label("Hayat ve Sınav", systemImage: "square.stack.3d.up")
       }
-      NavigationStack { Games(track: track) }.tabItem {
-        Label("Oyunlar", systemImage: "gamecontroller.fill")
+      NavigationStack { GrammarHome() }.tabItem {
+        Label("Röntgen", systemImage: "text.magnifyingglass")
       }
-      NavigationStack { Inbox() }.tabItem { Label("Gelenler", systemImage: "tray.fill") }.badge(
-        store.mail.count + store.pending.count)
+      NavigationStack { ProfileView(track: track) }.tabItem {
+        Label("Profil", systemImage: "person.crop.circle")
+      }.badge(store.mail.count + store.pending.count)
     }.task { await store.sync() }
   }
 }
@@ -52,8 +56,11 @@ struct Selector: View {
     NavigationStack {
       List {
         Section {
-          Text(level == nil ? "Hangi seviyede çalışıyorsun?" : "Hangi sınava hazırlanıyorsun?")
-            .font(.title2.bold())
+          Text(
+            LocalizedStringKey(
+              level == nil ? "Hangi seviyede çalışıyorsun?" : "Hangi sınava hazırlanıyorsun?")
+          )
+          .font(.title2.bold())
           if let level {
             ForEach(level.exams, id: \.self) { exam in
               Button {
@@ -111,11 +118,25 @@ struct Page<Content: View>: View {
 }
 
 struct Dashboard: View {
-  @State private var confirmDelete = false
+  @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
   var body: some View {
     Page {
+      Morning(track: track)
+      if goal == "life",
+        let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
+          ?? Mission.all.first
+      {
+        NavigationLink("Günün görevi · " + first.title) { MissionView(mission: first) }
+      } else if goal == "grammar" {
+        NavigationLink("Gramer kartları") { GrammarHome() }
+      }
+      ForEach(store.book.dueRules) { rule in
+        NavigationLink("Bugünkü tekrar · " + rule.answer) {
+          RulePractice(rule: rule, variant: store.book.rules?[rule.id]?.variant ?? 0)
+        }
+      }
       let lessons = Lesson.course(track)
       let current = lessons.indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
       let lesson = lessons[current]
@@ -142,7 +163,7 @@ struct Dashboard: View {
         Text("Günlük hedef   ·   \(store.book.tasks.count) / 5")
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
         NavigationLink {
-          Practice(mode: .daily)
+          RecallSession()
         } label: {
           Label("Günün kartları (\(store.today.count))", systemImage: "play.fill")
         }.primaryAction().tint(.white).foregroundStyle(Color.indigo)
@@ -154,17 +175,36 @@ struct Dashboard: View {
               Color(red: 0.1, green: 0.13, blue: 0.36), Color(red: 0.24, green: 0.18, blue: 0.66),
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
-      NavigationLink { ExamShelf(track: track) } label: {
+      NavigationLink {
+        ExamShelf(track: track)
+      } label: {
         HStack {
           Label("Deneme sınavları", systemImage: "doc.text.magnifyingglass").font(.headline)
           Spacer()
           Image(systemName: "chevron.right")
         }.panel()
       }
+      HStack {
+        NavigationLink {
+          Library()
+        } label: {
+          Label("Kartlar", systemImage: "rectangle.stack").panel()
+        }
+        NavigationLink {
+          News(track: track)
+        } label: {
+          Label("Nachrichten", systemImage: "newspaper").panel()
+        }
+      }
+      NavigationLink("Sprachbausteine") { SprachTrainer() }
       Text("Sınav çalışması").font(.title2.bold())
       ForEach(Skill.allCases, id: \.self) { skill in
         NavigationLink {
-          TaskView(skill: skill, lesson: lesson)
+          if skill == .write {
+            WritingStudio(track: track)
+          } else {
+            TaskView(skill: skill, lesson: lesson)
+          }
         } label: {
           HStack(spacing: 16) {
             Image(systemName: skill.icon).font(.title2).foregroundStyle(.indigo).frame(
@@ -191,25 +231,16 @@ struct Dashboard: View {
           NavigationLink("Yanlışları tekrarla (\(errors.count))") { Practice(mode: .errors) }
         }
       }.panel()
-    }.navigationTitle("Merhaba, \(store.person?.nick ?? "misafir")")
+    }.navigationTitle("MitKarte")
       .toolbar {
-        Menu {
-          if store.person != nil {
-            Button("Hesabımı sil", role: .destructive) { confirmDelete = true }
+        ToolbarItem(placement: .topBarLeading) { QuietButton() }
+        ToolbarItem(placement: .topBarTrailing) {
+          NavigationLink {
+            AssistantView(track: track)
+          } label: {
+            Label("Lumi", systemImage: "bubble.left.and.bubble.right")
           }
-          Button("Sınav değiştir") { store.track = nil }
-          Button("Çıkış", role: .destructive) { store.logout() }
-        } label: {
-          Label("Hesap", systemImage: "person.crop.circle")
         }
-      }
-
-      .confirmationDialog(
-        "Hesap, arkadaşlıklar, paylaşımlar ve bu cihazdaki hesap ilerlemesi silinecek.",
-        isPresented: $confirmDelete, titleVisibility: .visible
-      ) {
-        Button("Kalıcı olarak sil", role: .destructive) { Task { await store.deleteAccount() } }
-        Button("Vazgeç", role: .cancel) {}
       }
   }
 }

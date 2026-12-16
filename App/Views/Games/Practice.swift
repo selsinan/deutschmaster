@@ -17,6 +17,7 @@ struct Practice: View {
   ]
   var pool: [Card] {
     switch mode {
+    case .deck: return store.cards.filter(\.isVerb)
     case .daily: return store.today
     case .errors: return store.book.missed.values.sorted { $0.id < $1.id }
     case .article: return store.cards.filter { $0.article != nil }
@@ -33,17 +34,16 @@ struct Practice: View {
           .secondary)
         if mode == .deck {
           VStack(alignment: .leading, spacing: 20) {
-            Text(card.word).font(.largeTitle.bold())
             if reveal {
-              Text(card.forms.isEmpty ? "Çekim bilgisi eklenmemiş." : card.forms).font(.title2)
-              Text(card.tr)
-              Text(card.example).italic()
+              LanguagePicker()
+              CardDetail(card: card)
               Button("Öğrendim") {
                 store.book.learned.insert(card.id)
                 finish(card, true)
               }.primaryAction()
               Button("Sonra tekrar") { finish(card, false) }.buttonStyle(.bordered)
             } else {
+              Text(card.word).font(.largeTitle.bold())
               Button("Kartı çevir") { reveal = true }.primaryAction()
             }
           }.panel()
@@ -82,6 +82,7 @@ struct Practice: View {
 }
 
 struct Quiz: View {
+  @AppStorage("translation") private var lang = "TR"
   @EnvironmentObject var store: StudyStore
   let card: Card
   let mode: Mode
@@ -98,13 +99,13 @@ struct Quiz: View {
     case .chunks: return card.bare
     case .synonym: return card.de
     case .daily, .errors: return card.word
-    default: return card.tr
+    default: return card.meaning(lang)
     }
   }
   var prompt: String {
     switch mode {
     case .article: return "___ " + card.bare
-    case .chunks, .daily, .errors: return card.tr
+    case .chunks, .daily, .errors: return card.meaning(lang)
     default: return card.word
     }
   }
@@ -125,7 +126,8 @@ struct Quiz: View {
       return
     }
     let candidates = (options + Practice.idioms).map { option in
-      mode == .synonym ? option.de : (mode == .daily || mode == .errors ? option.word : option.tr)
+      mode == .synonym
+        ? option.de : (mode == .daily || mode == .errors ? option.word : option.meaning(lang))
     }
     choices = ([answer] + Set(candidates).subtracting([answer, ""]).shuffled().prefix(3)).shuffled()
   }
@@ -138,7 +140,18 @@ struct Quiz: View {
           correct ? "Doğru" : "Yanıtın · " + response,
           systemImage: correct ? "checkmark.circle.fill" : "xmark.circle")
         Text(answer).font(.headline)
-        Text(card.example).italic()
+        if !correct {
+          DisclosureGroup("Röntgeni aç") {
+            Text(card.word).bold()
+            Text(card.forms)
+            if card.article == "die" && card.bare.hasSuffix("ung"),
+              let rule = GrammarRule.find("A1_UNG")
+            {
+              XRay(rule: rule, variant: 0)
+            }
+          }
+        }
+        StudyText(text: card.example)
         Button("Almanca dinle") { store.say(card.word) }
         Button("Devam") { next(correct) }.primaryAction()
       } else if (mode == .daily || mode == .errors) && !showChoices {
@@ -150,6 +163,7 @@ struct Quiz: View {
           let input = typed.trimmingCharacters(in: .whitespacesAndNewlines)
           evaluate(input.lowercased() == answer.lowercased() ? answer : input)
         }.primaryAction().disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        Button("Bilmiyorum, göster") { evaluate("Bilmiyorum") }
         Button("Seçenekleri göster") { showChoices = true }
       } else {
         if mode == .chunks {
@@ -174,6 +188,9 @@ struct Quiz: View {
   func evaluate(_ value: String) {
     guard response == nil else { return }
     response = value
+    if mode == .article && card.article == "die" && card.bare.hasSuffix("ung") {
+      store.book.recordRule("A1_UNG", correct: value == answer, variant: 0)
+    }
     store.book.answer(card, correct: value == answer)
     store.feedback(value == answer)
   }

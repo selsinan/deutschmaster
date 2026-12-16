@@ -16,7 +16,7 @@ struct AccountView: View {
     NavigationStack {
       Page {
         Image(systemName: "text.book.closed.fill").font(.largeTitle).foregroundStyle(.indigo)
-        Text("Deutsch Master").font(.largeTitle.bold())
+        Text("MitKarte").font(.largeTitle.bold())
         Text("Sınavına her gün bir adım daha yaklaş.").foregroundStyle(.secondary)
         VStack(alignment: .leading, spacing: 14) {
           if verifying {

@@ -25,10 +25,24 @@ enum Skill: String, CaseIterable {
 
 struct Passage: UIViewRepresentable {
   let text: String
+  var size: CGFloat? = nil
+  var bold = false
   let selected: (String) -> Void
   class Coordinator: NSObject, UITextViewDelegate {
-    let callback: (String) -> Void
+    var callback: (String) -> Void
     init(_ callback: @escaping (String) -> Void) { self.callback = callback }
+    @objc func tap(_ gesture: UITapGestureRecognizer) {
+      guard let view = gesture.view as? UITextView, view.selectedRange.length == 0,
+        let pos = view.closestPosition(to: gesture.location(in: view)),
+        let range = view.tokenizer.rangeEnclosingPosition(
+          pos, with: .word, inDirection: UITextDirection.storage(.forward))
+          ?? view.tokenizer.rangeEnclosingPosition(
+            pos, with: .word, inDirection: UITextDirection.storage(.backward)),
+        view.firstRect(for: range).insetBy(dx: -1, dy: -2).contains(gesture.location(in: view)),
+        let word = view.text(in: range), word.contains(where: \.isLetter)
+      else { return }
+      callback(word)
+    }
     func textView(
       _ textView: UITextView, editMenuForTextIn range: NSRange, suggestedActions: [UIMenuElement]
     ) -> UIMenu? {
@@ -46,15 +60,36 @@ struct Passage: UIViewRepresentable {
   func makeUIView(context: Context) -> UITextView {
     let v = UITextView()
     v.delegate = context.coordinator
+    let tap = UITapGestureRecognizer(
+      target: context.coordinator, action: #selector(Coordinator.tap(_:)))
+    tap.cancelsTouchesInView = false
+    v.addGestureRecognizer(tap)
     v.isEditable = false
+    v.isSelectable = true
     v.isScrollEnabled = false
     v.backgroundColor = .clear
-    v.adjustsFontForContentSizeCategory = true
-    v.font = .preferredFont(forTextStyle: .title3)
-    v.text = text
+    v.textContainerInset = .zero
+    v.textContainer.lineFragmentPadding = 0
+    v.textContainer.lineBreakMode = .byWordWrapping
+    v.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     return v
   }
-  func updateUIView(_ uiView: UITextView, context: Context) {}
+  func updateUIView(_ uiView: UITextView, context: Context) {
+    context.coordinator.callback = selected
+    let font = UIFont.systemFont(
+      ofSize: size ?? UIFont.preferredFont(forTextStyle: .body).pointSize,
+      weight: bold ? .bold : .regular)
+    if uiView.text == text && uiView.font == font { return }
+    let style = NSMutableParagraphStyle()
+    style.lineSpacing = font.pointSize * 0.24
+    style.lineBreakMode = .byWordWrapping
+    style.hyphenationFactor = 0
+    uiView.attributedText = NSAttributedString(
+      string: text,
+      attributes: [
+        .font: font, .foregroundColor: UIColor.label, .paragraphStyle: style,
+      ])
+  }
   func sizeThatFits(_ proposal: ProposedViewSize, uiView: UITextView, context: Context) -> CGSize? {
     guard let width = proposal.width else { return nil }
     return uiView.sizeThatFits(CGSize(width: width, height: .greatestFiniteMagnitude))
@@ -65,7 +100,6 @@ struct TaskView: View {
   @EnvironmentObject var store: StudyStore
   let skill: Skill
   let lesson: Lesson
-  @State private var selection: Card?
   @State private var response = ""
   @State private var flipped = Bool.random()
   @State private var heard = false
@@ -77,10 +111,14 @@ struct TaskView: View {
       Text(lesson.title).font(.title.bold())
       if reading || skill == .listen {
         if reading {
-          Passage(text: lesson.text) { selection = Card(word: $0, tr: "", example: lesson.text) }
+          StudyText(text: lesson.text)
             .panel()
           Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
         } else {
+          QuietButton()
+          if store.isSilent {
+            StudyText(text: lesson.audio).panel()
+          }
           Button {
             store.say(lesson.audio)
             heard = true
@@ -90,7 +128,7 @@ struct TaskView: View {
         }
         question
       } else {
-        Text(skill == .write ? lesson.write : lesson.speak).font(.title3).panel()
+        StudyText(text: skill == .write ? lesson.write : lesson.speak).panel()
         if skill == .write {
           TextField(
             "Almanca taslak…",
@@ -130,12 +168,12 @@ struct TaskView: View {
         )
       }
     }.navigationTitle(skill.rawValue)
-      .sheet(item: $selection) { CardEditor(draft: $0) }
+      .onDisappear { store.stopSpeech() }
   }
   @ViewBuilder var question: some View {
     let right = reading ? lesson.right : lesson.heard
     let other = reading ? lesson.wrong : lesson.distractor
-    Text(reading ? lesson.question : lesson.listenQuestion).font(.headline)
+    StudyText(text: reading ? lesson.question : lesson.listenQuestion, bold: true)
     ForEach(flipped ? [right, other] : [other, right], id: \.self) { answer in
       Button {
         response = answer
@@ -149,7 +187,7 @@ struct TaskView: View {
             Image(systemName: answer == right ? "checkmark.circle.fill" : "xmark.circle")
           }
         }.panel()
-      }.disabled(!response.isEmpty || (!reading && !heard))
+      }.disabled(!response.isEmpty || (!reading && !heard && !store.isSilent))
     }
     if !response.isEmpty {
       Text(response == right ? "Doğru" : "Doğru yanıt · " + right).font(.headline)

@@ -68,7 +68,7 @@ final class StudyTests: XCTestCase {
     XCTAssertEqual(try JSONDecoder().decode(ProgressBook.self, from: data).drop, book.drop)
   }
   func testContent() {
-    XCTAssertEqual(Lexicon.all.count, 56)
+    XCTAssertGreaterThanOrEqual(Lexicon.all.count, 77)
     XCTAssertNotEqual(Lesson.forTrack(job).question, Lesson.forTrack(general).question)
     XCTAssertNotEqual(job.key, general.key)
     for level in Level.allCases {

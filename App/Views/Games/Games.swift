@@ -2,7 +2,7 @@ import SwiftUI
 
 enum Mode: String, CaseIterable {
   case wheel = "Glücksrad"
-  case deck = "Çekim & Genitiv"
+  case deck = "Fiil çekimleri"
   case prep = "Edatlar"
   case writing = "Schreiben"
   case article = "Artikel"
@@ -83,7 +83,14 @@ struct Completion: View {
               systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill"
             )
             .foregroundStyle(ok ? Color.green : Color.red)
-            Text(gap.tips[i])
+            if writing && !ok {
+              Text("Alternatif").font(.caption.bold())
+              StudyText(
+                text: gap.prompts[i].replacingOccurrences(of: "___", with: gap.alternatives[i]))
+            }
+            if let rule = gap.rule(at: i) {
+              DisclosureGroup("Röntgeni aç") { XRay(rule: rule, variant: 0, input: gap.prompts[i]) }
+            }
           } else if writing {
             TextField("Redemittel", text: $values[i]).textFieldStyle(.roundedBorder)
             Button(hints.contains(i) ? gap.tips[i] : "İpucu") { hints.insert(i) }
@@ -102,11 +109,16 @@ struct Completion: View {
           reset()
         } else {
           checked = true
+          for i in values.indices {
+            if let rule = gap.rule(at: i) {
+              store.book.recordRule(rule.id, correct: gap.matches(values[i], at: i), variant: 0)
+            }
+          }
           store.feedback(values.indices.allSatisfy { gap.matches(values[$0], at: $0) })
         }
       }.primaryAction()
       if writing {
-        Text("Kontrol, hedef kalıpla birebir eşleşmeyi ölçer. Başka geçerli ifadeler de olabilir.")
+        Text("Her boşluk için iki örnek kalıp kabul edilir. Başka geçerli ifadeler de olabilir.")
           .font(.footnote)
       }
     }.navigationTitle(writing ? "Schreiben" : "Edatlar")

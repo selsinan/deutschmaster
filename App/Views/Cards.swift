@@ -4,38 +4,38 @@ struct Library: View {
   @EnvironmentObject var store: StudyStore
   @AppStorage("translation") private var lang = "TR"
   @State private var draft: Card?
+  @State private var scan = false
   @State private var query = ""
   @State private var filter = "Tümü"
   var visible: [Card] {
-    store.cards.filter { card in
+    let pool = query.isEmpty ? store.cards : Lexicon.poolForSearch(store.cards)
+    return pool.filter { card in
       (filter == "Tümü"
         || (filter == "Kendi"
           ? store.book.personal.contains(card) : store.book.learned.contains(card.id)))
         && (query.isEmpty || card.word.localizedCaseInsensitiveContains(query)
-          || card.tr.localizedCaseInsensitiveContains(query))
+          || card.tr.localizedCaseInsensitiveContains(query)
+          || card.en.localizedCaseInsensitiveContains(query)
+          || card.de.localizedCaseInsensitiveContains(query))
     }
   }
   var body: some View {
     List {
-      Picker("Anlam dili", selection: $lang) {
-        ForEach(["TR", "EN", "DE"], id: \.self) { Text($0) }
-      }.pickerStyle(.segmented)
+      LanguagePicker()
+      NavigationLink("Aktif tekrar") { RecallSession(daily: false) }
+      NavigationLink("Eller serbest") { Commute() }
       Picker("Deste", selection: $filter) {
         ForEach(["Tümü", "Kendi", "Öğrenilen"], id: \.self) { Text($0) }
       }.pickerStyle(.segmented)
       ForEach(visible) { card in
         VStack(alignment: .leading, spacing: 8) {
-          HStack {
-            Text(card.word).font(.title3.bold())
-            Spacer()
-            Button {
-              store.say(card.word)
-            } label: {
-              Label("Dinle", systemImage: "speaker.wave.2.fill").labelStyle(.iconOnly)
-            }
+          CardDetail(card: card)
+          if !store.book.personal.contains(where: { $0.id == card.id }) {
+            Button("Desteme ekle") { store.save(card) }
           }
-          Text(card.meaning(lang))
-          if !card.example.isEmpty { Text(card.example).foregroundStyle(.secondary) }
+          if let link = Support.mail(card: card, language: lang) {
+            Link("Kartta hata bildir", destination: link).font(.caption)
+          }
           Menu("Kart işlemleri") {
             Button("Düzenle") { draft = card }
             if store.book.learned.contains(card.id) {
@@ -58,7 +58,13 @@ struct Library: View {
         }.buttonStyle(.borderless).padding(.vertical, 6)
       }
     }.navigationTitle("Kartlar").searchable(text: $query)
+      .sheet(isPresented: $scan) { NotebookScanner() }
       .toolbar {
+        Button {
+          scan = true
+        } label: {
+          Label("Defterden ekle", systemImage: "text.viewfinder")
+        }
         Button {
           draft = Card(word: "", tr: "")
         } label: {
@@ -70,53 +76,145 @@ struct Library: View {
 }
 
 struct CardEditor: View {
-  @EnvironmentObject var store: StudyStore
-  @Environment(\.dismiss) var dismiss
-  @State var draft: Card
+  @EnvironmentObject private var store: StudyStore
+  @Environment(\.dismiss) private var dismiss
+  @State private var input: String
+  @State private var spelling: WordCheck.Result?
+  @State private var generated: Card?
+  @State private var approved: Card?
+  @State private var busy = false
+  @State private var issue = ""
   let original: Card
+
   init(draft: Card) {
     original = draft
-    _draft = State(initialValue: draft)
+    _input = State(initialValue: draft.word)
+    if draft.usages.count == 2 && !draft.tr.isEmpty { _approved = State(initialValue: draft) }
   }
+  private var clean: String { Lexicon.clean(input) }
+  private var candidate: Card? {
+    let canonical = Lexicon.canonical(clean)
+    if let approved, approved.word == clean || approved.id == canonical?.id { return approved }
+    return canonical ?? generated
+  }
+  private var suggestion: Card? { candidate ?? Lexicon.suggest(clean) }
+  private var ready: Card? {
+    guard let candidate, candidate.word == clean || Lexicon.canonical(clean)?.id == candidate.id,
+      candidate.usages.count == 2
+    else { return nil }
+    return candidate
+  }
+
   var body: some View {
     NavigationStack {
-      Form {
-        Section("Almanca") {
-          TextField("Kelime veya söz öbeği", text: $draft.word).autocorrectionDisabled()
-          if let suggestion = Lexicon.suggest(draft.word), suggestion != draft {
-            Button("Öneriyi uygula · " + suggestion.word) {
-              let context = original.tr.isEmpty ? original.example : ""
-              draft = suggestion
-              if !context.isEmpty { draft.example = context }
-            }
+      Page {
+        LanguagePicker()
+        TextField("Almanca kelime", text: $input).autocorrectionDisabled()
+          .textInputAutocapitalization(.never).textFieldStyle(.roundedBorder)
+          .onChange(of: input) { _, _ in
+            generated = nil
+            spelling = nil
+            issue = ""
           }
-          Button("Dinle") { store.say(draft.word) }
+        if let suggestion, ready == nil {
+          Text("Bunu mu demek istedin?").font(.headline)
+          Button(suggestion.word) {
+            approved = suggestion
+            input = suggestion.word
+          }.primaryAction()
         }
-        Section("Anlam") {
-          TextField("Türkçe", text: $draft.tr)
-          TextField("English", text: $draft.en)
-          TextField("Deutsch", text: $draft.de)
+        if candidate == nil && !clean.isEmpty && Lexicon.suggest(clean, fuzzy: false) == nil {
+          if let spelling {
+            switch spelling {
+            case .accepted:
+              ManualCard(word: clean) { card in
+                approved = card
+                input = card.word
+              }.id(clean)
+            case .lemma(let base):
+              Button("Mastar veya kök · " + base) { input = base }
+            case .rejected(let proposed):
+              if let proposed {
+                Button("Bunu mu demek istedin? " + proposed) { input = proposed }
+              } else {
+                Text("Yazımı kontrol et.").foregroundStyle(.secondary)
+              }
+            case .unavailable: Text("Almanca yazım denetimi için Almanca klavyeyi eklemeyi dene.")
+            }
+          } else {
+            Button("iPhone sözlüğünde denetle") { spelling = WordCheck.inspect(clean) }
+          }
+
+          if let reason = LumiAssistant.unavailable {
+            Text(reason).foregroundStyle(.secondary)
+          } else {
+            Button("Lumi ile doğrula ve örnekleri hazırla") { lookup() }.disabled(
+              busy || clean.count > 70)
+          }
         }
-        Section("Kullanım") {
-          TextField("Örnek / bağlam", text: $draft.example, axis: .vertical)
-          TextField("Çekim veya kullanım", text: $draft.forms)
+        if busy { ProgressView() }
+        if !issue.isEmpty { Text(issue).foregroundStyle(.red) }
+        if let card = suggestion {
+          if ready != nil, clean != card.word {
+            Label(card.word, systemImage: "arrow.triangle.2.circlepath").font(.subheadline)
+          }
+          CardDetail(card: card).panel()
+          if let ready {
+            if let article = ready.article, ready.bare.hasSuffix("ung"), article == "die" {
+              Text("Fiilden -ung ile türeyen isimlerin artikeli die olur.")
+            }
+            TextField("Türkçe anlam", text: meaning(ready, \.tr)).textFieldStyle(.roundedBorder)
+            TextField("English", text: meaning(ready, \.en)).textFieldStyle(.roundedBorder)
+            TextField("Deutsch", text: meaning(ready, \.de)).textFieldStyle(.roundedBorder)
+          }
         }
       }.navigationTitle("Kelime kartı").navigationBarTitleDisplayMode(.inline)
         .toolbar {
           ToolbarItem(placement: .cancellationAction) { Button("İptal") { dismiss() } }
           ToolbarItem(placement: .confirmationAction) {
             Button("Kaydet") {
-              draft.word = Lexicon.clean(draft.word)
-              if !original.tr.isEmpty && original.id != draft.id {
+              guard var card = ready else { return }
+              card.context = original.context
+              if !original.tr.isEmpty && card.id != original.id {
                 store.book.personal.removeAll { $0.id == original.id }
               }
-              store.save(draft)
+              store.save(card)
               dismiss()
             }.disabled(
-              Lexicon.clean(draft.word).isEmpty
-                || draft.tr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+              ready.map { card in
+                [card.tr, card.en, card.de].contains {
+                  $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                }
+              } ?? true)
           }
         }
+    }
+  }
+  private func meaning(_ card: Card, _ path: WritableKeyPath<Card, String>) -> Binding<String> {
+    Binding(
+      get: { card[keyPath: path] },
+      set: { text in
+        var copy = approved?.word == card.word ? approved ?? card : card
+        copy[keyPath: path] = text
+        approved = copy
+      })
+  }
+  private func lookup() {
+    let source = clean
+    busy = true
+    Task {
+      defer { busy = false }
+      do {
+        let card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
+        if clean == source {
+          if case .rejected(let proposal) = WordCheck.inspect(card.word) {
+            spelling = .rejected(proposal)
+            issue = "Kelimenin yazımını doğrulayamadım."
+          } else {
+            generated = card
+          }
+        }
+      } catch { if clean == source { issue = error.localizedDescription } }
     }
   }
 }

@@ -7,6 +7,15 @@ final class StudyStore: ObservableObject {
   @Published var person: Person?
   @Published var track: Track?
   @Published var book = ProgressBook() { didSet { persist() } }
+  @Published var silentUntil: Date?
+  var isSilent: Bool { (silentUntil ?? .distantPast) > Date() }
+  func silentMode() {
+    stopSpeech()
+    silentUntil = isSilent ? nil : Date().addingTimeInterval(900)
+  }
+  var tone: CompanionTone {
+    CompanionTone(rawValue: UserDefaults.standard.string(forKey: "tone") ?? "") ?? .friendly
+  }
   @Published var banner: Reaction?
   @Published var friends: [Friendship] = []
   @Published var mail: [Message] = []
@@ -23,9 +32,18 @@ final class StudyStore: ObservableObject {
   }
   var pending: [Friendship] { friends.filter { $0.recipient == person?.id && !$0.accepted } }
 
+  var explanationVoice: String {
+    switch UserDefaults.standard.string(forKey: "translation") {
+    case "EN": return "en-US"
+    case "DE": return "de-DE"
+    default: return "tr-TR"
+    }
+  }
   func enter(_ account: (Cloud, Person)? = nil) {
     api = account?.0 ?? Cloud()
     person = account?.1
+    UserDefaults.standard.set(true, forKey: "introFinished")
+    UserDefaults.standard.set(account == nil, forKey: "resumeGuest")
     active = true
     if let data = UserDefaults.standard.data(forKey: owner),
       let saved = try? JSONDecoder().decode(Track.self, from: data)
@@ -50,6 +68,7 @@ final class StudyStore: ObservableObject {
     let old = api
     if old.token != nil { Task { _ = try? await old.call("auth/v1/logout", "POST") } }
     voice.stopSpeaking(at: .immediate)
+    UserDefaults.standard.set(false, forKey: "resumeGuest")
     active = false
     track = nil
     person = nil
@@ -85,19 +104,28 @@ final class StudyStore: ObservableObject {
     book.personal.insert(card, at: 0)
     react(.happy, "Kart kaydedildi.")
   }
+  func waitForSpeech() async {
+    repeat {
+      try? await Task.sleep(for: .milliseconds(150))
+    } while voice.isSpeaking && !Task.isCancelled
+  }
   func stopSpeech() { voice.stopSpeaking(at: .immediate) }
-  func say(_ text: String) {
+  func say(_ text: String, slow: Bool = false, language: String = "de-DE") {
+    guard !isSilent else {
+      react(.sleepy, "Sessiz mod açık.")
+      return
+    }
     voice.stopSpeaking(at: .immediate)
     let speech = AVSpeechUtterance(string: text)
-    speech.voice = AVSpeechSynthesisVoice(language: "de-DE")
-    speech.rate = 0.46
+    speech.voice = AVSpeechSynthesisVoice(language: language)
+    speech.rate = slow ? 0.345 : 0.46
     voice.speak(speech)
   }
   func react(_ mood: Mood, _ text: String) {
     banner = Reaction(mood: mood, text: text)
   }
   func feedback(_ correct: Bool) {
-    react(correct ? .happy : .curious, correct ? "Richtig! Çok iyi." : "Bir kez daha bakalım.")
+    react(correct ? .happy : .curious, correct ? "Richtig! Çok iyi." : tone.retry)
   }
   func sync() async {
     guard let id = person?.id else { return }

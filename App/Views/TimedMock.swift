@@ -4,6 +4,7 @@ import PDFKit
 import SwiftUI
 
 struct TimedMock: View {
+  @EnvironmentObject private var store: StudyStore
   let paper: LocalPaper
   let exam: MockExam
   let owner: String
@@ -126,6 +127,9 @@ struct TimedMock: View {
         updateTime()
         resumeSound()
       }
+      .onChange(of: store.silentUntil) { _, _ in
+        if store.isSilent { player.stop() } else { resumeSound() }
+      }
       .onReceive(tick) { _ in updateTime() }
       .onChange(of: phase) { _, state in
         if state == .active {
@@ -153,7 +157,8 @@ struct TimedMock: View {
     save()
   }
   func resumeSound() {
-    guard let stage, stage.listening, let end = attempt.deadline, paper.hasAudio else { return }
+    guard !store.isSilent, let stage, stage.listening, let end = attempt.deadline, paper.hasAudio
+    else { return }
     do {
       let elapsed = max(0, Double(stage.minutes * 60) - end.timeIntervalSinceNow)
       try player.play(paper.tracks, elapsed: elapsed)
@@ -197,6 +202,7 @@ struct TimedMock: View {
         "MP3 eklenmedi. Dinleme sırasında harici kayıt kullan veya başlamadan önce PDF ve MP3’ü birlikte ekle."
       ).font(.callout.bold())
     } else if current.listening {
+      if store.isSilent { QuietButton() }
       Text("Ses otomatik başlar. Uygulamadan ayrılırsan geçen kısmı kaçırırsın.")
     }
     Button("Başlat · " + current.title) {
@@ -205,7 +211,7 @@ struct TimedMock: View {
       attempt.begin(exam, at: now)
       save()
       resumeSound()
-    }.primaryAction()
+    }.primaryAction().disabled(current.listening && paper.hasAudio && store.isSilent)
     if attempt.index > 0 { Button("Sıfırla", role: .destructive) { restarting = true } }
   }
 
@@ -347,7 +353,8 @@ private struct SectionBar: View {
           .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: progress.filled)
       }
       .accessibilityElement(children: .ignore)
-      .accessibilityLabel("Bu bölümde \(progress.total) yanıttan \(progress.filled) tanesi girildi.")
+      .accessibilityLabel(
+        "Bu bölümde \(progress.total) yanıttan \(progress.filled) tanesi girildi.")
       Button(action: action) {
         Label(close ? "Metin" : "Yanıtlar", systemImage: close ? "book" : "checklist")
           .font(.subheadline.bold()).frame(minHeight: 34)
