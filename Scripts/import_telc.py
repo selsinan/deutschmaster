@@ -1,6 +1,8 @@
-"""Install local exercise materials into a booted iOS simulator. No PDF/audio enters the app build."""
+"""Install local exercise materials into an iPhone simulator. No PDF/audio enters the app build."""
 import argparse
 import hashlib
+import json
+import plistlib
 import re
 from pathlib import Path
 import shutil
@@ -93,22 +95,96 @@ def install(source, root, audio_from=None):
         return digest
 
 
+def simctl(*args):
+    return subprocess.run(["xcrun", "simctl", *args], check=True, text=True,
+                          stdout=subprocess.PIPE, stderr=subprocess.PIPE).stdout.strip()
+
+
+def select_phone(requested):
+    devices = json.loads(simctl("list", "devices", "available", "--json"))["devices"]
+    phones = []
+    for runtime, entries in devices.items():
+        match = re.search(r"\.iOS-(\d+(?:-\d+)*)$", runtime)
+        if not match:
+            continue
+        version = tuple(map(int, match.group(1).split("-")))
+        for entry in entries:
+            kind = entry.get("deviceTypeIdentifier", entry["name"]).split(".")[-1]
+            if version >= (17,) and kind.startswith("iPhone") and entry.get("isAvailable", True):
+                phones.append((version, entry))
+    if not phones:
+        sys.exit("iOS 17+ iPhone simülatörü bulunamadı. Xcode → Settings → Components "
+                 "altında iOS Simulator kurulumunu tamamlayın. Ardından Window → "
+                 "Devices and Simulators → Simulators → + ile bir iPhone ekleyin.")
+    if requested != "booted":
+        for _, phone in phones:
+            if phone["udid"].lower() == requested.lower():
+                return phone
+        sys.exit("Bu iPhone bulunamadı. xcrun simctl list devices available ile UDID’yi kontrol edin.")
+    active = [p for _, p in phones if p["state"] in ("Booted", "Booting")]
+    if len(active) > 1:
+        choices = "\n".join(f"{p['name']}  --device {p['udid']}" for p in active)
+        sys.exit("Birden fazla iPhone açık. Komuta bir cihaz ekleyin.\n" + choices)
+    if active:
+        return active[0]
+    return max(phones, key=lambda pair: (pair[1].get("lastBootedAt") or "", pair[0]))[1]
+
+
+def start_simulator(requested):
+    phone = select_phone(requested)
+    udid = phone["udid"]
+    print(f"Simülatör hazırlanıyor · {phone['name']} ({udid})", flush=True)
+    # Boot the runtime directly. Simulator.app is not installed at a fixed path.
+    simctl("bootstatus", udid, "-b")
+    return udid
+
+
+def build_install(udid):
+    project = Path(__file__).resolve().parents[1] / "DeutschMaster.xcodeproj"
+    print("Deutsch Master simülatör için derleniyor…", flush=True)
+    with tempfile.TemporaryDirectory(prefix="deutschmaster-build-") as build:
+        subprocess.run(["xcrun", "xcodebuild", "-quiet", "-project", str(project),
+                        "-scheme", "DeutschMaster", "-configuration", "Debug",
+                        "-destination", f"platform=iOS Simulator,id={udid}",
+                        "-derivedDataPath", build, "build"], check=True)
+        app = Path(build) / "Build/Products/Debug-iphonesimulator/DeutschMaster.app"
+        with (app / "Info.plist").open("rb") as info:
+            bundle = plistlib.load(info)["CFBundleIdentifier"]
+        simctl("install", udid, str(app))
+        return bundle
+
+
+def prepare(args):
+    device = start_simulator(args.device)
+    bundle = build_install(device) if args.run else args.bundle
+    try:
+        base = simctl("get_app_container", device, bundle, "data")
+    except subprocess.CalledProcessError as error:
+        sys.exit(f"{bundle} için uygulama klasörü açılamadı. "
+                 "Xcode’da bu iPhone’u seçip ⌘R ile çalıştırın veya komuta --run ekleyin.\n"
+                 + (error.stderr or "").strip())
+    if not base or not Path(base).is_dir():
+        sys.exit("Simülatörde uygulama klasörü bulunamadı.")
+    root = Path(base) / "Documents" / "PracticePapers"
+    root.mkdir(exist_ok=True, parents=True)
+    return root, device, bundle
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sources", nargs="+", type=Path)
-    parser.add_argument("--bundle", default="com.example.deutschmaster")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--bundle", default="com.example.deutschmaster")
+    mode.add_argument("--run", action="store_true", help="Projeyi derle, simülatöre yükle ve aç")
     parser.add_argument("--device", default="booted")
     parser.add_argument("--audio-from", type=Path, help="DTB PDF’ine yerel ZIP’ten MP3 ekle")
     args = parser.parse_args()
     if args.audio_from and len(args.sources) != 1:
         parser.error("--audio-from yalnızca tek PDF ile çalışır")
-    base = subprocess.check_output(
-        ["xcrun", "simctl", "get_app_container", args.device, args.bundle, "data"], text=True
-    ).strip()
-    if not base or not Path(base).is_dir():
-        sys.exit("Simülatörde önce uygulamayı çalıştırın.")
-    root = Path(base) / "Documents" / "PracticePapers"
-    root.mkdir(exist_ok=True, parents=True)
+    for path in args.sources + ([args.audio_from] if args.audio_from else []):
+        if not path.is_file():
+            sys.exit(f"Dosya bulunamadı: {path}")
+    root, device, bundle = prepare(args)
     failed = False
     for source in args.sources:
         try:
@@ -119,8 +195,18 @@ def main():
         except (OSError, ValueError, BadZipFile, RuntimeError) as error:
             print("Eklenemedi:", source.name, error, file=sys.stderr)
             failed = True
+    if args.run:
+        simctl("launch", device, bundle)
+    if not failed:
+        print("Bugün → Deneme sınavları listesini açın veya aşağı çekerek yenileyin.")
     sys.exit(1 if failed else 0)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except subprocess.CalledProcessError as error:
+        detail = (error.stderr or error.stdout or "").strip()
+        sys.exit(f"{' '.join(error.cmd)} başarısız oldu ({error.returncode}).\n{detail}")
+    except (OSError, ValueError, plistlib.InvalidFileException, KeyError) as error:
+        sys.exit(f"Simülatör aktarımı tamamlanamadı: {error}")

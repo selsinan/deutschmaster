@@ -80,7 +80,11 @@ SQL testleri için **yalnızca boş, geçici bir yerel PostgreSQL** veritabanın
 python3 Scripts/import_telc.py ~/Downloads/telc_deutsch_b2.zip ~/Downloads/telc_deutsch_b2_beruf.zip
 ```
 
-Ardından deneme listesini aşağı çekip yenileyin. Başka paketleri eklemek için dosya yollarını değiştirin. Uygulama kimliğini değiştirdiyseniz `--bundle KENDI_BUNDLE_ID`, aynı anda birkaç simülatör açıksa `--device SIMULATOR_UDID` kullanın. Araç, ZIP içinden tek sınav PDF’i ve en fazla 12 MP3 alır. Materyalleri simülatördeki uygulamanın verilerine kopyalar. Projeye veya sunucuya göndermez. Kitapçıklar aynı cihazdaki kullanıcılara ortaktır. Yanıtlar ve taslaklar hesap ve kitapçığa göre ayrıdır. Misafir oturumları aynı kaydı kullanır.
+Ardından deneme listesini aşağı çekip yenileyin. Başka paketleri eklemek için dosya yollarını değiştirin.
+
+Araç açık olan iPhone simülatörünü kullanır. Hepsi kapalıysa iOS 17 veya üzeri çalıştıran bir iPhone’u arka planda başlatır. Belirli bir cihaz için `xcrun simctl list devices available` çıktısındaki kimliği `--device SIMULATOR_UDID` ile verin. Birden fazla iPhone açıksa cihaz seçimi gerekir.
+
+Uygulamayı henüz kurmadıysanız Xcode’da aynı iPhone’u seçip ⌘R ile çalıştırın. Alternatif olarak aktarım komutuna `--run` ekleyerek simülatör için yeni bir derleme oluşturup yükleyebilir ve aktarım sonrası uygulamayı başlatabilirsiniz. Bu seçenek uygulama kimliğini derlemeden okur. Önceden yüklediğiniz özel kimlikli uygulama için `--bundle KENDI_BUNDLE_ID` kullanın. Araç, ZIP içinden tek sınav PDF’i ve en fazla 12 MP3 alır. Materyalleri simülatördeki uygulamanın verilerine kopyalar. Projeye veya sunucuya göndermez. Kitapçıklar aynı cihazdaki kullanıcılara ortaktır. Yanıtlar ve taslaklar hesap ve kitapçığa göre ayrıdır. Misafir oturumları aynı kaydı kullanır.
 
 ### DTB B2 Übungstest 1 · 1. überarbeitete Auflage
 
