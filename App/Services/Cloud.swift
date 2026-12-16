@@ -1,0 +1,120 @@
+import Foundation
+
+#if canImport(FoundationNetworking)
+  import FoundationNetworking
+#endif
+
+struct Person: Identifiable, Codable {
+  let id: UUID
+  let nick: String
+}
+struct Friendship: Decodable, Identifiable {
+  let sender, recipient: UUID
+  let accepted: Bool
+  let author, target: Person
+  var id: String { sender.uuidString + recipient.uuidString }
+}
+struct Message: Decodable, Identifiable {
+  let id: UUID
+  let author: Person
+  let card: Card
+}
+struct Session: Decodable {
+  let access_token: String
+  struct User: Decodable {
+    let id: UUID
+    let email_confirmed_at: String?
+  }
+  let user: User
+}
+struct Notice: LocalizedError {
+  let errorDescription: String?
+  init(_ text: String) { errorDescription = text }
+}
+
+struct Cloud {
+  var token: String?
+  func call(_ route: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
+    -> Data
+  {
+    guard let host = Bundle.main.object(forInfoDictionaryKey: "CloudHost") as? String,
+      host.hasSuffix(".supabase.co"),
+      let key = Bundle.main.object(forInfoDictionaryKey: "PublicKey") as? String, !key.isEmpty,
+      let url = URL(string: "https://\(host)/\(route)")
+    else {
+      throw Notice("Hesaplar için Supabase ayarları gerekli. Çevrimdışı çalışabilirsiniz.")
+    }
+    var request = URLRequest(url: url)
+    request.httpMethod = method
+    request.setValue(key, forHTTPHeaderField: "apikey")
+    if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+    if let body {
+      request.httpBody = try JSONSerialization.data(withJSONObject: body)
+      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    }
+    let (data, response) = try await URLSession.shared.data(for: request)
+    guard let http = response as? HTTPURLResponse else { throw Notice("Sunucuya ulaşılamadı.") }
+    switch http.statusCode {
+    case 200...299: return data
+    case 401: throw Notice("Oturum geçersiz. Yeniden giriş yapın.")
+    case 409: throw Notice("Bu kayıt zaten mevcut.")
+    case 429: throw Notice("Çok fazla deneme. Biraz bekleyin.")
+    default: throw Notice("İşlem tamamlanamadı (\(http.statusCode)). Bilgilerinizi kontrol edin.")
+    }
+  }
+
+  func register(_ nick: String, _ email: String, _ password: String) async throws {
+    _ = try await call(
+      "auth/v1/signup", "POST", ["email": email, "password": password, "data": ["nick": nick]])
+  }
+  static func confirmedSession(_ data: Data) throws -> Session {
+    let session = try JSONDecoder().decode(Session.self, from: data)
+    guard let confirmed = session.user.email_confirmed_at, !confirmed.isEmpty,
+      !session.access_token.isEmpty
+    else {
+      throw Notice("E-postanızı doğrulayın.")
+    }
+    return session
+  }
+  func authenticate(_ nick: String, _ email: String, _ password: String, code: String?) async throws
+    -> (Cloud, Person)
+  {
+    let data: Data
+    if let code {
+      guard Validation.code(code) else { throw Notice("Altı haneli kodu girin.") }
+      data = try await call(
+        "auth/v1/verify", "POST", ["type": "signup", "email": email, "token": code])
+    } else {
+      data = try await call(
+        "auth/v1/token?grant_type=password", "POST", ["email": email, "password": password])
+    }
+    let session = try Self.confirmedSession(data)
+    let api = Cloud(token: session.access_token)
+    let person = try await api.find(nick)
+    guard person.id == session.user.id else { throw Notice("Kullanıcı adı eşleşmiyor.") }
+    return (api, person)
+  }
+  func find(_ name: String) async throws -> Person {
+    guard Validation.nickname(name) else { throw Notice("Kullanıcı adını kontrol edin.") }
+    let data = try await call("rest/v1/profiles?nick=eq." + name)
+    guard let person = try JSONDecoder().decode([Person].self, from: data).first else {
+      throw Notice("Kullanıcı bulunamadı.")
+    }
+    return person
+  }
+  func list() async throws -> ([Friendship], [Message]) {
+    let friends = try await call(
+      "rest/v1/friends?select=*,author:profiles!friends_sender_fkey(*),target:profiles!friends_recipient_fkey(*)"
+    )
+    let mail = try await call(
+      "rest/v1/inbox?select=id,card,author:profiles!inbox_sender_fkey(*)&order=sent.desc")
+    return try (
+      JSONDecoder().decode([Friendship].self, from: friends),
+      JSONDecoder().decode([Message].self, from: mail)
+    )
+  }
+  func send(_ card: Card, to id: UUID) async throws {
+    let object = try JSONSerialization.jsonObject(with: JSONEncoder().encode(card))
+    _ = try await call("rest/v1/inbox", "POST", ["recipient": id.uuidString, "card": object])
+  }
+}
