@@ -67,3 +67,34 @@ final class ExamReadingTests: XCTestCase {
       ExamReading(exam: .dtb, page: 17).blocks(from: [word("sample", 100, 520)]).isEmpty)
   }
 }
+
+final class ReadingRegressionTests: XCTestCase {
+  func testDTBArticleBands() {
+    let reader = ExamReading(exam: .dtb, page: 9)
+    let blocks = reader.articleBlocks { y, count in
+      let line = String(repeating: "a", count: count)
+      return y > 172 && y < 180 ? line + "-" : line
+    }
+    XCTAssertEqual(blocks.compactMap(\.label), Array("abcdefgh").map(String.init))
+    XCTAssertEqual(blocks.first?.title?.count,17)
+    XCTAssertFalse(blocks.dropFirst().first?.text.contains("- ") ?? true)
+    XCTAssertTrue(reader.articleBlocks { _,_ in "incomplete" }.isEmpty)
+  }
+  func testJoining() {
+    let line = "Mitarbei- tern helfen im Ein- und Verkauf."
+    let blocks = ExamReading(exam: .dtb,page: 10).blocks(from: [.init(x: 70, y: 120, text: line)])
+    XCTAssertEqual(blocks.first?.text,"Mitarbeitern helfen im Ein- und Verkauf.")
+  }
+  func testSectionIsolatedProgress() {
+    let stages = MockExam.dtb.stages
+    var a = MockAttempt()
+    a.answers = [1:"b",22:"-"]
+    a.drafts = ["21 · Şikâyete yanıt":"  "]
+    XCTAssertEqual(SectionProgress(stages[0],attempt:a).total,21)
+    XCTAssertEqual(SectionProgress(stages[0],attempt:a).filled,1)
+    a.drafts["21 · Şikâyete yanıt"]="Hallo"
+    XCTAssertEqual(SectionProgress(stages[0],attempt:a).filled,2)
+    XCTAssertEqual(SectionProgress(stages[1],attempt:a).filled,1)
+    XCTAssertEqual(SectionProgress(stages[3],attempt:a).fraction,0)
+  }
+}

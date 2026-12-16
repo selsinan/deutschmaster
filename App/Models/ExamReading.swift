@@ -19,6 +19,55 @@ struct ExamReading {
   let exam: MockExam
   let page: Int
 
+  // DTB B2, page 9 of the exact edition identified by MockExam. Each row has
+  // a known number of letters and digits. Discard incomplete/overlapping reads.
+  static func letterCount(_ line: String) -> Int {
+    line.filter { $0.isLetter || $0.isNumber }.count
+  }
+
+  func articleBlocks(readLine: (Double, Int) -> String?) -> [Block] {
+    guard exam == .dtb, page == 9 else { return [] }
+    let rows: [(String, Double, [Int])] = [
+      ("a", 77.3, [17, 69, 60, 63, 47]), ("b", 161.4, [44, 71, 70, 59]),
+      ("c", 231.4, [40, 73, 68, 64]), ("d", 301.5, [30, 62, 67, 64, 10]),
+      ("e", 385.6, [42, 66, 67, 70, 17]), ("f", 469.7, [26, 63, 69, 71, 33]),
+      ("g", 553.8, [25, 65, 68, 49]), ("h", 623.9, [23, 66, 65, 69, 15])
+    ]
+    var result: [Block] = []
+    for (label, y, lengths) in rows {
+      var block = Block(label: label, text: "")
+      for (index, count) in lengths.enumerated() {
+        guard let raw = readLine(y + 14 * Double(index), count),
+              Self.letterCount(raw) == count else { return [] }
+        let line = raw.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+        if index == 0 { block.title = line }
+        else { Self.append(line, to: &block.text) }
+      }
+      block.text = Self.clean(block.text)
+      result.append(block)
+    }
+    return result
+  }
+
+  private static func clean(_ text: String) -> String {
+    text.replacingOccurrences(of: "\u{00ad}", with: "")
+      .replacingOccurrences(of: #"(?<=\p{L})[-‐]\s+(?!(?:und|oder|bzw)\b)(?=\p{Ll})"#,
+                            with: "", options: .regularExpression)
+  }
+
+  private static func append(_ line: String, to text: inout String) {
+    guard !text.isEmpty else { text = line; return }
+    let conjunction = ["und", "oder", "bzw."].contains(String(line.prefix { !$0.isWhitespace }))
+    if text.hasSuffix("\u{00ad}") {
+      text.removeLast()
+    } else if (text.hasSuffix("-") || text.hasSuffix("‐")), !conjunction {
+      if line.first?.isLowercase == true { text.removeLast() }
+    } else {
+      text += " "
+    }
+    text += line
+  }
+
   // Exclude the running headers, marginal text and miniature sample answer sheets.
   // Read each article across its own columns before continuing with the next one.
   private func region(_ word: Word) -> Int? {
@@ -117,26 +166,13 @@ struct ExamReading {
         {
           result.append(Block(label: label, text: line, heading: heading))
         } else {
-          let i = result.count - 1
-          if result[i].text.hasSuffix("\u{00ad}") {
-            result[i].text.removeLast()
-          } else if result[i].text.hasSuffix("-"), line.first?.isLowercase == true,
-            !line.hasPrefix("und "), !line.hasPrefix("oder ")
-          {
-            result[i].text.removeLast()
-          } else if !result[i].text.isEmpty
-            && (!result[i].text.hasSuffix("-")
-              || line.hasPrefix("und ") || line.hasPrefix("oder "))
-          {
-            result[i].text += " "
-          }
-          result[i].text += line
+          Self.append(line, to: &result[result.count - 1].text)
         }
       }
     }
     return result.map {
       var block = $0
-      block.text = block.text.replacingOccurrences(of: "\u{00ad}", with: "")
+      block.text = Self.clean(block.text)
       return block
     }
   }

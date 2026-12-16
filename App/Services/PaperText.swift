@@ -4,48 +4,41 @@
 
   @MainActor
   extension ExamReading {
-    // PDFKit indexes characters in UTF-16. Keep the approved page only, with no
-    // extracted text persisted or sent to a service. Read once per page turn.
     func read(_ source: PDFPage) -> [Block] {
-      guard let string = source.string, source.rotation == 0 else { return [] }
-      let text = string as NSString
+      guard source.rotation == 0 else { return [] }
       let crop = source.bounds(for: .cropBox)
-      guard text.length == source.numberOfCharacters,
-        let tokens = try? NSRegularExpression(pattern: #"\S+"#)
-      else { return readLines(source) }
-      var words: [Word] = []
-      for match in tokens.matches(in: string, range: NSRange(location: 0, length: text.length)) {
-        let rect = source.characterBounds(at: match.range.location)
-        guard !rect.isNull, !rect.isEmpty else { continue }
-        words.append(
-          Word(
-            x: rect.minX - crop.minX, y: crop.maxY - rect.midY,
-            text: text.substring(with: match.range)))
-      }
-      let output = blocks(from: words)
-      if output.isEmpty
-        || (exam == .dtb && page == 8 && output.compactMap(\.label) != ["1", "2", "3", "4", "5"])
-      {
-        return readLines(source)
-      }
-      return output
-    }
-
-    // Some PDFKit versions normalize whitespace in page.string, changing the
-    // UTF-16 offsets. Use the actual selection geometry in that case.
-    private func readLines(_ source: PDFPage) -> [Block] {
-      let crop = source.bounds(for: .cropBox)
-      let lines = source.selection(for: crop)?.selectionsByLine() ?? []
-      var words: [Word] = []
-      for line in lines {
-        let rect = line.bounds(for: source)
-        let pieces = (line.string ?? "").split(whereSeparator: \.isWhitespace)
-        for (i, piece) in pieces.enumerated() {
-          let x = rect.minX - crop.minX + rect.width * CGFloat(i) / CGFloat(pieces.count)
-          words.append(Word(x: x, y: crop.maxY - rect.midY, text: String(piece)))
+      if exam == .dtb && page == 9 {
+        return articleBlocks { center, count in
+          // The article text starts at x=80. Keep the letter and the link out.
+          let y = crop.maxY - center
+          let rect = CGRect(x: crop.minX + 74, y: y - 4, width: 404, height: 8)
+          let line = source.selection(for: rect)?.string ?? ""
+          if Self.letterCount(line) == count { return line }
+          return source.selection(from: CGPoint(x: rect.minX, y: y),
+                                  to: CGPoint(x: rect.maxX, y: y))?.string
         }
       }
-      return blocks(from: words)
+
+      // Never associate offsets of page.string with PDF glyph indices. PDFKit
+      // can insert whitespace or expand ligatures independently of those indices.
+      let area = crop.insetBy(dx: 37, dy: 45)
+      let lines = source.selection(for: area)?.selectionsByLine() ?? []
+      var words: [Word] = []
+      for line in lines {
+        let bounds = line.bounds(for: source)
+        guard !bounds.isEmpty, !bounds.isNull, let raw = line.string else { continue }
+        let pieces = raw.split(whereSeparator: \.isWhitespace)
+        // Keep the entire run in the same column at the selection's true origin.
+        for (i, piece) in pieces.enumerated() {
+          words.append(Word(x: bounds.minX - crop.minX + Double(i) * 0.001,
+                            y: crop.maxY - bounds.midY, text: String(piece)))
+        }
+      }
+      let output = blocks(from: words)
+      if exam == .dtb && page == 8 && output.compactMap(\.label) != ["1","2","3","4","5"] {
+        return []
+      }
+      return output
     }
   }
 #endif

@@ -208,3 +208,18 @@ struct MockAttempt: Codable {
     if answers[number] == value { answers[number] = nil } else { answers[number] = value }
   }
 }
+
+struct SectionProgress {
+  let filled: Int
+  let total: Int
+  var fraction: Double { total > 0 ? Double(filled) / Double(total) : 0 }
+
+  init(_ stage: MockExam.Stage, attempt: MockAttempt) {
+    total = stage.numbers.count + stage.prompts.count
+    let selected = stage.numbers.filter { attempt.answers[$0] != nil }.count
+    let written = stage.prompts.filter {
+      !(attempt.drafts[$0] ?? "").trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+    }.count
+    filled = selected + written
+  }
+}

@@ -12,6 +12,7 @@ struct TimedMock: View {
   @State private var attempt = MockAttempt()
   @State private var page = 1
   @State private var now = Date()
+  @State private var answerSheet = false
   @State private var submitting = false
   @State private var restarting = false
   @State private var problem = ""
@@ -23,7 +24,7 @@ struct TimedMock: View {
     return exam.stages[attempt.index]
   }
 
-  private enum Anchor { case page, answers }
+  private enum Anchor { case page }
 
   var body: some View {
     ScrollViewReader { proxy in
@@ -59,14 +60,36 @@ struct TimedMock: View {
             Text(String(format: "%02d:%02d", seconds / 60, seconds % 60)).monospacedDigit().bold()
               .foregroundStyle(seconds < 120 ? Color.red : Color.primary)
               .fixedSize()
-            if let stage, !stage.numbers.isEmpty || !stage.prompts.isEmpty {
-              Button {
-                proxy.scrollTo(Anchor.answers, anchor: .top)
-              } label: {
-                Image(systemName: "checklist").frame(width: 44, height: 44)
-              }.accessibilityLabel("Cevaplara git")
-            }
           }.padding(.horizontal).padding(.vertical, 8).background(.regularMaterial)
+        }
+      }
+      .safeAreaInset(edge: .bottom, spacing: 0) {
+        if let stage, attempt.deadline != nil {
+          let progress = SectionProgress(stage, attempt: attempt)
+          if progress.total > 0 {
+            SectionBar(progress: progress) { answerSheet = true }
+          }
+        }
+      }
+      .sheet(isPresented: $answerSheet) {
+        if let stage, attempt.deadline != nil {
+          NavigationStack {
+            Page { answerFields(stage) }
+              .navigationTitle("Yanıtlar")
+              .navigationBarTitleDisplayMode(.inline)
+              .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                  Button("Kapat") { answerSheet = false }
+                }
+              }
+              .safeAreaInset(edge: .bottom, spacing: 0) {
+                SectionBar(progress: SectionProgress(stage, attempt: attempt), close: true) {
+                  answerSheet = false
+                }
+              }
+          }
+          .presentationDetents([.medium, .large])
+          .presentationDragIndicator(.visible)
         }
       }
       .confirmationDialog(
@@ -123,6 +146,7 @@ struct TimedMock: View {
   }
   func finish() {
     submitting = false
+    answerSheet = false
     player.stop()
     attempt.submit()
     page = stage?.pages?.lowerBound ?? exam.rubric
@@ -200,8 +224,14 @@ struct TimedMock: View {
     if !part.numbers.isEmpty || !part.prompts.isEmpty {
       Button("Kitapçığa dön", systemImage: "arrow.up.to.line") {
         proxy.scrollTo(Anchor.page, anchor: .top)
-      }.id(Anchor.answers)
+      }
     }
+    answerFields(part)
+    Button(part.pages == nil ? "Molayı bitir" : "Bölümü teslim et") { submitting = true }
+      .primaryAction()
+  }
+
+  @ViewBuilder private func answerFields(_ part: MockExam.Stage) -> some View {
     if !part.numbers.isEmpty {
       let answered = part.numbers.filter { attempt.answers[$0] != nil }.count
       Text("Cevap kâğıdı · \(answered)/\(part.numbers.count)").font(.headline)
@@ -248,8 +278,6 @@ struct TimedMock: View {
       ).autocorrectionDisabled().lineLimit(5...30).panel()
       Text("\((attempt.drafts[prompt] ?? "").split(whereSeparator:\.isWhitespace).count) kelime")
     }
-    Button(part.pages == nil ? "Molayı bitir" : "Bölümü teslim et") { submitting = true }
-      .primaryAction()
   }
 
   func answerLabel(_ value: String) -> String {
@@ -297,6 +325,38 @@ struct TimedMock: View {
     Button("Cevap anahtarı") { page = exam.answerPage }
     Booklet(document: pdf, pages: 1...pdf.pageCount, page: $page)
     Button("Yeni deneme", role: .destructive) { restarting = true }
+  }
+}
+
+private struct SectionBar: View {
+  let progress: SectionProgress
+  var close = false
+  let action: () -> Void
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+  var body: some View {
+    HStack(spacing: 16) {
+      VStack(alignment: .leading, spacing: 6) {
+        HStack {
+          Text("Bölüm · \(progress.filled)/\(progress.total)").fontWeight(.semibold)
+          Spacer(minLength: 4)
+          Text(progress.fraction, format: .percent.precision(.fractionLength(0)))
+        }.font(.subheadline.monospacedDigit())
+        ProgressView(value: progress.fraction)
+          .tint(progress.filled == progress.total ? Color.green : Color.indigo)
+          .animation(reduceMotion ? nil : .easeInOut(duration: 0.2), value: progress.filled)
+      }
+      .accessibilityElement(children: .ignore)
+      .accessibilityLabel("Bu bölümde \(progress.total) yanıttan \(progress.filled) tanesi girildi.")
+      Button(action: action) {
+        Label(close ? "Metin" : "Yanıtlar", systemImage: close ? "book" : "checklist")
+          .font(.subheadline.bold()).frame(minHeight: 34)
+      }
+      .buttonStyle(.bordered).tint(.indigo)
+    }
+    .padding(.horizontal).padding(.vertical, 6)
+    .background(.regularMaterial)
+    .overlay(alignment: .top) { Divider() }
   }
 }
 
