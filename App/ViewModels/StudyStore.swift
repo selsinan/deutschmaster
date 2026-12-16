@@ -85,6 +85,7 @@ final class StudyStore: ObservableObject {
     book.personal.insert(card, at: 0)
     react(.happy, "Kart kaydedildi.")
   }
+  func stopSpeech() { voice.stopSpeaking(at: .immediate) }
   func say(_ text: String) {
     voice.stopSpeaking(at: .immediate)
     let speech = AVSpeechUtterance(string: text)

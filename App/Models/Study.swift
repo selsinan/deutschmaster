@@ -9,6 +9,7 @@ enum Level: String, CaseIterable, Codable {
     case .A2, .B1: names.append("DTZ A2–B1")
     case .B2:
       names.insert(Track.beruf, at: 1)
+      names.insert(Track.plus, at: 2)
       names += ["TestDaF", "DSH"]
     case .C1: names += ["TestDaF", "DSH"]
     default: break
@@ -18,11 +19,15 @@ enum Level: String, CaseIterable, Codable {
 }
 
 struct Track: Codable, Hashable {
+  static let plus = "telc Deutsch B2+ Beruf"
   static let beruf = "Deutsch-Test für den Beruf B2"
   let level: Level
   let exam: String
-  var job: Bool { exam == Self.beruf }
-  var name: String { job ? "DTB B2 · Beruf" : "\(level.rawValue) · \(exam)" }
+  var job: Bool { exam == Self.beruf || exam == Self.plus }
+  var name: String {
+    exam == Self.plus
+      ? Self.plus : exam == Self.beruf ? "DTB B2 · Beruf" : "\(level.rawValue) · \(exam)"
+  }
   var key: String { level.rawValue + ":" + exam }
   var topic: String { job ? "Job" : level.rawValue }
 }

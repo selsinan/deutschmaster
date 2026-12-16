@@ -154,6 +154,13 @@ struct Dashboard: View {
               Color(red: 0.1, green: 0.13, blue: 0.36), Color(red: 0.24, green: 0.18, blue: 0.66),
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
+      NavigationLink { ExamShelf(track: track) } label: {
+        HStack {
+          Label("Deneme sınavları", systemImage: "doc.text.magnifyingglass").font(.headline)
+          Spacer()
+          Image(systemName: "chevron.right")
+        }.panel()
+      }
       Text("Sınav çalışması").font(.title2.bold())
       ForEach(Skill.allCases, id: \.self) { skill in
         NavigationLink {
