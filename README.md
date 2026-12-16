@@ -108,6 +108,10 @@ Otomatik puanlama yalnızca aşağıdaki Übungstest 1 PDF sürümlerinin SHA-25
 | Deutsch-Test für den Beruf B2 | Okuma ve yazma 65 (45 + 20), dinleme ve telefon notu 25 (20 + 5), dil bilgisi ve yazma 35, hazırlıksız konuşma yaklaşık 16 | 126 | 7, 44–49, 54 |
 | telc Deutsch B2+ Beruf | Okuma ve yazma 120, mola 20, dinleme yaklaşık 30, dil bilgisi 30, hazırlık 20, ikili konuşma 18 | 50 | 7, 41–45, 55 |
 
+Süreli B2 denemelerinde **Metin** görünümü sayfayı telefon genişliğinde gösterir. **Aa** menüsünde 17, 19, 22, 26 veya 30 punto seçebilirsiniz. Uygulama seçimi hatırlar ve iOS yazı boyutuna göre ölçekler. Sayfanın başındaki ve sonundaki oklarla sayfa değiştirin. Sayacın yanındaki liste simgesiyle cevaplara, **Kitapçığa dön** ile aynı sayfanın başına geçebilirsiniz. Bu işlemler süreyi durdurmaz.
+
+Metin cihazda, ilgili baskının sayfa düzeni ve PDF metin katmanından oluşturulur. Tablolar, görseller ve bazı satır sonları farklı görünebilir. Özgün sayfayı kontrol etmek için **PDF** seçeneğine ve gerekirse tam ekran simgesine dokunun. Metin çıkarılamayan sayfalar, sonuç ekranındaki kitapçık ve serbest denemeler doğrudan PDF olarak açılır. Mevcut kitapçıkları yeniden yüklemek gerekmez.
+
 Her bölümü elle başlatın. Sayaç uygulamadan çıkıldığında da işler. Süre bitiminde o bölüm kilitlenir. MP3 ekliyse dinleme başladığında oynatılır. Dinleme sırasında uygulamayı ön planda tutun. Başka bir ekrana geçmek kaydın bir kısmını kaçırmanıza yol açabilir. Cevap kâğıdında numaraya dokunup şıkkı seçin. Tekrar aynı şıkkı seçmek yanıtı siler. Bütün bölümler teslim edilince hatalar ve boşlar gösterilir. Yazma ve konuşma için kitapçıktaki ölçütler gerekir. Uygulama resmî geçme sonucu vermez.
 
 Diğer sürümlerde serbest deneme, geçen süre, sayfa seçimi, notlar ve isteğe bağlı ses kaydı bulunur. DTB B2 ve telc Deutsch B2+ Beruf ayrı sınavlardır. PDF ve MP3’ler dağıtıma dahil değildir.

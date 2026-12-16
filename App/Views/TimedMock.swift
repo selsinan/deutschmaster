@@ -23,7 +23,18 @@ struct TimedMock: View {
     return exam.stages[attempt.index]
   }
 
+  private enum Anchor { case page, answers }
+
   var body: some View {
+    ScrollViewReader { proxy in
+      content(proxy)
+        .onChange(of: page) { _, _ in
+          if attempt.deadline != nil { proxy.scrollTo(Anchor.page, anchor: .top) }
+        }
+    }
+  }
+
+  private func content(_ proxy: ScrollViewProxy) -> some View {
     Page {
       if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
       if let message = player.errorMessage { Text(message).foregroundStyle(.red) }
@@ -32,7 +43,7 @@ struct TimedMock: View {
           if attempt.deadline == nil {
             overview(stage)
           } else {
-            active(stage, document)
+            active(stage, document, proxy)
           }
         } else {
           results(document)
@@ -47,6 +58,14 @@ struct TimedMock: View {
             Spacer()
             Text(String(format: "%02d:%02d", seconds / 60, seconds % 60)).monospacedDigit().bold()
               .foregroundStyle(seconds < 120 ? Color.red : Color.primary)
+              .fixedSize()
+            if let stage, !stage.numbers.isEmpty || !stage.prompts.isEmpty {
+              Button {
+                proxy.scrollTo(Anchor.answers, anchor: .top)
+              } label: {
+                Image(systemName: "checklist").frame(width: 44, height: 44)
+              }.accessibilityLabel("Cevaplara git")
+            }
           }.padding(.horizontal).padding(.vertical, 8).background(.regularMaterial)
         }
       }
@@ -166,15 +185,22 @@ struct TimedMock: View {
     if attempt.index > 0 { Button("Sıfırla", role: .destructive) { restarting = true } }
   }
 
-  @ViewBuilder func active(_ part: MockExam.Stage, _ pdf: PDFDocument) -> some View {
+  @ViewBuilder func active(_ part: MockExam.Stage, _ pdf: PDFDocument, _ proxy: ScrollViewProxy)
+    -> some View
+  {
     if exam == .dtb, let topics = attempt.speakingTopics, topics.count == 4 {
       Text("Teil 1A · Kendi ikilinden bir konu seç ve yaklaşık iki dakika konuş.").font(.headline)
       Text("A · \(topics[0]) / \(topics[1])     B · \(topics[2]) / \(topics[3])").panel()
     }
     if let pages = part.pages {
-      Booklet(document: pdf, pages: pages, page: $page)
+      Booklet(document: pdf, pages: pages, page: $page, exam: exam).id(Anchor.page)
     } else {
       Text("Mola · Hazır olduğunda sonraki bölüme geçebilirsin.")
+    }
+    if !part.numbers.isEmpty || !part.prompts.isEmpty {
+      Button("Kitapçığa dön", systemImage: "arrow.up.to.line") {
+        proxy.scrollTo(Anchor.page, anchor: .top)
+      }.id(Anchor.answers)
     }
     if !part.numbers.isEmpty {
       let answered = part.numbers.filter { attempt.answers[$0] != nil }.count

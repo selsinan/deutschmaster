@@ -203,44 +203,6 @@ struct PaperPage: UIViewRepresentable {
   func updateUIView(_ uiView: PDFView, context: Context) {}
 }
 
-struct Booklet: View {
-  let document: PDFDocument
-  let pages: ClosedRange<Int>
-  @Binding var page: Int
-  @State private var expanded = false
-  var controls: some View {
-    HStack {
-      Button {
-        page -= 1
-      } label: {
-        Label("Önceki", systemImage: "chevron.left").labelStyle(.iconOnly)
-      }.disabled(page <= pages.lowerBound)
-      Spacer()
-      Picker("PDF", selection: $page) {
-        ForEach(Array(pages), id: \.self) { Text("Sayfa \($0)").tag($0) }
-      }
-      Spacer()
-      Button {
-        page += 1
-      } label: {
-        Label("Sonraki", systemImage: "chevron.right").labelStyle(.iconOnly)
-      }.disabled(page >= pages.upperBound)
-    }.buttonStyle(.bordered)
-  }
-  var body: some View {
-    controls
-    PaperPage(document: document, page: page).id(page).frame(height: 410)
-    Button("Tam ekran", systemImage: "arrow.up.left.and.arrow.down.right") { expanded = true }
-      .fullScreenCover(isPresented: $expanded) {
-        VStack {
-          Button("Kapat") { expanded = false }
-          PaperPage(document: document, page: page).id(page)
-          controls
-        }.padding()
-      }
-  }
-}
-
 struct PaperReader: View {
   let paper: LocalPaper
   let owner: String
