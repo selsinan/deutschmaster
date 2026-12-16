@@ -53,7 +53,9 @@ struct LocalPaper: Identifiable {
   }
   static func add(_ urls: [URL]) async throws {
     let pdfs = urls.filter { $0.pathExtension.lowercased() == "pdf" }
-    let audio = urls.filter { $0.pathExtension.lowercased() == "mp3" }
+    let audio = urls.filter { $0.pathExtension.lowercased() == "mp3" }.sorted {
+      $0.lastPathComponent.localizedStandardCompare($1.lastPathComponent) == .orderedAscending
+    }
     guard let pdf = pdfs.first, pdfs.count == 1, audio.count <= 12 else {
       throw Notice("Tek bir sınav PDF’i ve varsa ona ait MP3’leri birlikte seç.")
     }
@@ -63,10 +65,12 @@ struct LocalPaper: Identifiable {
     }
     let id = digest(data)
     let exam = MockExam.identify(pdfSHA256: id)
-    if exam != nil && audio.count > 1 { throw Notice("Bu sınav için yalnızca bir MP3 seç.") }
+    if exam?.audioSHA256 != nil && audio.count > 1 {
+      throw Notice("Bu sınav için yalnızca bir MP3 seç.")
+    }
     let sound = try audio.first.map { try read($0) }
     if let sound {
-      if let exam, digest(sound) != exam.audioSHA256 {
+      if let expected = exam?.audioSHA256, digest(sound) != expected {
         throw Notice("Bu MP3 seçilen B2 kitapçığına ait değil.")
       }
       _ = try AVAudioPlayer(data: sound)
@@ -84,6 +88,15 @@ struct LocalPaper: Identifiable {
       try extra.write(
         to: folder.appendingPathComponent(String(format: "audio%02d.mp3", index + 2)),
         options: .atomic)
+    }
+    if !audio.isEmpty {
+      // Replacing a multi-track import must not append stale tracks to the new recording.
+      for index in (audio.count + 1)..<13 {
+        let path = folder.appendingPathComponent(String(format: "audio%02d.mp3", index))
+        if FileManager.default.fileExists(atPath: path.path) {
+          try FileManager.default.removeItem(at: path)
+        }
+      }
     }
     try data.write(to: folder.appendingPathComponent("paper.pdf"), options: .atomic)
   }
@@ -111,11 +124,11 @@ struct ExamShelf: View {
       Section("Cihazdaki kitapçıklar") {
         if track.exam == Track.beruf {
           Text(
-            "DTB B2 ve telc B2+ Beruf farklı sınavlardır. Aşağıdaki B2+ kitapçığı DTB puanı vermez."
+            "DTB için b2-modelltest-bsk.pdf ekle. B2+ Beruf farklı bir sınavdır."
           ).font(.footnote)
         }
         if papers.isEmpty { Text("Henüz kitapçık eklenmedi.").foregroundStyle(.secondary) }
-        ForEach(papers) { paper in
+        ForEach(orderedPapers) { paper in
           NavigationLink {
             if let exam = paper.exam {
               TimedMock(paper: paper, exam: exam, owner: store.person?.id.uuidString ?? "guest")
@@ -125,10 +138,9 @@ struct ExamShelf: View {
           } label: {
             VStack(alignment: .leading, spacing: 4) {
               Text(paper.name).font(.headline)
-              Text(
-                (paper.exam == nil ? "Serbest deneme" : "60 soru · Otomatik kontrol")
-                  + (paper.hasAudio ? " · MP3" : " · Ses yok")
-              ).font(.caption)
+              let details =
+                paper.exam.map { "\($0.numbers.count) soru · Otomatik kontrol" } ?? "Serbest deneme"
+              Text(details + (paper.hasAudio ? " · MP3" : " · Ses yok")).font(.caption)
             }
           }
         }
@@ -160,6 +172,10 @@ struct ExamShelf: View {
           } catch { problem = error.localizedDescription }
         }
       }
+  }
+  var orderedPapers: [LocalPaper] {
+    guard track.exam == Track.beruf else { return papers }
+    return papers.filter { $0.exam == .dtb } + papers.filter { $0.exam != .dtb }
   }
   func reload() {
     do {

@@ -82,6 +82,18 @@ python3 Scripts/import_telc.py ~/Downloads/telc_deutsch_b2.zip ~/Downloads/telc_
 
 Ardından deneme listesini aşağı çekip yenileyin. Başka paketleri eklemek için dosya yollarını değiştirin. Uygulama kimliğini değiştirdiyseniz `--bundle KENDI_BUNDLE_ID`, aynı anda birkaç simülatör açıksa `--device SIMULATOR_UDID` kullanın. Araç, ZIP içinden tek sınav PDF’i ve en fazla 12 MP3 alır. Materyalleri simülatördeki uygulamanın verilerine kopyalar. Projeye veya sunucuya göndermez. Kitapçıklar aynı cihazdaki kullanıcılara ortaktır. Yanıtlar ve taslaklar hesap ve kitapçığa göre ayrıdır. Misafir oturumları aynı kaydı kullanır.
 
+### DTB B2 Übungstest 1 · 1. überarbeitete Auflage
+
+Simülatörde **B2 → Deutsch-Test für den Beruf B2 → Deneme sınavları** yolunu açın. Mac’te dosyalar İndirilenler klasöründeyse proje dizininde şu komutu çalıştırın.
+
+```bash
+python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/Downloads/DTB_B2.zip
+```
+
+Ardından listeyi aşağı çekip yenileyin. Komut kitapçık olarak belirttiğiniz PDF’i kullanır. ZIP’ten sadece MP3 dosyalarını alır. Kayıtlar dosya adlarındaki numaralara göre sıralanır. DTB seslerinin baskıyla eşleşmesi doğrulanmıyor. Yalnız bu kitapçığa ait kayıtları kullanın. Hem tam kayıt hem bölüm kayıtları varsa birini seçip iOS'tan içe aktarın. ZIP yoksa veya içinde uygun MP3 bulunmuyorsa yalnızca PDF’i eklemek için komutu `--audio-from` ve sonrasını çıkartarak çalıştırın.
+
+Yanıtların ilk 20’si okuma, 22–41 dinleme ve 46–57 dil bilgisi içindir. Şikâyete yanıt (21), telefon notu (42–45) ve forum yazısı (58) metin alanlarına girilir. Konuşmada A ve B için ikişer konu rastgele seçilir. Yazma ve konuşma için sonuç ekranında kitapçığın 40–49. sayfalarındaki ölçütlere göre puan girilebilir. Tüm ölçütler girilince 240 üzerinden tahmini puan görünür. Dil bilgisi yazmaya dahildir. Deneme hedefi en az 144 toplam puan, dört becerinin en az üçünde 36 ve diğerinde en az 24 puandır.
+
 ### Süre ve puanlama
 
 Otomatik puanlama yalnızca aşağıdaki Übungstest 1 PDF sürümlerinin SHA-256 özeti eşleşince açılır. Süreler, yanıt anahtarı ve ağırlıklar bu baskılara aittir.
@@ -89,8 +101,9 @@ Otomatik puanlama yalnızca aşağıdaki Übungstest 1 PDF sürümlerinin SHA-25
 | Kitapçık | Bölümler (dakika) | Seçmeli puan | Kaynak (PDF sayfaları) |
 | --- | --- | --- | --- |
 | telc Deutsch B2 | Okuma ve dil bilgisi 90, dinleme yaklaşık 20, yazma 30, hazırlık 20, ikili konuşma 15 | 180 | 7, 34–35, 47–49 |
+| Deutsch-Test für den Beruf B2 | Okuma ve yazma 65 (45 + 20), dinleme ve telefon notu 25 (20 + 5), dil bilgisi ve yazma 35, hazırlıksız konuşma yaklaşık 16 | 126 | 7, 44–49, 54 |
 | telc Deutsch B2+ Beruf | Okuma ve yazma 120, mola 20, dinleme yaklaşık 30, dil bilgisi 30, hazırlık 20, ikili konuşma 18 | 50 | 7, 41–45, 55 |
 
 Her bölümü elle başlatın. Sayaç uygulamadan çıkıldığında da işler. Süre bitiminde o bölüm kilitlenir. MP3 ekliyse dinleme başladığında oynatılır. Dinleme sırasında uygulamayı ön planda tutun. Başka bir ekrana geçmek kaydın bir kısmını kaçırmanıza yol açabilir. Cevap kâğıdında numaraya dokunup şıkkı seçin. Tekrar aynı şıkkı seçmek yanıtı siler. Bütün bölümler teslim edilince hatalar ve boşlar gösterilir. Yazma ve konuşma için kitapçıktaki ölçütler gerekir. Uygulama resmî geçme sonucu vermez.
 
-Diğer sürümlerde serbest deneme, geçen süre, sayfa seçimi, notlar ve isteğe bağlı ses kaydı bulunur. DTB B2 ve telc Deutsch B2+ Beruf ayrı sınavlardır. DTB için bu sürümde tam otomatik deneme yoktur. PDF ve MP3’ler dağıtıma dahil değildir.
+Diğer sürümlerde serbest deneme, geçen süre, sayfa seçimi, notlar ve isteğe bağlı ses kaydı bulunur. DTB B2 ve telc Deutsch B2+ Beruf ayrı sınavlardır. PDF ve MP3’ler dağıtıma dahil değildir.

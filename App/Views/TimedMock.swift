@@ -1,5 +1,5 @@
-import Combine
 import AVFoundation
+import Combine
 import PDFKit
 import SwiftUI
 
@@ -8,7 +8,7 @@ struct TimedMock: View {
   let exam: MockExam
   let owner: String
   @State private var document: PDFDocument?
-  @State private var player: AVAudioPlayer?
+  @StateObject private var player = ExamAudio()
   @State private var attempt = MockAttempt()
   @State private var page = 1
   @State private var now = Date()
@@ -26,6 +26,7 @@ struct TimedMock: View {
   var body: some View {
     Page {
       if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
+      if let message = player.errorMessage { Text(message).foregroundStyle(.red) }
       if let document {
         if let stage {
           if attempt.deadline == nil {
@@ -89,10 +90,10 @@ struct TimedMock: View {
           updateTime()
           resumeSound()
         } else {
-          player?.pause()
+          player.stop()
         }
       }
-      .onDisappear { player?.stop() }
+      .onDisappear { player.stop() }
   }
   func save() {
     UserDefaults.standard.set(try? JSONEncoder().encode(attempt), forKey: key)
@@ -103,8 +104,7 @@ struct TimedMock: View {
   }
   func finish() {
     submitting = false
-    player?.stop()
-    player = nil
+    player.stop()
     attempt.submit()
     page = stage?.pages?.lowerBound ?? exam.rubric
     save()
@@ -112,12 +112,8 @@ struct TimedMock: View {
   func resumeSound() {
     guard let stage, stage.listening, let end = attempt.deadline, paper.hasAudio else { return }
     do {
-      let audio = try AVAudioPlayer(contentsOf: paper.audio)
       let elapsed = max(0, Double(stage.minutes * 60) - end.timeIntervalSinceNow)
-      guard elapsed < audio.duration else { return }
-      audio.currentTime = elapsed
-      player = audio
-      if !audio.play() { problem = "Ses başlatılamadı." }
+      try player.play(paper.tracks, elapsed: elapsed)
     } catch { problem = error.localizedDescription }
   }
   @ViewBuilder func overview(_ current: MockExam.Stage) -> some View {
@@ -136,6 +132,16 @@ struct TimedMock: View {
         }
       }
     }.panel()
+    if exam == .dtb {
+      Text(
+        "Yazılı 125 dk · Okuma 45 + şikâyet yanıtı 20, dinleme 20 + telefon notu 5, dil bilgisi ve forum 35 dk. Sözlü bölüm hazırlıksızdır."
+      )
+      if paper.hasAudio {
+        Text(
+          "DTB ses eşleşmesi doğrulanmadı. Yalnız bu baskıya ait kayıtları dosya adı sırasıyla ekle."
+        ).font(.footnote)
+      }
+    }
     if exam == .plus {
       Text(
         "B2+ Beruf · DTB B2’den farklıdır. İlk 120 dakikayı okuma ve yazmaya eşit ayırmayı dene.")
@@ -161,6 +167,10 @@ struct TimedMock: View {
   }
 
   @ViewBuilder func active(_ part: MockExam.Stage, _ pdf: PDFDocument) -> some View {
+    if exam == .dtb, let topics = attempt.speakingTopics, topics.count == 4 {
+      Text("Teil 1A · Kendi ikilinden bir konu seç ve yaklaşık iki dakika konuş.").font(.headline)
+      Text("A · \(topics[0]) / \(topics[1])     B · \(topics[2]) / \(topics[3])").panel()
+    }
     if let pages = part.pages {
       Booklet(document: pdf, pages: pages, page: $page)
     } else {
@@ -175,7 +185,7 @@ struct TimedMock: View {
           LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))]) {
             ForEach(Array(group.range), id: \.self) { number in
               Menu {
-                ForEach(group.alphabet.map { String($0) }, id: \.self) { value in
+                ForEach(group.options(number).map { String($0) }, id: \.self) { value in
                   Button(answerLabel(value)) {
                     attempt.answer(value, number: number, exam: exam, at: Date())
                     save()
@@ -195,7 +205,7 @@ struct TimedMock: View {
       }
       Text("Temizlemek için aynı şıkkı yeniden seç.").font(.footnote)
     }
-    if part.title.hasPrefix("Sprechen"), part.prompts.isEmpty {
+    if exam != .dtb, part.title.hasPrefix("Sprechen"), part.prompts.isEmpty {
       Text(attempt.drafts["Konuşma notları"] ?? "Konuşma notu yok.").panel()
     }
     ForEach(part.prompts, id: \.self) { prompt in
@@ -226,16 +236,20 @@ struct TimedMock: View {
 
   @ViewBuilder func results(_ pdf: PDFDocument) -> some View {
     let score = exam.score(attempt.answers)
-    let correct = (1...60).filter { attempt.answers[$0] == exam.solution($0) }.count
+    let marked = exam.numbers.filter { attempt.answers[$0] != nil }
+    let correct = marked.filter { attempt.answers[$0] == exam.solution($0) }.count
     Text("Deneme sonucu").font(.title.bold())
     Text("\(score.formatted()) / \(exam.maximum.formatted()) puan").font(.title2.bold())
     Text(
-      "\(correct) doğru · \(attempt.answers.count-correct) yanlış · \(60-attempt.answers.count) boş"
+      "\(correct) doğru · \(marked.count-correct) yanlış · \(exam.numbers.count-marked.count) boş"
     )
     Text(
       "Sadece seçmeli sorular puanlandı. Yazma ve konuşmayı kitapçıktaki ölçütlerle ayrıca değerlendir."
     ).font(.headline)
     Text(exam.manual)
+    if exam == .dtb {
+      DTBReview(attempt: $attempt, save: save)
+    }
     ForEach(exam.groups) { group in
       let missed = group.range.filter { attempt.answers[$0] != exam.solution($0) }
       DisclosureGroup("\(group.title) · \(exam.score(attempt.answers,in:[group]).formatted()) puan")
@@ -250,8 +264,54 @@ struct TimedMock: View {
     ForEach(attempt.drafts.keys.sorted(), id: \.self) { prompt in
       DisclosureGroup(prompt) { Text(attempt.drafts[prompt] ?? "").textSelection(.enabled) }.panel()
     }
+    if exam == .dtb {
+      Button("Değerlendirme ölçütleri") { page = exam.rubric }
+      Button("Telefon notu · Dinleme metni") { page = 53 }
+    }
     Button("Cevap anahtarı") { page = exam.answerPage }
     Booklet(document: pdf, pages: 1...pdf.pageCount, page: $page)
     Button("Yeni deneme", role: .destructive) { restarting = true }
+  }
+}
+
+/// Resume by elapsed wall time across one complete MP3 or a sequence of extracts.
+private final class ExamAudio: NSObject, ObservableObject, AVAudioPlayerDelegate {
+  @Published var errorMessage: String?
+  private var pending: [URL] = []
+  private var playing: AVAudioPlayer?
+  func stop() {
+    playing?.delegate = nil
+    playing?.stop()
+    playing = nil
+    pending = []
+  }
+  func play(_ files: [URL], elapsed: TimeInterval) throws {
+    stop()
+    errorMessage = nil
+    pending = files
+    try next(offset: elapsed)
+  }
+  private func next(offset: TimeInterval) throws {
+    var position = offset
+    while !pending.isEmpty {
+      let audio = try AVAudioPlayer(contentsOf: pending.removeFirst())
+      if position >= audio.duration {
+        position -= audio.duration
+        continue
+      }
+      audio.currentTime = position
+      audio.delegate = self
+      playing = audio
+      guard audio.play() else { throw Notice("Ses başlatılamadı.") }
+      return
+    }
+  }
+  func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
+    guard playing === player else { return }
+    guard flag else {
+      errorMessage = "Kayıt tamamlanamadı."
+      return
+    }
+    do { try next(offset: 0) } catch { errorMessage = error.localizedDescription }
   }
 }

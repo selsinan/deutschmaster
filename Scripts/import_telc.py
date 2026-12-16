@@ -1,6 +1,7 @@
 """Install local exercise materials into a booted iOS simulator. No PDF/audio enters the app build."""
 import argparse
 import hashlib
+import re
 from pathlib import Path
 import shutil
 import subprocess
@@ -11,38 +12,67 @@ from zipfile import ZipFile, BadZipFile
 LIMIT = 180_000_000
 
 
+DTB_PDF = "f4c07dfbf70bff1ad0a97b2917027b1b32ef3997042a55b194ca3e674c8701cf"
+
+
+def audio_entries(archive):
+    def order(entry):
+        return [int(s) if s.isdigit() else s for s in re.split(r"(\d+)", Path(entry.filename).name.lower())]
+    return sorted((entry for entry in archive.infolist()
+                   if entry.filename.lower().endswith(".mp3")
+                   and "__MACOSX" not in entry.filename
+                   and not Path(entry.filename).name.startswith(".")), key=order)
+
+
+def extract(archive, entries, folder, start):
+    for index, entry in enumerate(entries, start):
+        if not 0 < entry.file_size <= LIMIT:
+            raise ValueError("Dosya boyutu geçersiz")
+        dest = "paper.pdf" if not index else ("audio.mp3" if index == 1 else f"audio{index:02}.mp3")
+        with archive.open(entry) as src, (folder / dest).open("wb") as out:
+            shutil.copyfileobj(src, out)
+
+
 def unpack(source, folder):
     if source.suffix.lower() == ".pdf":
         if source.stat().st_size > LIMIT:
             raise ValueError("PDF çok büyük")
         shutil.copyfile(source, folder / "paper.pdf")
-        return
+        return []
     with ZipFile(source) as archive:
         files = [entry for entry in archive.infolist()
                  if not entry.is_dir() and "__MACOSX" not in entry.filename
                  and not Path(entry.filename).name.startswith(".")]
         pdfs = [x for x in files if x.filename.lower().endswith(".pdf")
                 and "information" not in Path(x.filename).name.lower()]
-        tracks = [x for x in files if x.filename.lower().endswith(".mp3")]
+        tracks = audio_entries(archive)
         if len(pdfs) != 1 or len(tracks) > 12:
             raise ValueError("Tek kitapçık ve en fazla 12 MP3 içeren paket gerekli")
-        for index, entry in enumerate(pdfs + tracks):
-            if not 0 < entry.file_size <= LIMIT:
-                raise ValueError("Dosya boyutu geçersiz")
-            dest = "paper.pdf" if not index else ("audio.mp3" if index == 1 else f"audio{index:02}.mp3")
-            with archive.open(entry) as src, (folder / dest).open("wb") as out:
-                shutil.copyfileobj(src, out)
+        extract(archive, pdfs + tracks, folder, 0)
+        return tracks
 
 
-def install(source, root):
+def install(source, root, audio_from=None):
     with tempfile.TemporaryDirectory(dir=root) as temp:
         staging = Path(temp)
-        unpack(source, staging)
+        tracks = unpack(source, staging)
         pdf = (staging / "paper.pdf").read_bytes()
         if b"%PDF-" not in pdf[:1024]:
             raise ValueError("PDF okunamadı")
         digest = hashlib.sha256(pdf).hexdigest()
+        if audio_from is not None:
+            if digest != DTB_PDF or source.suffix.lower() != ".pdf":
+                raise ValueError("--audio-from, b2-modelltest-bsk.pdf ile kullanılmalı")
+            with ZipFile(audio_from) as archive:
+                tracks = audio_entries(archive)
+                if not 1 <= len(tracks) <= 12:
+                    raise ValueError("Ses paketinde 1–12 MP3 olmalı. PDF tek başına da eklenebilir.")
+                extract(archive, tracks, staging, 1)
         sound = staging / "audio.mp3"
+        if digest == DTB_PDF and sound.exists():
+            print("DTB ses eşleşmesi doğrulanmadı. Kayıt sırasını kontrol edin:")
+            for entry in tracks:
+                print("  ", entry.filename)
         expected = {
             "eb04a597536837e8df6713ebab62f58c82526980130eef7a14b0769179e1df0b":
                 "259a69c6c70d5819ab45c9c78ab87d3507ab4b827df38cf4a5a3d33806cea912",
@@ -54,6 +84,10 @@ def install(source, root):
         (staging / "title.txt").write_text(source.stem.replace("_", " "), encoding="utf-8")
         folder = root / digest
         folder.mkdir(exist_ok=True)
+        if sound.exists():
+            for old in folder.glob("audio[0-9][0-9].mp3"):
+                if not (staging / old.name).exists():
+                    old.unlink()
         for item in staging.iterdir():
             item.replace(folder / item.name)
         return digest
@@ -64,7 +98,10 @@ def main():
     parser.add_argument("sources", nargs="+", type=Path)
     parser.add_argument("--bundle", default="com.example.deutschmaster")
     parser.add_argument("--device", default="booted")
+    parser.add_argument("--audio-from", type=Path, help="DTB PDF’ine yerel ZIP’ten MP3 ekle")
     args = parser.parse_args()
+    if args.audio_from and len(args.sources) != 1:
+        parser.error("--audio-from yalnızca tek PDF ile çalışır")
     base = subprocess.check_output(
         ["xcrun", "simctl", "get_app_container", args.device, args.bundle, "data"], text=True
     ).strip()
@@ -77,7 +114,7 @@ def main():
         try:
             if source.suffix.lower() not in (".pdf", ".zip"):
                 raise ValueError("PDF veya ZIP seçin")
-            install(source, root)
+            install(source, root, args.audio_from)
             print("Eklendi:", source.name)
         except (OSError, ValueError, BadZipFile, RuntimeError) as error:
             print("Eklenemedi:", source.name, error, file=sys.stderr)
