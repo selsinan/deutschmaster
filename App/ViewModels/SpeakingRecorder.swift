@@ -7,6 +7,8 @@ import SwiftUI
 final class SpeakingRecorder: ObservableObject {
   @Published private(set) var started: Date?
   @Published private(set) var processing = 0
+  @Published private(set) var reviewing = false
+  private var player: AVAudioPlayer?
   private var recorder: AVAudioRecorder?
   private var activeID: UUID?
   private var recognition: SFSpeechRecognitionTask?
@@ -16,7 +18,19 @@ final class SpeakingRecorder: ObservableObject {
   var recording: Bool { started != nil }
   var interrupted: Bool { recording && recorder?.isRecording != true }
 
+  private func route(approvedForThisClip: Bool = false) -> SpeechRoute {
+    SpeechRoute.choose(
+      authorized: SFSpeechRecognizer.authorizationStatus() == .authorized,
+      available: recognizer?.isAvailable == true,
+      localSupport: recognizer?.supportsOnDeviceRecognition == true,
+      approvedForThisClip: approvedForThisClip)
+  }
+  var canAskApple: Bool { reviewing && route(approvedForThisClip: true) == .apple }
+  var automatic: Bool { route() == .local }
+
   func begin() async throws {
+    try Task.checkCancellation()
+    cancel()
     let id = UUID()
     activeID = id
     guard await AVAudioApplication.requestRecordPermission() else {
@@ -29,17 +43,9 @@ final class SpeakingRecorder: ObservableObject {
     }
     try Task.checkCancellation()
     guard activeID == id else { throw CancellationError() }
-    guard status == .authorized else {
-      throw Notice("Ayarlar’da MitKarte için konuşma tanıma izni ver.")
+    if status == .authorized {
+      recognizer = SFSpeechRecognizer(locale: Locale(identifier: "de-DE"))
     }
-    guard let german = SFSpeechRecognizer(locale: Locale(identifier: "de-DE")),
-      german.supportsOnDeviceRecognition, german.isAvailable
-    else {
-      throw Notice(
-        "Cihazda Almanca konuşma tanıma hazır değil. Almanca dikteyi etkinleştir veya yanıtını yaz."
-      )
-    }
-    recognizer = german
     let session = AVAudioSession.sharedInstance()
     do {
       try session.setCategory(.record, mode: .measurement)
@@ -66,16 +72,49 @@ final class SpeakingRecorder: ObservableObject {
     }
   }
 
-  func finish() async throws -> (answer: SpokenAnswer, partial: Bool) {
-    guard let id = activeID, let url = audioURL, let german = recognizer, recording else {
-      throw CancellationError()
-    }
+  func finish() async throws -> RecordedTurn {
+    guard recording else { throw CancellationError() }
     releaseMicrophone()
-    defer { if id == activeID { cancel() } }
+    return try await transcribe(approvedForThisClip: false)
+  }
+
+  func transcribeWithApproval() async throws -> RecordedTurn {
+    guard reviewing else { throw CancellationError() }
+    stopPlayback()
+    return try await transcribe(approvedForThisClip: true)
+  }
+
+  func play() throws {
+    guard reviewing, let url = audioURL else { return }
+    stopPlayback()
+    let audio = try AVAudioPlayer(contentsOf: url)
+    guard audio.play() else { throw Notice("Kayıt okunamadı. Tekrar dene.") }
+    player = audio
+  }
+
+  func stopPlayback() {
+    player?.stop()
+    player = nil
+  }
+
+  private func transcribe(approvedForThisClip: Bool) async throws -> RecordedTurn {
+    try Task.checkCancellation()
+    guard let id = activeID, let url = audioURL else { throw CancellationError() }
+    defer {
+      if activeID == id {
+        processing = 0
+        recognition = nil
+      }
+    }
     let file = try AVAudioFile(forReading: url)
     let rate = file.processingFormat.sampleRate
     guard rate > 0, file.length > 0 else { throw Notice("Konuşma algılanmadı. Tekrar dene.") }
     let duration = Double(file.length) / rate
+    let choice = route(approvedForThisClip: approvedForThisClip)
+    guard choice != .review, let german = recognizer else {
+      reviewing = true
+      return RecordedTurn(duration: duration, text: "", incomplete: true)
+    }
     var segments: [String] = []
     var incomplete = false
     while file.framePosition < file.length {
@@ -100,27 +139,30 @@ final class SpeakingRecorder: ObservableObject {
       }
       processing = segments.count + 1
       do {
-        let text = try await recognize(chunk, using: german)
+        let text = try await recognize(chunk, using: german, route: choice)
         guard !text.isEmpty else { throw Notice("Konuşma algılanmadı. Tekrar dene.") }
         segments.append(text)
       } catch {
         try Task.checkCancellation()
-        guard file.framePosition < file.length || !segments.isEmpty else { throw error }
         incomplete = true
         segments.append("[…]")
       }
     }
-    guard let answer = SpokenAnswer(segments.joined(separator: " "), seconds: duration) else {
-      throw Notice("Konuşma algılanmadı. Tekrar dene.")
-    }
-    return (answer, incomplete)
+    try Task.checkCancellation()
+    guard activeID == id else { throw CancellationError() }
+    let text = segments.joined(separator: " ")
+    let usable = SpokenAnswer(text, seconds: duration) != nil
+    reviewing = incomplete || !usable
+    return RecordedTurn(duration: duration, text: usable ? text : "", incomplete: reviewing)
   }
 
-  private func recognize(_ buffer: AVAudioPCMBuffer, using german: SFSpeechRecognizer) async throws
+  private func recognize(
+    _ buffer: AVAudioPCMBuffer, using german: SFSpeechRecognizer, route: SpeechRoute
+  ) async throws
     -> String
   {
     let request = SFSpeechAudioBufferRecognitionRequest()
-    request.requiresOnDeviceRecognition = true
+    request.requiresOnDeviceRecognition = route != .apple
     request.shouldReportPartialResults = false
     request.addsPunctuation = true
     let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
@@ -165,6 +207,8 @@ final class SpeakingRecorder: ObservableObject {
   }
   func cancel() {
     activeID = nil
+    stopPlayback()
+    reviewing = false
     releaseMicrophone()
     recognition?.cancel()
     recognition = nil

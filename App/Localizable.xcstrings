@@ -12352,52 +12352,6 @@
         }
       }
     },
-    "Ayarlar’da MitKarte için konuşma tanıma izni ver.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ayarlar’da MitKarte için konuşma tanıma izni ver."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Allow speech recognition for MitKarte in Settings."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Erlaube MitKarte in den Einstellungen die Spracherkennung."
-          }
-        }
-      }
-    },
-    "Cihazda Almanca konuşma tanıma hazır değil. Almanca dikteyi etkinleştir veya yanıtını yaz.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cihazda Almanca konuşma tanıma hazır değil. Almanca dikteyi etkinleştir veya yanıtını yaz."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "On-device German speech recognition is unavailable. Enable German dictation or type your answer."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die deutsche Spracherkennung auf dem Gerät ist nicht verfügbar. Aktiviere die deutsche Diktierfunktion oder tippe deine Antwort."
-          }
-        }
-      }
-    },
     "Mikrofon kullanılamıyor.": {
       "extractionState": "manual",
       "localizations": {
@@ -12647,29 +12601,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Vorbereitete Fragen und ein begrenzter Regelcheck werden verwendet."
-          }
-        }
-      }
-    },
-    "Ses cihazda yazıya çevrilir. Geçici kayıt işlemden sonra silinir. Metin bu turda kalır.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ses cihazda yazıya çevrilir. Geçici kayıt işlemden sonra silinir. Metin bu turda kalır."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Audio is transcribed on this device. The temporary recording is deleted after processing. Text stays in this round."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Aufnahme wird auf diesem Gerät transkribiert und danach gelöscht. Der Text bleibt in dieser Runde."
           }
         }
       }
@@ -13337,6 +13268,259 @@
           "stringUnit": {
             "state": "translated",
             "value": "Ein Teil der Aufnahme war unklar. Prüfe die mit […] markierte Stelle vor dem Absenden."
+          }
+        }
+      }
+    },
+    "Kayıt geçicidir. Sesin yalnızca bu kayıt için onay verirsen Apple’a gönderilebilir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kayıt geçicidir. Sesin yalnızca bu kayıt için onay verirsen Apple’a gönderilebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Recordings are temporary. Audio may be sent to Apple only if you approve that specific recording."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Aufnahme ist vorübergehend. Audio kann nur mit deiner Zustimmung für diese Aufnahme an Apple gesendet werden."
+          }
+        }
+      }
+    },
+    "Süre ölçülüyor. Kaydı durdurduğunda dinleyip metni ekleyebilirsin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Süre ölçülüyor. Kaydı durdurduğunda dinleyip metni ekleyebilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Timing your response. Stop to listen and add the transcript."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Zeit läuft. Nach dem Stoppen kannst du die Aufnahme anhören und den Text eingeben."
+          }
+        }
+      }
+    },
+    "Kaydı durdur": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydı durdur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop recording"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme stoppen"
+          }
+        }
+      }
+    },
+    "Kaydın · {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydın · {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your recording · {0}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Aufnahme · {0}"
+          }
+        }
+      }
+    },
+    "Kaydını dinle ve söylediğini Almanca yaz. Süren korunur.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydını dinle ve söylediğini Almanca yaz. Süren korunur."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listen and type what you said in German. Your recorded time will count."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hör dir die Aufnahme an und tippe auf Deutsch ein, was du gesagt hast. Deine Zeit zählt."
+          }
+        }
+      }
+    },
+    "Apple ile yazıya çevir": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ile yazıya çevir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe with Apple"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Apple transkribieren"
+          }
+        }
+      }
+    },
+    "Bu kaydı Apple ile yazıya çevir?": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kaydı Apple ile yazıya çevir?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcribe this recording with Apple?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufnahme mit Apple transkribieren?"
+          }
+        }
+      }
+    },
+    "Yalnız bu kayda izin ver": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız bu kayda izin ver"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Allow for this recording only"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur für diese Aufnahme erlauben"
+          }
+        }
+      }
+    },
+    "Konuşma tanıma için bu ses kaydı Apple sunucularına gönderilebilir. İzin vermeden de metni kendin yazabilirsin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma tanıma için bu ses kaydı Apple sunucularına gönderilebilir. İzin vermeden de metni kendin yazabilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This audio may be sent to Apple servers for speech recognition. You can also type the text without granting permission."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Diese Aufnahme kann zur Spracherkennung an Apple-Server gesendet werden. Du kannst den Text auch ohne Zustimmung selbst eingeben."
+          }
+        }
+      }
+    },
+    "Kaydı sil ve yeniden dene": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydı sil ve yeniden dene"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discard and record again"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme löschen und neu starten"
+          }
+        }
+      }
+    },
+    "Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazıya çevirme başarısız oldu. Kaydın hâlâ burada."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Transcription failed. You can still play your recording."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Transkription ist fehlgeschlagen. Du kannst deine Aufnahme noch anhören."
           }
         }
       }

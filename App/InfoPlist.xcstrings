@@ -54,19 +54,19 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Almanca yanıtların, sorular ve geri bildirim için cihazda metne dönüştürülür."
+            "value": "Almanca yanıtların mümkünse cihazda yazıya çevrilir. Yalnızca seçip onayladığın kayıtlar Apple’a gönderilebilir."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Your German answers are transcribed on this device for questions and feedback."
+            "value": "German answers are transcribed on this device when possible. Only recordings you select and approve may be sent to Apple."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deine deutschen Antworten werden auf diesem Gerät für Fragen und Feedback in Text umgewandelt."
+            "value": "Deine deutschen Antworten werden nach Möglichkeit auf diesem Gerät transkribiert. Nur einzeln freigegebene Aufnahmen können an Apple gesendet werden."
           }
         }
       }

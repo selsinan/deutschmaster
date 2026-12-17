@@ -47,11 +47,11 @@ Tekrar yaklaşımının dayandığı çalışmalar [Roediger ve Karpicke, 2006](
 
 Süre, ilk yanıta ait çalışma hedefidir. İlk konuşma için telc Deutsch B2 Übungstest 1 ve DTB B2 Modelltest s. 27 örnek alınmıştır. Diyalog süreleri tek konuşmacı için uyarlanmıştır. Açılış hedefinin %65’inden kısa olan kayıtlar için ayrıntı ekleme önerilir. Bu eşik bir çalışma tercihidir. Formata ilişkin örnekler seçili sınavın tüm olası soru türlerini kapsamaz.
 
-1. **Konuşmaya başla** düğmesine dokunun. Mikrofon ve konuşma tanıma izinlerini verin. Almanca konuşup **Durdur ve gönder** seçin. Bir yanıt altı dakikada otomatik sonlanır.
-2. Cihazda Almanca konuşma tanıma hazır olmalıdır. Uzun kayıtlar sessizliğe yakın noktalardan bölünür. Kısmen tanınan kayıtta eksik kısmı kontrol edin. **Son yanıtı düzelt** ile son metni düzenleyebilirsiniz. İlk anlatımı değiştirince sorular yeniden hazırlanır.
+1. **Konuşmaya başla** düğmesine dokunun ve mikrofon izni verin. Otomatik metin için konuşma tanıma izni de gerekir. Almanca konuşup kaydı durdurun. Bir yanıt altı dakikada otomatik sonlanır.
+2. Uygulama önce cihazda Almanca konuşma tanımayı dener. Tanıma yoksa veya başarısız olursa **Kaydı dinle** ile sesinizi kontrol edip söylediklerinizi yazın. **Yanıtı gönder** ile devam edin. Kayıt süresi korunur. Sistem destekliyorsa **Apple ile yazıya çevir** seçeneği sunulur. Bu kayda özel onay verirseniz ses Apple sunucularına gönderilebilir. Bu onay sonraki yanıtlara taşınmaz. Kısmen tanınan kayıtta eksik kısmı kontrol edin. **Son yanıtı düzelt** ile son metni düzenleyebilirsiniz. İlk anlatımı değiştirince sorular yeniden hazırlanır.
 3. Lumi, ilk anlatımdan iki Almanca soru üretir ve sırayla okur. Sessiz mod seslendirmeyi durdurur. Her soruya ayrı yanıt verin. Apple Intelligence yoksa veya çıktısı kullanılamazsa hazır soru kalıpları ve sınırlı kural kontrolü devreye girer. Simülatörde **Yanıtımı yazacağım** seçeneğiyle akışı deneyebilirsiniz.
 4. Üç yanıttan sonra süreler, dil bilgisi, görev formatı ve sonraki çalışma önerisi gösterilir. Yazılı yanıtların süresi ölçülmez. Kayıt süresine konuşma sırasındaki duraklamalar dahildir. Değerlendirme yazıya dökülen metni kullanır. Uzun metinlerde model için baştan ve sondan bölümler seçilir. Tanıma ve model hataları olabilir.
-5. Gerçek iPhone’da izin reddini, uçak modunu, kaydı iptal etmeyi ve kayıt sırasında arka plana geçmeyi deneyin. Ses tanıma yalnızca cihazda çalışır. Geçici ses dosyası işlem tamamlandığında veya iptalde silinir. Konuşma metinleri turdan sonra geçmişe eklenmez. Günlük Sprechen görevi geri bildirim aşamasında tamamlanır.
+5. Gerçek iPhone’da izin reddini, uçak modunu, kaydı iptal etmeyi ve kayıt sırasında arka plana geçmeyi deneyin. Geçici ses dosyası yanıt gönderildiğinde, iptalde veya ekran arka plana geçtiğinde silinir. Konuşma metinleri turdan sonra geçmişe eklenmez. Günlük Sprechen görevi geri bildirim aşamasında tamamlanır.
 
 ## iPhone deneme listesi
 

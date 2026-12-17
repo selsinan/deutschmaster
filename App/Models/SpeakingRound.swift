@@ -11,6 +11,31 @@ struct SpokenAnswer: Equatable {
   }
 }
 
+/// The default is always offline. Permission to record is separate from
+/// permission to send a specific clip to Apple's recognition service.
+enum SpeechRoute: Equatable {
+  case local, review, apple
+  static func choose(
+    authorized: Bool, available: Bool, localSupport: Bool,
+    approvedForThisClip: Bool = false
+  ) -> Self {
+    guard authorized && available else { return .review }
+    if approvedForThisClip { return .apple }
+    return localSupport ? .local : .review
+  }
+}
+
+struct RecordedTurn {
+  let duration: TimeInterval
+  let text: String
+  let incomplete: Bool
+
+  var automaticAnswer: SpokenAnswer? {
+    guard !incomplete else { return nil }
+    return SpokenAnswer(text, seconds: duration)
+  }
+}
+
 struct FollowUps: Equatable {
   let first, second: String
   let generated: Bool

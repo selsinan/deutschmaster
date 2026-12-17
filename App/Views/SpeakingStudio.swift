@@ -56,6 +56,7 @@ private struct SpeakingPractice: View {
   @State private var problem = ""
   @State private var typing = false
   @State private var draft = ""
+  @State private var showAppleConsent = false
   @State private var originalDuration: TimeInterval?
   @FocusState private var writing: Bool
 
@@ -109,7 +110,7 @@ private struct SpeakingPractice: View {
               .font(.footnote).foregroundStyle(.secondary)
           }
           Text(
-            "Ses cihazda yazıya çevrilir. Geçici kayıt işlemden sonra silinir. Metin bu turda kalır."
+            "Kayıt geçicidir. Sesin yalnızca bu kayıt için onay verirsen Apple’a gönderilebilir."
           )
           .font(.footnote).foregroundStyle(.secondary)
         }
@@ -139,6 +140,7 @@ private struct SpeakingPractice: View {
         Spacer()
         if !mic.recording && busy == nil {
           Button {
+            mic.stopPlayback()
             store.say(prompt)
           } label: {
             Image(systemName: "speaker.wave.2.fill").frame(width: 44, height: 44)
@@ -170,10 +172,16 @@ private struct SpeakingPractice: View {
           }
         }.frame(maxWidth: .infinity)
       }
+      if !mic.automatic {
+        Text("Süre ölçülüyor. Kaydı durdurduğunda dinleyip metni ekleyebilirsin.")
+          .font(.subheadline).foregroundStyle(.secondary)
+      }
       Button {
         finish()
       } label: {
-        Label("Durdur ve gönder", systemImage: "stop.circle.fill").frame(maxWidth: .infinity)
+        Label(
+          mic.automatic ? L("Durdur ve gönder") : L("Kaydı durdur"), systemImage: "stop.circle.fill"
+        ).frame(maxWidth: .infinity)
       }.primaryAction().tint(.red)
         .task {
           while !Task.isCancelled, mic.recording {
@@ -205,7 +213,48 @@ private struct SpeakingPractice: View {
       }
     }
   }
+  private func reviewControls(_ seconds: TimeInterval) -> some View {
+    VStack(alignment: .leading, spacing: 12) {
+      Label(L("Kaydın · {0}", SpeakingRound.clock(seconds)), systemImage: "waveform").font(
+        .headline)
+      if draft.isEmpty {
+        Text("Kaydını dinle ve söylediğini Almanca yaz. Süren korunur.")
+          .font(.subheadline)
+      }
+      HStack {
+        Button {
+          store.stopSpeech()
+          do { try mic.play() } catch { problem = L("Kayıt okunamadı. Tekrar dene.") }
+        } label: {
+          Label("Kaydı dinle", systemImage: "play.fill")
+        }
+        Button {
+          mic.stopPlayback()
+        } label: {
+          Image(systemName: "stop.fill").frame(minWidth: 44, minHeight: 44)
+        }.accessibilityLabel("Durdur")
+      }.buttonStyle(.bordered)
+      if mic.canAskApple && draft.isEmpty {
+        Button("Apple ile yazıya çevir") {
+          mic.stopPlayback()
+          showAppleConsent = true
+        }.confirmationDialog(
+          "Bu kaydı Apple ile yazıya çevir?", isPresented: $showAppleConsent,
+          titleVisibility: .visible
+        ) {
+          Button("Yalnız bu kayda izin ver") { finish(useApple: true) }
+          Button("İptal", role: .cancel) {}
+        } message: {
+          Text(
+            "Konuşma tanıma için bu ses kaydı Apple sunucularına gönderilebilir. İzin vermeden de metni kendin yazabilirsin."
+          )
+        }
+      }
+    }.panel()
+  }
+
   @ViewBuilder private var textEntry: some View {
+    if mic.reviewing, let originalDuration { reviewControls(originalDuration) }
     TextField("Almanca yanıtın", text: $draft, axis: .vertical)
       .lineLimit(3...10).textFieldStyle(.roundedBorder).autocorrectionDisabled().focused($writing)
     if originalDuration == nil { Text("Yazılı yanıtta süre ölçülmez.").font(.footnote) }
@@ -216,7 +265,8 @@ private struct SpeakingPractice: View {
       busy = "Yanıt işleniyor…"
       job = Task { await submit(answer) }
     }.primaryAction().disabled(SpokenAnswer(draft, seconds: originalDuration) == nil)
-    Button("Mikrofona dön") {
+    Button(mic.reviewing ? L("Kaydı sil ve yeniden dene") : L("Mikrofona dön")) {
+      mic.cancel()
       typing = false
       problem = ""
       originalDuration = nil
@@ -248,27 +298,37 @@ private struct SpeakingPractice: View {
       } catch { failed(error) }
     }
   }
-  private func finish() {
-    guard busy == nil, mic.recording else { return }
+  private func finish(useApple: Bool = false) {
+    guard busy == nil, useApple ? mic.reviewing : mic.recording else { return }
     busy = "Almanca konuşman yazıya çevriliyor…"
     job = Task {
       do {
-        let capture = try await mic.finish()
+        let capture: RecordedTurn
+        if useApple {
+          capture = try await mic.transcribeWithApproval()
+        } else {
+          capture = try await mic.finish()
+        }
         try Task.checkCancellation()
-        if capture.partial {
-          draft = capture.answer.text
-          originalDuration = capture.answer.seconds
-          problem = L("Kaydın bir bölümü anlaşılamadı. […] işaretli yeri kontrol edip gönder.")
+        if let answer = capture.automaticAnswer {
+          await submit(answer)
+        } else {
+          draft = capture.text
+          originalDuration = capture.duration
+          if !draft.isEmpty {
+            problem = L("Kaydın bir bölümü anlaşılamadı. […] işaretli yeri kontrol edip gönder.")
+          } else {
+            problem = useApple ? L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.") : ""
+          }
           busy = nil
           typing = true
-        } else {
-          await submit(capture.answer)
         }
       } catch { failed(error) }
     }
   }
   private func submit(_ answer: SpokenAnswer) async {
     guard !Task.isCancelled else { return }
+    mic.cancel()
     problem = ""
     var next = round
     if next.answers.isEmpty {
@@ -311,6 +371,7 @@ private struct SpeakingPractice: View {
   }
   private func cancelWork() {
     job?.cancel()
+    showAppleConsent = false
     job = nil
     mic.cancel()
     store.stopSpeech()

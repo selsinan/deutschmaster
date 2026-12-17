@@ -136,4 +136,40 @@ final class SpeakingTests: XCTestCase {
     let short = Array(samples.prefix(400))
     XCTAssertEqual(short.withUnsafeBufferPointer { SpeechBoundary.split($0, sampleRate: 100) }, 400)
   }
+
+  func testOfflineSpeechDoesNotUseAppleServiceWithoutPerClipConsent() {
+    for authorized in [true, false] {
+      for available in [true, false] {
+        for supported in [true, false] {
+          let normal = SpeechRoute.choose(
+            authorized: authorized, available: available, localSupport: supported)
+          XCTAssertEqual(normal, authorized && available && supported ? .local : .review)
+          let consented = SpeechRoute.choose(
+            authorized: authorized, available: available, localSupport: supported,
+            approvedForThisClip: true)
+          XCTAssertEqual(consented, authorized && available ? .apple : .review)
+          XCTAssertNotEqual(
+            SpeechRoute.choose(
+              authorized: authorized, available: available, localSupport: supported), .apple)
+        }
+      }
+    }
+  }
+
+  func testReviewedAudioKeepsTimeAndNeverSubmitsAnEmptyTurn() throws {
+    let capture = RecordedTurn(duration: 26.4, text: "", incomplete: true)
+    XCTAssertNil(capture.automaticAnswer)
+    XCTAssertNil(RecordedTurn(duration: 9, text: "Ich komme […]", incomplete: true).automaticAnswer)
+    let first = try XCTUnwrap(SpokenAnswer("Ich lebe in Berlin.", seconds: capture.duration))
+    var round = SpeakingRound(
+      topic: try XCTUnwrap(SpeakingTopic.list(for: Track(level: .A1, exam: "telc Deutsch")).first))
+    round.submit(
+      first, followUps: SpeakingCoach.practiceQuestions(first.text, topic: round.topic, level: .A1))
+    XCTAssertTrue(round.prompt?.contains("Berlin") == true)
+    let response = RecordedTurn(duration: 6.5, text: "B E R L I N", incomplete: false)
+    round.submit(try XCTUnwrap(response.automaticAnswer))
+    round.submit(try XCTUnwrap(SpokenAnswer("Ich gehe gern spazieren.", seconds: nil)))
+    XCTAssertTrue(round.complete)
+    XCTAssertEqual(round.total, 32.9)
+  }
 }
