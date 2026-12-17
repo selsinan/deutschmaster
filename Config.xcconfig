@@ -1,5 +1,7 @@
 PRODUCT_BUNDLE_IDENTIFIER = com.example.deutschmaster
 WIDGET_BUNDLE_IDENTIFIER = com.example.deutschmaster.TagesKarte
+// Keep debug symbols when embedding the signed widget in the simulator app.
+COPY_PHASE_STRIP[sdk=iphonesimulator*] = NO
 CLOUD_HOST =
 SUPABASE_PUBLIC_KEY =
 #include? "Local.xcconfig"

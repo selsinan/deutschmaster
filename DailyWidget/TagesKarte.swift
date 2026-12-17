@@ -83,7 +83,7 @@ struct ArticleFace: View {
 
 @main
 struct TagesKarte: Widget {
-  static let kind = "MitKarteDailyArticle"
+  nonisolated static let kind = "MitKarteDailyArticle"
   var body: some WidgetConfiguration {
     StaticConfiguration(kind: Self.kind, provider: DailyArticleProvider()) { entry in
       ArticleFace(entry: entry)
