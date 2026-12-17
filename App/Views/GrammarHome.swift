@@ -29,6 +29,9 @@ struct XRay: View {
 
 struct GrammarHome: View {
   @State private var run: GrammarRun?
+  @AppStorage("translation") private var language = "TR"
+  @State private var chosen: Level?
+  private var level: Level { chosen ?? store.track?.level ?? .A1 }
   @EnvironmentObject var store: StudyStore
   var body: some View {
     List {
@@ -55,17 +58,27 @@ struct GrammarHome: View {
         }
       }
       Section("Gramer kartları") {
-        ForEach(GrammarRule.rules) { rule in
-          Button {
-            run = GrammarRun(start: rule.id, rules: GrammarRule.rules)
-          } label: {
-            Text(rule.sentence(0))
-          }
+        Picker("Seviye", selection: Binding(get: { level }, set: { chosen = $0 })) {
+          ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+        }
+        let cards = GrammarRule.cards(for: level)
+        ForEach(cards) { rule in
+          VStack(alignment: .leading, spacing: 10) {
+            Button {
+              run = GrammarRun(start: rule.id, rules: cards)
+            } label: {
+              Label(rule.sentence(0), systemImage: "play.circle.fill")
+            }.buttonStyle(.borderless)
+            DisclosureGroup("Kural") {
+              Text(rule.explanation(language)).frame(maxWidth: .infinity, alignment: .leading)
+            }.font(.subheadline)
+          }.padding(.vertical, 4)
         }
       }
-    }.studyList().navigationTitle("Röntgen").navigationDestination(item: $run) {
-      RulePractice(session: $0)
-    }
+    }.onChange(of: store.track) { _, _ in chosen = nil }.studyList().navigationTitle("Röntgen")
+      .navigationDestination(item: $run) {
+        RulePractice(session: $0)
+      }
   }
 }
 

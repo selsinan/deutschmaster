@@ -165,7 +165,7 @@ struct Lesson {
     self.write = write
     self.speak = speak
   }
-  static func course(_ track: Track) -> [Lesson] {
+  static func baseCourse(_ track: Track) -> [Lesson] {
     let first = forTrack(track)
     guard track.level == .B2 else { return [first] }
     if track.job {

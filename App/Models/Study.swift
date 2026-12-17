@@ -33,6 +33,9 @@ struct Track: Codable, Hashable {
 }
 
 enum Validation {
+  static func accountField(_ value: String) -> String {
+    value.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+  }
   static func email(_ value: String, confirm: String) -> Bool {
     guard value == confirm, value.utf8.count <= 254,
       let local = value.split(separator: "@").first, local.count <= 64,
@@ -68,6 +71,7 @@ struct Card: Codable, Identifiable, Hashable {
   var chunks = ""
   var sentences: [Usage]?
   var context: String?
+  var assignedLevel: Level?
   var usages: [Usage] { sentences ?? Lexicon.all.first(where: { $0.id == id })?.sentences ?? [] }
   var isVerb: Bool {
     article == nil && (forms.contains(" · hat ") || forms.contains(" · ist "))
@@ -90,6 +94,7 @@ struct Card: Codable, Identifiable, Hashable {
     ][word]
   }
   var level: String {
+    if let assignedLevel { return assignedLevel.rawValue }
     let group = Lexicon.groups.first { $0.value.contains { $0.id == self.id } }?.key
     return group == "Job" ? "B2" : group == "Common" ? "A1" : group ?? ""
   }
@@ -209,8 +214,15 @@ struct ProgressBook: Codable {
   var drafts: [String: String] = [:]
   var lessonIndex = 0
   var tasks: Set<String> = []
-  mutating func refresh(_ pool: [Card], now: Date) -> Bool {
+  mutating func refresh(_ pool: [Card], now: Date, lessonCount: Int = 0) -> Bool {
     if let lastDay, Calendar.current.isDate(now, inSameDayAs: lastDay) { return false }
+    if lessonCount > 0 {
+      if !(0..<lessonCount).contains(lessonIndex) {
+        lessonIndex = 0
+      } else if lastDay != nil {
+        lessonIndex = (lessonIndex + 1) % lessonCount
+      }
+    }
     let eligible = pool.filter { !learned.contains($0.id) }
     let due = eligible.filter { (reviews[$0.id]?.due ?? .distantFuture) <= now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }

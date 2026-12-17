@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SpeakingStudio: View {
   let track: Track
+  @EnvironmentObject private var store: StudyStore
   @AppStorage("speakingTopicHints") private var useHints = true
   var body: some View {
     let topics = SpeakingTopic.list(for: track)
@@ -38,6 +39,24 @@ struct SpeakingStudio: View {
           }
         } header: {
           Text(part).textCase(nil).font(.headline)
+        }
+      }
+      Section("Günlük senaryolar") {
+        let options = Lesson.course(track)
+        let easy = track.level == .A1 || track.level == .A2
+        ForEach(options.indices, id: \.self) { i in
+          let lesson = options[i]
+          let topic = SpeakingTopic(
+            "Alltag", lesson.title, easy ? 30 : 90, easy ? .exchange : .discuss, lesson.speak)
+          NavigationLink {
+            SpeakingPractice(track: track, topic: topic)
+          } label: {
+            if i == store.book.lessonIndex {
+              Label(lesson.title, systemImage: "sun.max.fill")
+            } else {
+              Text(lesson.title)
+            }
+          }
         }
       }
       Section {

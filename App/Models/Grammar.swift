@@ -153,7 +153,7 @@ struct GrammarRule: Identifiable {
           "Ich versuche, früher ___ kommen.", "Wir versuchen, weniger ___ zahlen.",
           "Sie versucht, ihn ___ erreichen.",
         ], options: ["für", "an", "zu"]),
-    ] + gapRules.filter { $0.id != "B1_AUF" }
+    ] + gapRules.filter { $0.id != "B1_AUF" } + additionalRules
   static func find(_ id: String) -> GrammarRule? { rules.first { $0.id == id } }
 }
 
@@ -312,4 +312,200 @@ struct GrammarRun: Hashable {
     index += 1
     response = nil
   }
+}
+
+extension GrammarRule {
+  static func cards(for level: Level) -> [GrammarRule] {
+    rules.filter { $0.id.hasPrefix(level.rawValue + "_") }
+  }
+
+  private static let additionalRules: [GrammarRule] = [
+    .init(
+      id: "A1_BIST", answer: "bist", tr: "Du ile sein fiili bist olur.", en: "Use bist with du.",
+      de: "Zu du gehört bist.",
+      variants: ["Du ___ sehr nett.", "Du ___ hier richtig.", "Wann ___ du da?"],
+      options: ["bist", "bin", "ist"]),
+    .init(
+      id: "A1_WOHNEN", answer: "wohnen", tr: "Wir ile wohnen mastar biçiminde kalır.",
+      en: "With wir use wohnen.", de: "Bei wir steht wohnen.",
+      variants: ["Wir ___ in Berlin.", "Wo ___ wir?", "Wir ___ zusammen."],
+      options: ["wohnen", "wohne", "wohnt"]),
+    .init(
+      id: "A1_MEIN", answer: "meine", tr: "Dişil öznenin önünde meine kullanılır.",
+      en: "Use meine with a feminine subject.", de: "Beim femininen Subjekt steht meine.",
+      variants: ["Das ist ___ Mutter.", "Hier ist ___ Tasche.", "Das ist ___ Freundin."],
+      options: ["meine", "mein", "meinen"]),
+    .init(
+      id: "A1_UHR", answer: "um", tr: "Saatlerden önce um gelir.", en: "Use um before clock times.",
+      de: "Vor Uhrzeiten steht um.",
+      variants: [
+        "Der Bus fährt ___ acht Uhr.", "Ich komme ___ halb zwei.", "Wir essen ___ zwölf Uhr.",
+      ], options: ["um", "im", "am"]),
+    .init(
+      id: "C1_REDE", answer: "sei", tr: "Dolaylı anlatımda tekil özneyle Konjunktiv I kullanılır.",
+      en: "Use the singular subjunctive for reported speech.",
+      de: "Im Bericht steht hier der Konjunktiv I im Singular.",
+      variants: [
+        "Er betont, der Antrag ___ zulässig.", "Sie erklärte, das Werk ___ vollendet.",
+        "Es heißt, der Weg ___ gesperrt.",
+      ], options: ["sei", "sein", "seien"]),
+    .init(
+      id: "C1_GEWESEN", answer: "worden", tr: "Perfekt edilgeninde worden kullanılır.",
+      en: "Use worden in the perfect passive.", de: "Im Vorgangspassiv Perfekt steht worden.",
+      variants: [
+        "Der Beschluss ist vertagt ___.", "Die Norm ist geändert ___.",
+        "Die Leitung ist geprüft ___.",
+      ], options: ["worden", "geworden", "werden"]),
+    .init(
+      id: "C1_OHNE", answer: "ohne", tr: "Ohne dass gerçekleşmeyen eşlikçi eylemi bildirir.",
+      en: "Ohne dass marks an absent accompanying event.",
+      de: "Ohne dass bezeichnet einen ausbleibenden Begleitumstand.",
+      variants: [
+        "Er ging, ___ dass wir ihn sahen.", "Sie gewann, ___ dass jemand protestierte.",
+        "Die Frist verstrich, ___ dass Geld einging.",
+      ], options: ["ohne", "außer", "ob"]),
+    .init(
+      id: "C1_REL", answer: "deren",
+      tr: "Dişil tekil isim için ilgi zamirinin Genitiv biçimi deren olur.",
+      en: "The feminine genitive relative pronoun is deren.",
+      de: "Der feminine Genitiv des Relativpronomens lautet deren.",
+      variants: [
+        "Die Autorin, ___ Buch erschien, liest vor.",
+        "Die Partei, ___ Antrag scheiterte, berät sich.", "Die Stadt, ___ Etat schrumpft, spart.",
+      ], options: ["deren", "dessen", "denen"]),
+    .init(
+      id: "C1_JE", answer: "desto",
+      tr: "Je ile başlayan orantı cümlesinin ikinci kısmı desto alır.",
+      en: "Je and desto link proportional changes.",
+      de: "Je und desto verknüpfen proportionale Änderungen.",
+      variants: [
+        "Je länger wir warten, ___ teurer wird es.", "Je mehr er liest, ___ präziser schreibt er.",
+        "Je knapper die Zeit, ___ größer der Druck.",
+      ], options: ["desto", "obwohl", "denn"]),
+    .init(
+      id: "C1_ANSTATT", answer: "statt",
+      tr: "Statt zu bir eylemin yerini alan başka bir eylemi anlatır.",
+      en: "Statt zu introduces the action replaced.",
+      de: "Statt zu nennt die unterlassene Alternative.",
+      variants: [
+        "Er schwieg, ___ zu widersprechen.", "Sie ging, ___ zu verhandeln.",
+        "Man sparte, ___ zu investieren.",
+      ], options: ["statt", "denn", "nachdem"]),
+    .init(
+      id: "C1_PART", answer: "zu", tr: "Sein ve zu ile mastar burada gereklilik bildirir.",
+      en: "Sein plus zu and infinitive conveys obligation here.",
+      de: "Sein mit zu und Infinitiv drückt hier eine Pflicht aus.",
+      variants: [
+        "Die Frist ist unbedingt ___ beachten.", "Der Bericht ist bis Juli ___ prüfen.",
+        "Alle Belege sind ___ archivieren.",
+      ], options: ["zu", "auf", "bei"]),
+    .init(
+      id: "C1_MODAL", answer: "müssen",
+      tr: "Geçmişte zorunluluk bildiren modal fiil çift mastar yapısında kalır.",
+      en: "Use a double infinitive in the perfect with a modal.",
+      de: "Im Perfekt mit Modalverb steht der Ersatzinfinitiv.",
+      variants: [
+        "Wir haben lange warten ___.", "Sie hat Einspruch erheben ___.", "Er hat abreisen ___.",
+      ], options: ["müssen", "mussten", "müssten"]),
+    .init(
+      id: "C1_KONZ", answer: "zwar", tr: "Zwar ve aber iki zıt yönü bağlar.",
+      en: "Zwar and aber pair a concession with a contrast.",
+      de: "Zwar und aber verbinden Einräumung und Gegensatz.",
+      variants: [
+        "Das ist ___ billig, aber riskant.", "Er ist ___ jung, aber erfahren.",
+        "Die Idee ist ___ kühn, aber umsetzbar.",
+      ], options: ["zwar", "als", "indem"]),
+    .init(
+      id: "C1_BEZUG", answer: "worauf",
+      tr: "Sich beziehen auf bir önceki ifadeye worauf ile bağlanır.",
+      en: "Sich beziehen auf uses worauf for things.",
+      de: "Sich beziehen verlangt auf, daher worauf.",
+      variants: [
+        "Das ist alles, ___ ich mich beziehe.", "Sie erklärt, ___ sich die Kritik bezieht.",
+        "Niemand weiß, ___ er sich bezieht.",
+      ], options: ["worauf", "womit", "wovon"]),
+    .init(
+      id: "C2_IRREAL", answer: "hätte",
+      tr: "Geçmişe yönelik gerçek dışı koşulda üçüncü tekil şahıs hätte alır.",
+      en: "Use singular hätte for a past counterfactual.",
+      de: "Der irreale Rückblick erfordert hier hätte.",
+      variants: [
+        "Wäre er geblieben, ___ er es erfahren.", "Ohne den Einwand ___ sie zugestimmt.",
+        "Damals ___ das kaum jemand vermutet.",
+      ], options: ["hätte", "habe", "hätten"]),
+    .init(
+      id: "C2_GESCHWEIGE", answer: "geschweige", tr: "Geschweige denn olumsuz ifadeyi güçlendirir.",
+      en: "Geschweige denn intensifies a negative statement.",
+      de: "Geschweige denn steigert eine Verneinung.",
+      variants: [
+        "Er kann kaum lesen, ___ denn übersetzen.", "Es fehlt an Zeit, ___ denn an Muße.",
+        "Sie zögerte nicht einmal, ___ denn dass sie ablehnte.",
+      ], options: ["geschweige", "denn", "obgleich"]),
+    .init(
+      id: "C2_KRAFT", answer: "kraft", tr: "Kraft yetki kaynağını Genitiv ile ifade eder.",
+      en: "Kraft takes the genitive to express authority.",
+      de: "Kraft bezeichnet mit Genitiv eine Befugnis.",
+      variants: [
+        "Sie entschied ___ ihres Amtes.", "Er handelte ___ seines Mandats.",
+        "Dies gilt ___ ausdrücklichen Gesetzes.",
+      ], options: ["kraft", "bei", "lautet"]),
+    .init(
+      id: "C2_VERGLEICH", answer: "als",
+      tr: "Gerçek dışı karşılaştırmada als sonrası çekimli fiil gelir.",
+      en: "In a hypothetical comparison als can directly precede the finite verb.",
+      de: "Im irrealen Vergleich folgt das Verb unmittelbar auf als.",
+      variants: [
+        "Er tat, ___ wüsste er nichts.", "Es klang, ___ hätte sie zugesagt.",
+        "Er schwieg, ___ sei alles geklärt.",
+      ], options: ["als", "wenn", "ob"]),
+    .init(
+      id: "C2_GEDENKEN", answer: "der", tr: "Gedenken fiili Genitiv alır.",
+      en: "Gedenken governs the genitive.", de: "Gedenken regiert den Genitiv.",
+      variants: [
+        "Wir gedenken ___ Verstorbenen des Dorfes.", "Sie gedenken ___ Opfer des Unglücks.",
+        "Er gedachte ___ mutigen Helferin.",
+      ], options: ["der", "die", "den"]),
+    .init(
+      id: "C2_NICHT", answer: "nicht", tr: "Nicht zuletzt belirli bir nedeni özellikle vurgular.",
+      en: "Nicht zuletzt stresses a factor.", de: "Nicht zuletzt hebt einen Faktor hervor.",
+      variants: [
+        "Das gelang ___ zuletzt dank Ihrer Hilfe.", "Er blieb ___ zuletzt der Kinder wegen.",
+        "Sie siegte ___ zuletzt durch Ausdauer.",
+      ], options: ["nicht", "nichts", "kein"]),
+    .init(
+      id: "C2_UNGEACHTET", answer: "ungeachtet",
+      tr: "Ungeachtet burada Genitiv alır ve bir engele rağmen anlamı taşır.",
+      en: "Ungeachtet takes the genitive and concedes an obstacle.",
+      de: "Ungeachtet regiert hier den Genitiv und bezeichnet eine Einräumung.",
+      variants: [
+        "Sie fuhr ___ des Verbots fort.", "Er blieb ___ aller Einwände standhaft.",
+        "Man handelte ___ des Risikos.",
+      ], options: ["ungeachtet", "trotzdem", "entgegen"]),
+    .init(
+      id: "C2_KAUM", answer: "da", tr: "Kaum ile da olayların hızla birbirini izlemesini anlatır.",
+      en: "Kaum and da convey immediate succession.",
+      de: "Kaum und da drücken unmittelbare Abfolge aus.",
+      variants: [
+        "Kaum war er fort, ___ klingelte es.", "Kaum hatte sie begonnen, ___ fiel das Licht aus.",
+        "Kaum war Ruhe eingekehrt, ___ ertönte der Alarm.",
+      ], options: ["da", "ob", "zwar"]),
+    .init(
+      id: "C2_PASSIV", answer: "gewesen", tr: "Durum edilgeninin geçmişinde gewesen kullanılır.",
+      en: "Use gewesen for a past state in the stative passive.",
+      de: "Das Zustandspassiv bildet das Perfekt mit gewesen.",
+      variants: [
+        "Die Tür ist bereits seit Stunden verschlossen ___.",
+        "Das Haus ist jahrelang unbewohnt ___.", "Die Brücke ist damals wochenlang gesperrt ___.",
+      ], options: ["gewesen", "worden", "werden"]),
+    .init(
+      id: "C2_KORRELAT", answer: "darin",
+      tr: "Bestehen in ifadesinin yan cümleye işaret eden zamiri darin olur.",
+      en: "Darin anticipates the clause after bestehen in.",
+      de: "Darin verweist bei bestehen in auf den folgenden Satz.",
+      variants: [
+        "Die Kunst besteht ___, den Ton zu treffen.",
+        "Die Gefahr besteht ___, dass wir Zeit verlieren.",
+        "Das Problem besteht ___, beides zu vereinen.",
+      ], options: ["darin", "davon", "daran"]),
+  ]
 }

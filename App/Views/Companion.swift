@@ -1,96 +1,241 @@
+import AVFoundation
 import SwiftUI
 
 struct Morning: View {
   let track: Track
   @EnvironmentObject private var store: StudyStore
   @EnvironmentObject private var weather: LocalWeather
-  @AppStorage("translation") private var lang = "TR"
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
+  @Environment(\.accessibilityVoiceOverEnabled) private var voiceOver
+  @Environment(\.colorScheme) private var colorScheme
+  @State private var previewID: UUID?
   @State private var response = ""
-  @State private var reply = ""
   @State private var busy = false
-  @State private var selected = Energy.normal
   @State private var editing = false
-  private var today: Bool {
-    guard let day = store.book.checkInDay else { return false }
-    return Calendar.current.isDateInToday(day)
-  }
+  @State private var request: Task<Void, Never>?
+  @FocusState private var typing: Bool
+  private var expanded: Bool { store.morningPace == nil || editing }
+  private var showingTurn: Bool { expanded || previewID != nil }
+  private var animation: Animation? { reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.1) }
+
   var body: some View {
-    VStack(alignment: .leading, spacing: 14) {
-      HStack(spacing: 16) {
-        Lumi(
-          mood: busy ? .curious : today && !editing ? .happy : .playful,
-          weather: weather.reading?.sky
-        )
-        .frame(width: 82, height: 82)
-        VStack(alignment: .leading, spacing: 5) {
-          Text(today && !editing ? L("Dein Tagesplan") : "Wie geht’s dir heute?").font(
-            .title3.bold())
-          WeatherStatus().font(.footnote)
-          if !today || editing { Text("Bugün nasılsın?").foregroundStyle(.secondary) }
-        }
+    VStack(alignment: .leading, spacing: 15) {
+      heading
+      if showingTurn, let turn = store.morningTurn {
+        reply(to: turn)
       }
-      if !today || editing {
-        if reply.isEmpty {
-          TextField("Mir geht es …", text: $response, axis: .vertical).textFieldStyle(
-            .roundedBorder
-          )
-          .autocorrectionDisabled().lineLimit(1...4)
-          HStack {
-            Button("Lumi’ye söyle") { checkIn() }.buttonStyle(.borderedProminent)
-              .disabled(busy || response.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-            if busy {
-              ProgressView()
-            } else {
-              Button("Geç") { reply = "Bugünkü temponu seçebilirsin." }
-            }
+      if expanded { composer }
+      if let pace = store.morningPace { plan(for: pace) }
+      if !weather.city.isEmpty {
+        HStack {
+          WeatherStatus()
+          Spacer()
+          if weather.reading != nil, let url = URL(string: "https://open-meteo.com/") {
+            Link("Open-Meteo", destination: url)
           }
-        } else {
-          Text(L(reply))
-          Text("Nasıl çalışalım?").font(.headline)
-          Picker("Enerji", selection: $selected) {
-            ForEach(Energy.allCases, id: \.rawValue) { mode in
-              Text(LocalizedStringKey(mode.rawValue)).tag(mode)
-            }
-          }.pickerStyle(.menu)
-          Button("Planımı göster") {
-            store.book.energy = selected.rawValue
-            store.book.checkInDay = Date()
-            editing = false
-          }.primaryAction()
-        }
-      } else {
-        let pace = Energy(rawValue: store.book.energy ?? "") ?? .normal
-        switch pace {
-        case .light:
-          NavigationLink("5 dk · Günün kartlarını dinle") { Commute() }
-        case .normal:
-          NavigationLink("15 dk · Kartlarla başla") { RecallSession() }
-        case .strong:
-          NavigationLink("25 dk · Sınav ve dil bilgisi") { SprachTrainer() }
-        }
-        Button("Temponu değiştir") {
-          editing = true
-          reply = ""
-          response = ""
-        }.font(.footnote)
-      }
-      if weather.reading != nil, let url = URL(string: "https://open-meteo.com/") {
-        Link("Open-Meteo", destination: url).font(.caption2)
+        }.font(.caption).foregroundStyle(.secondary)
       }
     }.panel().onAppear { weather.refresh() }
+      .task(id: previewID) {
+        guard let id = previewID, !voiceOver, let turn = store.morningTurn else { return }
+        let length = turn.reply.count + turn.correction.count
+        try? await Task.sleep(for: .seconds(max(12, Double(length) / 11)))
+        guard !Task.isCancelled, previewID == id, !voiceOver else { return }
+        withAnimation(animation) { previewID = nil }
+      }
+      .onChange(of: store.morningPace) { _, value in
+        if value == nil {
+          response = ""
+          previewID = nil
+          editing = false
+        }
+      }
+      .onDisappear {
+        request?.cancel()
+        previewID = nil
+        busy = false
+        editing = false
+      }
   }
-  func checkIn() {
-    let input = response
-    selected = Energy.suggest(input)
-    busy = true
-    let instructions =
-      "You are Lumi, a kind German tutor at \(track.level.rawValue). \(store.tone.instruction) Answer how the learner feels in one encouraging German sentence. Only if there is an error, gently offer one corrected German version with a short \(lang) explanation. Do not invent mistakes."
-    Task {
-      defer { busy = false }
-      reply =
-        (try? await LumiAssistant.respond(instructions, input: String(input.prefix(350))))
-        ?? Energy.localCorrection(input)
+
+  private var heading: some View {
+    Button {
+      withAnimation(animation) {
+        previewID = nil
+        if store.morningPace == nil { store.setPace(.normal) } else { editing.toggle() }
+        typing = editing
+      }
+    } label: {
+      HStack(spacing: 12) {
+        Image("LumiMark").resizable().frame(width: expanded ? 56 : 40, height: expanded ? 56 : 40)
+          .clipShape(RoundedRectangle(cornerRadius: expanded ? 17 : 13)).accessibilityHidden(true)
+        VStack(alignment: .leading, spacing: 3) {
+          Text("LUMI").font(.caption2.weight(.heavy)).tracking(2).foregroundStyle(.indigo)
+          Text(
+            store.morningPace == nil
+              ? "Wie geht’s dir heute?" : L(expanded ? "Sohbete devam et" : "Lumi’ye yaz")
+          )
+          .font(.system(expanded ? .title3 : .headline, design: .rounded, weight: .bold))
+          .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
+        }
+        Spacer(minLength: 0)
+        Image(systemName: expanded ? "chevron.up" : "chevron.down")
+          .font(.subheadline.bold()).frame(width: 32, height: 32)
+          .background(.indigo.opacity(0.1), in: Circle()).foregroundStyle(.indigo)
+      }.contentShape(Rectangle())
+    }.buttonStyle(.plain).disabled(busy)
+      .accessibilityHint(Text(expanded ? L("Daralt") : L("Sohbete devam et")))
+  }
+
+  @ViewBuilder private func reply(to turn: DailyChat) -> some View {
+    if turn.original != turn.correction {
+      VStack(alignment: .leading, spacing: 6) {
+        Label("Düzeltme", systemImage: "pencil.line").font(.caption.bold()).foregroundStyle(
+          .secondary)
+        Text(marked(turn)).font(.body).fixedSize(horizontal: false, vertical: true)
+          .accessibilityLabel(Text(turn.correction))
+      }.frame(maxWidth: .infinity, alignment: .leading).padding(12)
+        .background(.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 16))
     }
+    HStack(alignment: .top, spacing: 8) {
+      Text(turn.reply).fixedSize(horizontal: false, vertical: true).lineSpacing(3)
+      Spacer(minLength: 0)
+      Button {
+        store.say(turn.reply)
+      } label: {
+        Image(systemName: "speaker.wave.2.fill").frame(width: 44, height: 44)
+          .background(.indigo.opacity(0.1), in: Circle())
+      }.tint(.indigo).accessibilityLabel("Dinle")
+    }
+  }
+
+  private var composer: some View {
+    HStack(alignment: .bottom, spacing: 8) {
+      TextField(
+        store.morningPace == nil ? "Ich fühle mich …" : "Hast du einen Plan?", text: $response,
+        axis: .vertical
+      )
+      .focused($typing).lineLimit(1...5).autocorrectionDisabled().padding(.vertical, 11)
+      .onChange(of: response) { _, value in
+        if value.count > 350 { response = String(value.prefix(350)) }
+      }.disabled(busy)
+      Button(action: checkIn) {
+        Group {
+          if busy {
+            ProgressView().tint(.white)
+          } else {
+            Image(systemName: "arrow.up").font(.headline.bold())
+          }
+        }.foregroundStyle(.white).frame(width: 44, height: 44).background(.indigo, in: Circle())
+      }.accessibilityLabel("Lumi’ye söyle")
+        .disabled(busy || response.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+    }.padding(6).padding(.leading, 10)
+      .background(.indigo.opacity(0.08), in: RoundedRectangle(cornerRadius: 25))
+      .transition(.move(edge: .top).combined(with: .opacity))
+  }
+
+  private func plan(for pace: Energy) -> some View {
+    HStack {
+      Group {
+        switch pace {
+        case .light: NavigationLink("5 dk · Günün kartlarını dinle") { Commute() }
+        case .normal: NavigationLink("15 dk · Kartlarla başla") { RecallSession() }
+        case .strong: NavigationLink("25 dk · Sınav ve dil bilgisi") { SprachTrainer() }
+        }
+      }.font(.subheadline.bold())
+      Spacer()
+      Menu {
+        Picker("Enerji", selection: Binding(get: { pace }, set: { store.setPace($0) })) {
+          ForEach(Energy.allCases, id: \.rawValue) { Text(L($0.rawValue)).tag($0) }
+        }
+      } label: {
+        Image(systemName: "slider.horizontal.3").frame(width: 44, height: 44)
+      }
+      .accessibilityLabel("Temponu değiştir")
+    }.tint(.indigo)
+  }
+
+  private func marked(_ turn: DailyChat) -> AttributedString {
+    var output = AttributedString()
+    for change in turn.edits {
+      switch change {
+      case .same(let word): output += AttributedString(word)
+      case .remove(let word):
+        var part = AttributedString(word)
+        part.foregroundColor =
+          colorScheme == .dark
+          ? Color(red: 1, green: 0.57, blue: 0.55) : Color(red: 0.68, green: 0.09, blue: 0.13)
+        part.strikethroughStyle = .single
+        output += part
+        if word.last?.isWhitespace == false { output += AttributedString(" ") }
+      case .insert(let word):
+        var part = AttributedString(word)
+        part.foregroundColor =
+          colorScheme == .dark ? Color.mint : Color(red: 0, green: 0.39, blue: 0.27)
+        part.underlineStyle = .single
+        part.font = Font.body.bold()
+        output += part
+      }
+    }
+    return output
+  }
+  private func checkIn() {
+    typing = false
+    busy = true
+    let day = Date()
+    request = Task {
+      let turn = await DailyChat.answer(
+        response, last: store.morningTurn, pace: store.morningPace, track: track, tone: store.tone)
+      guard !Task.isCancelled else { return }
+      busy = false
+      guard Calendar.current.isDateInToday(day) else { return }
+      withAnimation(animation) {
+        previewID = UUID()
+        store.morningTurn = turn
+        store.setPace(turn.pace)
+        response = ""
+        editing = false
+      }
+    }
+  }
+}
+
+private struct VoiceSettings: View {
+  @EnvironmentObject private var store: StudyStore
+  @AppStorage("germanVoice") private var voice = ""
+  @Environment(\.scenePhase) private var phase
+  @AppStorage("voiceSpeed") private var speed = 1.0
+  @State private var voices: [AVSpeechSynthesisVoice] = []
+  private func reloadVoices() {
+    voices = StudyStore.germanVoices
+    if !voices.contains(where: { $0.identifier == voice }) { voice = "" }
+  }
+  var body: some View {
+    Section("Almanca ses") {
+      Picker("Ses", selection: $voice) {
+        Text("Otomatik").tag("")
+        ForEach(voices, id: \.identifier) { item in
+          Text(
+            verbatim: item.name
+              + (item.quality == .premium
+                ? " · Premium" : item.quality == .enhanced ? " · Enhanced" : "")
+          ).tag(item.identifier)
+        }
+      }
+      HStack {
+        Image(systemName: "tortoise")
+        Slider(value: $speed, in: 0.85...1.15, step: 0.05) { Text("Konuşma hızı") }
+        Text(speed, format: .percent.precision(.fractionLength(0))).monospacedDigit()
+      }
+      Button("Sesi dene") {
+        store.say("Wie geht es dir heute? Hast du Lust, zusammen Deutsch zu üben?")
+      }
+      Text(
+        "Daha doğal bir ses için iPhone’un Erişilebilirlik ayarından yüksek kaliteli bir Almanca ses indir."
+      ).font(.footnote)
+      Text("Mikrofon izni ilk ses kaydında istenir.").font(.footnote)
+    }.onAppear { reloadVoices() }
+      .onChange(of: phase) { _, value in if value == .active { reloadVoices() } }
   }
 }
 
@@ -132,6 +277,7 @@ struct ProfileView: View {
         QuietButton()
         Text(L(LumiAssistant.unavailable ?? "Apple Intelligence hazır")).font(.footnote)
       }
+      VoiceSettings()
       WeatherSettings()
       if let history = store.book.dialogues, !history.isEmpty {
         Section("Son diyaloglar") {

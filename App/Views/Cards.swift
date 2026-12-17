@@ -12,7 +12,8 @@ struct Library: View {
     return pool.filter { card in
       (filter == "Tümü"
         || (filter == "Kendi"
-          ? store.book.personal.contains(card) : store.book.learned.contains(card.id)))
+          ? store.book.personal.contains(where: { $0.id == card.id })
+          : store.book.learned.contains(card.id)))
         && (query.isEmpty || card.word.localizedCaseInsensitiveContains(query)
           || card.tr.localizedCaseInsensitiveContains(query)
           || card.en.localizedCaseInsensitiveContains(query)
@@ -55,7 +56,10 @@ struct Library: View {
               }
             }
           }
-        }.buttonStyle(.borderless).padding(.vertical, 6)
+        }.buttonStyle(.borderless).cardStack().listRowBackground(Color.clear).listRowSeparator(
+          .hidden
+        )
+        .listRowInsets(EdgeInsets(top: 8, leading: 1, bottom: 8, trailing: 1))
       }
     }.studyList().navigationTitle("Kartlar").searchable(text: $query)
       .sheet(isPresented: $scan) { NotebookScanner() }
@@ -84,6 +88,7 @@ struct CardEditor: View {
   @State private var approved: Card?
   @State private var busy = false
   @State private var issue = ""
+  @State private var selectedLevel: Level?
   let original: Card
 
   init(draft: Card) {
@@ -112,6 +117,7 @@ struct CardEditor: View {
         TextField("Almanca kelime", text: $input).autocorrectionDisabled()
           .textInputAutocapitalization(.never).textFieldStyle(.roundedBorder)
           .onChange(of: input) { _, _ in
+            selectedLevel = nil
             generated = nil
             spelling = nil
             issue = ""
@@ -158,8 +164,18 @@ struct CardEditor: View {
           if ready != nil, clean != card.word {
             Label(card.word, systemImage: "arrow.triangle.2.circlepath").font(.subheadline)
           }
-          CardDetail(card: card).panel()
+          CardDetail(card: preview(card)).panel()
           if let ready {
+            let inferred = Level(rawValue: ready.level) ?? store.track?.level ?? .A1
+            Picker(
+              "Kart seviyesi",
+              selection: Binding(get: { selectedLevel ?? inferred }, set: { selectedLevel = $0 })
+            ) {
+              ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+            }
+            if ready.level.isEmpty {
+              Text("Sözlükte seviye yok. Çalıştığın seviyeyi değiştirebilirsin.").font(.caption)
+            }
             if let article = ready.article, ready.bare.hasSuffix("ung"), article == "die" {
               Text("Fiilden -ung ile türeyen isimlerin artikeli die olur.")
             }
@@ -175,6 +191,7 @@ struct CardEditor: View {
             Button("Kaydet") {
               guard var card = ready else { return }
               card.context = original.context
+              if let selectedLevel { card.assignedLevel = selectedLevel }
               if !original.tr.isEmpty && card.id != original.id {
                 store.book.personal.removeAll { $0.id == original.id }
               }
@@ -189,6 +206,11 @@ struct CardEditor: View {
           }
         }
     }
+  }
+  private func preview(_ card: Card) -> Card {
+    var copy = card
+    if let selectedLevel { copy.assignedLevel = selectedLevel }
+    return copy
   }
   private func meaning(_ card: Card, _ path: WritableKeyPath<Card, String>) -> Binding<String> {
     Binding(

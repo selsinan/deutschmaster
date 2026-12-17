@@ -7,6 +7,7 @@ struct AccountView: View {
   @State private var confirm = ""
   @State private var password = ""
   @State private var code = ""
+  @State private var reset = false
   @State private var signup = false
   @State private var verifying = false
   @State private var busy = false
@@ -15,7 +16,8 @@ struct AccountView: View {
   var body: some View {
     NavigationStack {
       Page {
-        Image(systemName: "text.book.closed.fill").font(.largeTitle).foregroundStyle(.indigo)
+        Image("LumiMark").resizable().frame(width: 68, height: 68).clipShape(
+          RoundedRectangle(cornerRadius: 19))
         Text("MitKarte").font(.largeTitle.bold())
         Text("Sınavına her gün bir adım daha yaklaş.").foregroundStyle(.secondary)
         VStack(alignment: .leading, spacing: 14) {
@@ -32,13 +34,22 @@ struct AccountView: View {
             Picker("Üyelik", selection: $signup) {
               Text("Giriş").tag(false)
               Text("Kayıt").tag(true)
-            }.pickerStyle(.segmented)
+            }.pickerStyle(.segmented).onChange(of: signup) { _, _ in problem = "" }
             TextField("Kullanıcı adı", text: $nick).textContentType(.username)
             TextField("E-posta", text: $email).keyboardType(.emailAddress).textContentType(
               .emailAddress)
             if signup { TextField("E-posta tekrar", text: $confirm).keyboardType(.emailAddress) }
-            SecureField("Parola", text: $password).textContentType(
-              signup ? .newPassword : .password)
+            PasswordInput(password: $password, new: signup)
+            if !signup {
+              Button("Parolamı unuttum") { reset = true }
+                .sheet(isPresented: $reset) {
+                  PasswordReset(email: $email) {
+                    password = ""
+                    problem = ""
+                    store.react(.happy, "Parola yenilendi. Yeniden giriş yap.")
+                  }
+                }
+            }
           }
           if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
           if busy { ProgressView() }
@@ -58,13 +69,17 @@ struct AccountView: View {
     defer { busy = false }
     problem = ""
     do {
+      nick = Validation.accountField(nick)
+      email = Validation.accountField(email)
+      confirm = Validation.accountField(confirm)
       guard Validation.nickname(nick) else {
         throw Notice("3–24 karakter kullanın (a–z, 0–9 veya _).")
       }
       guard Validation.email(email, confirm: signup ? confirm : email) else {
         throw Notice("Geçerli ve eşleşen bir e-posta adresi girin.")
       }
-      guard password.count >= 8 else { throw Notice("En az 8 karakterli bir parola girin.") }
+      if !signup && password.isEmpty { throw Notice("Parola girin.") }
+      if signup && password.count < 8 { throw Notice("En az 8 karakterli bir parola girin.") }
       if signup && !verifying {
         try await Cloud().register(nick, email, password)
         verifying = true
@@ -78,6 +93,98 @@ struct AccountView: View {
       problem = error.localizedDescription
       store.react(.curious, "Bilgilerini kontrol et.")
     }
+  }
+}
+
+private struct PasswordInput: View {
+  @Binding var password: String
+  let new: Bool
+  @State private var visible = false
+  var body: some View {
+    HStack {
+      Group {
+        if visible {
+          TextField("Parola", text: $password)
+        } else {
+          SecureField("Parola", text: $password)
+        }
+      }.textContentType(new ? .newPassword : .password)
+      Button {
+        visible.toggle()
+      } label: {
+        Image(systemName: visible ? "eye.slash" : "eye").frame(width: 44, height: 44)
+      }.buttonStyle(.borderless).accessibilityLabel(
+        Text(visible ? L("Parolayı gizle") : L("Parolayı göster")))
+    }
+    if new {
+      Label(
+        "En az 8 karakter", systemImage: password.count >= 8 ? "checkmark.circle.fill" : "circle"
+      )
+      .font(.footnote).foregroundStyle(.secondary)
+    }
+  }
+}
+
+private struct PasswordReset: View {
+  @Environment(\.dismiss) private var dismiss
+  @Binding var email: String
+  @State private var password = ""
+  @State private var code = ""
+  @State private var sent = false
+  @State private var errorText = ""
+  @State private var busy = false
+  @State private var recovery: Cloud?
+  let onSuccess: () -> Void
+  var body: some View {
+    NavigationStack {
+      Form {
+        TextField("E-posta", text: $email).keyboardType(.emailAddress).textContentType(
+          .emailAddress
+        ).disabled(sent)
+        if sent {
+          if recovery == nil {
+            Text("E-postanı kontrol et")
+            TextField("Doğrulama kodu", text: $code).keyboardType(.numberPad).textContentType(
+              .oneTimeCode)
+          }
+          PasswordInput(password: $password, new: true)
+          Button("Geri dön") {
+            sent = false
+            recovery = nil
+            errorText = ""
+            code = ""
+            password = ""
+          }
+        }
+        if !errorText.isEmpty { Text(errorText).foregroundStyle(.red) }
+        if busy { ProgressView() }
+        Button(sent ? L("Parolayı yenile") : L("Kod gönder")) {
+          busy = true
+          Task { await submit() }
+        }
+      }.disabled(busy).interactiveDismissDisabled(busy)
+        .autocorrectionDisabled().textInputAutocapitalization(.never)
+        .navigationTitle("Parolamı unuttum")
+        .toolbar { Button("İptal") { dismiss() }.disabled(busy) }
+    }
+  }
+  private func submit() async {
+    defer { busy = false }
+    errorText = ""
+    do {
+      email = Validation.accountField(email)
+      if !sent {
+        try await Cloud().sendRecovery(email)
+        sent = true
+      } else {
+        guard password.count >= 8 else { throw Notice("En az 8 karakterli bir parola girin.") }
+        if recovery == nil { recovery = try await Cloud().verifyRecovery(email, code: code) }
+        guard let recovery else { return }
+        try await recovery.changePassword(password)
+        onSuccess()
+        dismiss()
+      }
+    } catch { errorText = error.localizedDescription }
   }
 }
 

@@ -24,7 +24,7 @@ struct RecallSession: View {
         ProgressView(value: Double(length - queue.count), total: Double(max(1, length)))
         if step == 0 {
           LanguagePicker()
-          CardDetail(card: card).panel()
+          CardDetail(card: card).cardStack()
           Button("Devam") {
             step = 1
             prepare(card)

@@ -45,7 +45,7 @@ struct RegionalNews: View {
         }
         Text("Sonuçlar başlıklarla sınırlı. Haberin tamamı için kaynağa dokun.").font(.caption)
         ForEach(items) { item in
-          Link(destination: item.url) {
+          NewsLink(destination: item.url) {
             HStack {
               VStack(alignment: .leading) {
                 Text(verbatim: item.source)
@@ -63,7 +63,7 @@ struct RegionalNews: View {
         }
       }
       if let url = GermanFeed.url(region: region, rss: false) {
-        Link("Google News", destination: url)
+        NewsLink(destination: url) { Text("Google News") }
       }
     }.panel()
       .task(id: request) {

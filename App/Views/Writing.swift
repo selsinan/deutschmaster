@@ -67,6 +67,7 @@ struct WritingStudio: View {
       .autocorrectionDisabled().lineLimit(6...35).panel()
       Text(L("{0} kelime · Kaydedildi", draft.split(whereSeparator: \.isWhitespace).count)).font(
         .caption)
+      let issue = WritingCheck.issue(draft, level: track.level)
       if let reason = LumiAssistant.unavailable {
         Text(L(reason)).font(.footnote)
       } else {
@@ -83,7 +84,7 @@ struct WritingStudio: View {
               }
             } catch { feedback = error.localizedDescription }
           }
-        }.disabled(busy || draft.isEmpty || draft.count > 3600).primaryAction()
+        }.disabled(busy || issue != nil || draft.count > 3600).primaryAction()
         if busy { ProgressView() }
         if draft.count > 3600 { Text("Kontrol için metni 3600 karaktere kısalt.") }
         if !feedback.isEmpty {
@@ -105,10 +106,16 @@ struct WritingStudio: View {
             get: { store.book.drafts[key] == "1" }, set: { store.book.drafts[key] = $0 ? "1" : nil }
           ))
       }
+      if let issue {
+        Label(issue, systemImage: "pencil.line").font(.callout).foregroundStyle(.secondary)
+      } else {
+        Text("Bu kontrol yalnızca uzunluğu, tekrarları ve Almanca kelimeleri denetler.").font(
+          .footnote)
+      }
       Button("Çalışmayı bitir") {
         store.book.tasks.insert(Skill.write.rawValue)
-        store.react(.happy, "Gut gemacht!")
-      }.disabled(draft.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
+        store.react(.happy, "Yazma çalışması kaydedildi.")
+      }.disabled(issue != nil || busy)
     }.navigationTitle("Schreiben").onAppear {
       if !appeared {
         appeared = true

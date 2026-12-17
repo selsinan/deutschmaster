@@ -23,6 +23,26 @@ final class StudyStore: ObservableObject {
   private let voice = AVSpeechSynthesizer()
   private var owner: String { person?.id.uuidString ?? "guest" }
   private var key: String { owner + "/" + (track?.key ?? "") }
+  @Published var morningTurn: DailyChat?
+  @Published private(set) var morningPace: Energy?
+  func setPace(_ energy: Energy) {
+    morningPace = energy
+    UserDefaults.standard.set(Date(), forKey: owner + "/morningDate")
+    UserDefaults.standard.set(energy.rawValue, forKey: owner + "/morningEnergy")
+  }
+  private func refreshMorning() {
+    let defaults = UserDefaults.standard
+    if let date = defaults.object(forKey: owner + "/morningDate") as? Date,
+      Calendar.current.isDateInToday(date)
+    {
+      morningPace = Energy(rawValue: defaults.string(forKey: owner + "/morningEnergy") ?? "")
+    } else if let date = book.checkInDay, Calendar.current.isDateInToday(date) {
+      setPace(Energy(rawValue: book.energy ?? "") ?? .normal)
+    } else {
+      morningPace = nil
+      morningTurn = nil
+    }
+  }
   var cards: [Card] { track.map { Lexicon.pool($0, personal: book.personal) } ?? [] }
   var today: [Card] {
     book.drop.compactMap { id in cards.first { $0.id == id } }
@@ -69,6 +89,8 @@ final class StudyStore: ObservableObject {
     if old.token != nil { Task { _ = try? await old.call("auth/v1/logout", "POST") } }
     voice.stopSpeaking(at: .immediate)
     UserDefaults.standard.set(false, forKey: "resumeGuest")
+    morningPace = nil
+    morningTurn = nil
     active = false
     track = nil
     person = nil
@@ -88,9 +110,10 @@ final class StudyStore: ObservableObject {
     refresh()
   }
   func refresh() {
-    guard track != nil else { return }
+    guard let track else { return }
+    refreshMorning()
     let pool = cards
-    if book.refresh(pool, now: Date()) {
+    if book.refresh(pool, now: Date(), lessonCount: Lesson.course(track).count) {
       react(.playful, L("Bugün için {0} kart hazır.", book.drop.count))
     }
   }
@@ -99,7 +122,9 @@ final class StudyStore: ObservableObject {
       UserDefaults.standard.set(data, forKey: key)
     }
   }
-  func save(_ card: Card) {
+  func save(_ source: Card) {
+    var card = source
+    card.assignedLevel = Level(rawValue: source.level) ?? track?.level
     book.personal.removeAll { $0.id == card.id }
     book.personal.insert(card, at: 0)
     react(.happy, "Kart kaydedildi.")
@@ -110,15 +135,35 @@ final class StudyStore: ObservableObject {
     } while voice.isSpeaking && !Task.isCancelled
   }
   func stopSpeech() { voice.stopSpeaking(at: .immediate) }
+  static var germanVoices: [AVSpeechSynthesisVoice] {
+    AVSpeechSynthesisVoice.speechVoices().filter {
+      $0.language == "de-DE" && !$0.voiceTraits.contains(.isNoveltyVoice)
+    }
+    .sorted { $0.quality.rawValue > $1.quality.rawValue }
+  }
   func say(_ text: String, slow: Bool = false, language: String = "de-DE") {
     guard !isSilent else {
       react(.sleepy, "Sessiz mod açık.")
       return
     }
     voice.stopSpeaking(at: .immediate)
-    let speech = AVSpeechUtterance(string: text)
-    speech.voice = AVSpeechSynthesisVoice(language: language)
-    speech.rate = slow ? 0.345 : 0.46
+    let prose = SpeechText.prose(text)
+    guard !prose.isEmpty else { return }
+    let speech = AVSpeechUtterance(string: prose)
+    let choices =
+      language == "de-DE"
+      ? Self.germanVoices
+      : AVSpeechSynthesisVoice.speechVoices()
+        .filter { $0.language == language && !$0.voiceTraits.contains(.isNoveltyVoice) }
+        .sorted { $0.quality.rawValue > $1.quality.rawValue }
+    let preferred = UserDefaults.standard.string(forKey: "germanVoice")
+    speech.voice =
+      choices.first(where: { $0.identifier == preferred })
+      ?? choices.first(where: { $0.quality != .default })
+      ?? AVSpeechSynthesisVoice(language: language)
+    let speed = UserDefaults.standard.double(forKey: "voiceSpeed")
+    let factor = language == "de-DE" && (0.85...1.15).contains(speed) ? Float(speed) : 1
+    speech.rate = AVSpeechUtteranceDefaultSpeechRate * factor * (slow ? 0.82 : 1)
     voice.speak(speech)
   }
   func react(_ mood: Mood, _ text: String) {

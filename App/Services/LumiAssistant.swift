@@ -109,19 +109,5 @@ enum Energy: String, CaseIterable {
     }
     return .normal
   }
-  static func localCorrection(_ reply: String) -> String {
-    let normalized = reply.lowercased().trimmingCharacters(
-      in: .punctuationCharacters.union(.whitespacesAndNewlines))
-    let examples = [
-      "ich bin gut": "Mir geht es gut.", "ich bin müde heute": "Ich bin heute müde.",
-      "ich bin mude": "Ich bin müde.", "ich ist müde": "Ich bin müde.",
-      "mir geht gut": "Mir geht es gut.",
-      "ich habe müde": "Ich bin müde.", "ich fühle gut": "Ich fühle mich gut.",
-      "ich bin sehr gut": "Mir geht es sehr gut.",
-    ]
-    if let example = examples[normalized] {
-      return L("Danke! Bunu şöyle de söyleyebilirsin") + "\n„\(example)“"
-    }
-    return "Danke, dass du mir das erzählst! Bugün kendi hızında ilerleyebilirsin."
-  }
+  static func localCorrection(_ reply: String) -> String { DailyChat.corrected(reply) }
 }

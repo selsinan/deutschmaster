@@ -99,14 +99,34 @@ struct Passage: UIViewRepresentable {
 struct TaskView: View {
   @EnvironmentObject var store: StudyStore
   let skill: Skill
-  let lesson: Lesson
+  let track: Track
+  @State private var selected: Lesson?
+  private var lesson: Lesson {
+    let course = Lesson.course(track)
+    if let selected { return selected }
+    return course.indices.contains(store.book.lessonIndex)
+      ? course[store.book.lessonIndex] : Lesson.forTrack(track)
+  }
   @State private var response = ""
   @State private var flipped = Bool.random()
   @State private var heard = false
   var reading: Bool { skill == .read }
   var body: some View {
     Page {
-      Text(lesson.title).font(.title.bold())
+      let options = Lesson.course(track)
+      Menu {
+        ForEach(options.indices, id: \.self) { i in
+          Button(options[i].title) {
+            store.stopSpeech()
+            response = ""
+            heard = false
+            flipped = Bool.random()
+            selected = options[i]
+          }
+        }
+      } label: {
+        Label(lesson.title, systemImage: "chevron.down.circle").font(.title2.bold())
+      }
       if reading {
         StudyText(text: lesson.text)
           .panel()

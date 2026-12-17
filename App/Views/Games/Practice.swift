@@ -51,7 +51,7 @@ struct Practice: View {
               Text(card.word).font(.largeTitle.bold())
               Button("Kartı çevir") { reveal = true }.primaryAction()
             }
-          }.panel()
+          }.cardStack()
         } else {
           Quiz(card: card, mode: mode, options: store.cards) { ok in finish(card, ok) }.id(
             run.uuidString + card.id)
@@ -156,7 +156,17 @@ struct Quiz: View {
             }
           }
         }
-        StudyText(text: card.example)
+        let examples = Array(card.usages.prefix(2))
+        if examples.isEmpty {
+          if !card.example.isEmpty { StudyText(text: card.example) }
+        } else {
+          ForEach(examples.indices, id: \.self) { index in
+            VStack(alignment: .leading, spacing: 6) {
+              StudyText(text: examples[index].de)
+              Text(examples[index].translation(lang)).font(.subheadline).foregroundStyle(.secondary)
+            }.panel()
+          }
+        }
         Button("Almanca dinle") { store.say(card.word) }
         Button("Devam") { next(correct) }.primaryAction()
       } else if (mode == .daily || mode == .errors) && !showChoices {

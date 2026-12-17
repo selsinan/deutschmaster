@@ -93,7 +93,7 @@ final class MitKarteTests: XCTestCase {
     XCTAssertTrue(ids.isDisjoint(with: book.drop))
   }
   func testRuleInventory() throws {
-    XCTAssertEqual(Set(GrammarRule.rules.map(\.id)).count, 45)
+    XCTAssertEqual(Set(GrammarRule.rules.map(\.id)).count, GrammarRule.rules.count)
     for rule in GrammarRule.rules {
       XCTAssertEqual(Set(rule.variants).count, 3)
       XCTAssertTrue(rule.options.contains(rule.answer), rule.id)

@@ -89,7 +89,6 @@ struct Selector: View {
                 HStack {
                   Text(level.rawValue).font(.title2.bold())
                   Spacer()
-                  if level == .B2 { Text("telc · DTB").font(.caption.bold()) }
                   Image(systemName: "chevron.right")
                 }.padding(.vertical, 6)
               }
@@ -218,7 +217,7 @@ struct Dashboard: View {
           } else if skill == .speak {
             SpeakingStudio(track: track)
           } else {
-            TaskView(skill: skill, lesson: lesson)
+            TaskView(skill: skill, track: track)
           }
         } label: {
           HStack(spacing: 16) {

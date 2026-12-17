@@ -33,7 +33,7 @@ struct Start: View {
             Button("Doğrudan seviyemi seç") { start() }
             Button("Hesabımla giriş yap") { login = true }
           } else if step <= 3 {
-            if let card = Lexicon.suggest(words[step - 1]) { CardDetail(card: card).panel() }
+            if let card = Lexicon.suggest(words[step - 1]) { CardDetail(card: card).cardStack() }
             Button("Devam") { step += 1 }.primaryAction()
           } else if step == 4 {
             Text("Ich komme mit den Bus.").font(.title2)
@@ -71,6 +71,8 @@ struct Decks: View {
       Section(track.name) {
         NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
         NavigationLink("Sprachbausteine") { SprachTrainer() }
+        NavigationLink("Lesen") { TaskView(skill: .read, track: track) }
+        NavigationLink("Hören") { TaskView(skill: .listen, track: track) }
         NavigationLink("Schreiben") { WritingStudio(track: track) }
         NavigationLink("Sprechen") { SpeakingStudio(track: track) }
         if let plan = Mission.all.last {

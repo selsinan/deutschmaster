@@ -33,7 +33,7 @@ struct CardDetail: View {
         Text(card.level.isEmpty ? store.track?.level.rawValue ?? "" : card.level).font(
           .caption.bold())
         Spacer()
-        Button("0.75×") { store.say(card.word, slow: true) }.accessibilityLabel("Yavaş dinle")
+        Button("0.82×") { store.say(card.word, slow: true) }.accessibilityLabel("Yavaş dinle")
         Button {
           store.say(card.word)
         } label: {
@@ -83,5 +83,23 @@ struct StudyText: View {
       CardEditor(draft: selection).presentationDetents([.medium, .large]).presentationDragIndicator(
         .visible)
     }
+  }
+}
+
+extension View {
+  func cardStack() -> some View {
+    panel()
+      .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(.indigo.opacity(0.13)))
+      .background {
+        ZStack {
+          RoundedRectangle(cornerRadius: 22).fill(.indigo.opacity(0.26)).padding(.horizontal, 12)
+            .offset(y: 13)
+          RoundedRectangle(cornerRadius: 22).fill(Color(uiColor: .secondarySystemGroupedBackground))
+            .overlay(RoundedRectangle(cornerRadius: 22).fill(.indigo.opacity(0.12)))
+            .padding(.horizontal, 6).offset(y: 7)
+        }.allowsHitTesting(false)
+      }
+      .shadow(color: .black.opacity(0.07), radius: 5, y: 3)
+      .padding(.bottom, 15)
   }
 }

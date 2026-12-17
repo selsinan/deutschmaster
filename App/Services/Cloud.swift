@@ -54,6 +54,23 @@ struct Cloud {
     }
     let (data, response) = try await URLSession.shared.data(for: request)
     guard let http = response as? HTTPURLResponse else { throw Notice("Sunucuya ulaşılamadı.") }
+    if http.statusCode >= 400,
+      let problem = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+      let code = problem["code"] as? String
+    {
+      switch code {
+      case "weak_password":
+        throw Notice(
+          "Sunucu parolayı kabul etmedi. Daha uzun ve farklı karakterler içeren bir parola dene.")
+      case "same_password": throw Notice("Önceki parolandan farklı bir parola seç.")
+      case "otp_expired": throw Notice("Kod geçersiz veya süresi dolmuş. Yeni bir kod iste.")
+      case "invalid_credentials": throw Notice("E-posta veya parola hatalı.")
+      case "email_not_confirmed": throw Notice("E-postanızı doğrulayın.")
+      case "email_exists", "user_already_exists": throw Notice("Bu kayıt zaten mevcut.")
+      case "signup_disabled": throw Notice("Sunucuda yeni hesap kaydı kapalı.")
+      default: break
+      }
+    }
     switch http.statusCode {
     case 200...299: return data
     case 401: throw Notice("Oturum geçersiz. Yeniden giriş yapın.")
@@ -62,6 +79,25 @@ struct Cloud {
     default:
       throw Notice(L("İşlem tamamlanamadı ({0}). Bilgilerinizi kontrol edin.", http.statusCode))
     }
+  }
+
+  func sendRecovery(_ email: String) async throws {
+    guard Validation.email(email, confirm: email) else {
+      throw Notice("Geçerli ve eşleşen bir e-posta adresi girin.")
+    }
+    _ = try await call("auth/v1/recover", "POST", ["email": email])
+  }
+  func verifyRecovery(_ email: String, code: String) async throws -> Cloud {
+    guard Validation.code(code) else { throw Notice("Altı haneli kodu girin.") }
+    let data = try await call(
+      "auth/v1/verify", "POST", ["type": "recovery", "email": email, "token": code])
+    return Cloud(token: try Self.confirmedSession(data).access_token)
+  }
+  func changePassword(_ password: String) async throws {
+    guard token?.isEmpty == false else { throw Notice("Oturum geçersiz. Yeniden giriş yapın.") }
+    guard password.count >= 8 else { throw Notice("En az 8 karakterli bir parola girin.") }
+    _ = try await call("auth/v1/user", "PUT", ["password": password])
+    _ = try? await call("auth/v1/logout?scope=local", "POST")
   }
 
   func register(_ nick: String, _ email: String, _ password: String) async throws {

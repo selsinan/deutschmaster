@@ -27,7 +27,7 @@ struct News: View {
       Text("Kolay Almanca kaynakları").font(.headline)
       ForEach(PublisherSite.allCases) { site in
         if let url = site.url {
-          Link(destination: url) { Label(site.rawValue, systemImage: "arrow.up.right.square") }
+          NewsLink(destination: url) { Label(site.rawValue, systemImage: "newspaper") }
         }
       }
       DisclosureGroup("Metin yapıştır veya düzenle", isExpanded: $editing) {

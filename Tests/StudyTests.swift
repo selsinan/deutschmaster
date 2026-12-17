@@ -107,7 +107,7 @@ final class StudyTests: XCTestCase {
   }
   func testB2Scenarios() {
     let all = Lesson.course(job) + Lesson.course(general)
-    XCTAssertEqual(Set(all.map(\.title)).count, 6)
+    XCTAssertGreaterThanOrEqual(Set(all.map(\.title)).count, 20)
     for lesson in all {
       XCTAssertNotEqual(lesson.right, lesson.wrong)
       XCTAssertNotEqual(lesson.heard, lesson.distractor)
