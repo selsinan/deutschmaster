@@ -14,7 +14,11 @@ final class SpeakingRecorder: ObservableObject {
   private var activeID: UUID?
   private var recognition: SFSpeechRecognitionTask?
   private var audioURL: URL?
-  private var sessionActive = false
+  // AVAudioSession is shared by all practice screens. Enqueue both transitions
+  // in order, even when the user cancels while activation is still in flight.
+  private static let sessionQueue = DispatchQueue(
+    label: "DeutschMaster.speaking.session", qos: .userInitiated)
+  private var sessionRequested = false
   private var recognizer: SFSpeechRecognizer?
   var recording: Bool { started != nil }
   var interrupted: Bool { recording && recorder?.isRecording != true }
@@ -50,12 +54,26 @@ final class SpeakingRecorder: ObservableObject {
     if status == .authorized {
       recognizer = SFSpeechRecognizer(locale: Locale(identifier: "de-DE"))
     }
-    let session = AVAudioSession.sharedInstance()
+    sessionRequested = true
+    let ready: Bool = await withCheckedContinuation { continuation in
+      Self.sessionQueue.async {
+        let session = AVAudioSession.sharedInstance()
+        do {
+          try session.setCategory(.record, mode: .measurement)
+          try session.setActive(true)
+          continuation.resume(returning: session.isInputAvailable)
+        } catch {
+          continuation.resume(returning: false)
+        }
+      }
+    }
+    guard activeID == id else { throw CancellationError() }
+    if Task.isCancelled {
+      cancel()
+      throw CancellationError()
+    }
     do {
-      try session.setCategory(.record, mode: .measurement)
-      sessionActive = true
-      try session.setActive(true)
-      guard session.isInputAvailable else { throw Notice("Mikrofon kullanılamıyor.") }
+      guard ready else { throw Notice("Mikrofon kullanılamıyor.") }
       let url = FileManager.default.temporaryDirectory.appendingPathComponent("speaking-\(id).caf")
       audioURL = url
       let audio = try AVAudioRecorder(
@@ -80,7 +98,7 @@ final class SpeakingRecorder: ObservableObject {
     /// Same CAF for both runs. No Apple fallback, coaching, storage or transcript corrections.
     func compare(_ sample: SpeechSample, hintsFirst: Bool) async throws -> SpeechComparison {
       guard recording, let url = audioURL, let id = activeID else { throw CancellationError() }
-      releaseMicrophone()
+      try await stopRecording()
       defer { if activeID == id { cancel() } }
       func measure(_ terms: SpeechHints) async throws -> SpeechMeasurement {
         try Task.checkCancellation()
@@ -100,8 +118,7 @@ final class SpeakingRecorder: ObservableObject {
   #endif
 
   func finish() async throws -> RecordedTurn {
-    guard recording else { throw CancellationError() }
-    releaseMicrophone()
+    try await stopRecording()
     return try await transcribe(approvedForThisClip: false)
   }
 
@@ -241,15 +258,26 @@ final class SpeakingRecorder: ObservableObject {
     throw CancellationError()
   }
 
-  private func releaseMicrophone() {
+  private func stopRecording() async throws {
+    guard recording, let id = activeID else { throw CancellationError() }
+    await withCheckedContinuation { continuation in
+      releaseMicrophone { continuation.resume() }
+    }
+    try Task.checkCancellation()
+    guard activeID == id else { throw CancellationError() }
+  }
+
+  private func releaseMicrophone(completion: @escaping @Sendable () -> Void = {}) {
     recorder?.stop()
     recorder = nil
     started = nil
-    if sessionActive {
-      sessionActive = false
+    guard sessionRequested else { return completion() }
+    sessionRequested = false
+    Self.sessionQueue.async {
       let session = AVAudioSession.sharedInstance()
       try? session.setActive(false, options: .notifyOthersOnDeactivation)
       try? session.setCategory(.soloAmbient, mode: .default)
+      completion()
     }
   }
   func cancel() {
