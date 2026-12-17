@@ -21,9 +21,7 @@ final class SpeechRecognitionTests: XCTestCase {
       }
     }
     let hints = SpeechHints(topic: try water(), question: "Möchten Sie eine Scheibe Zitrone dazu?")
-    XCTAssertTrue(hints.words.contains("Glas"))
-    XCTAssertTrue(hints.words.contains("Zitrone"))
-    XCTAssertFalse(hints.words.contains("Möchten"))
+    XCTAssertEqual(hints.words, ["Scheibe", "Zitrone", "Glas", "Wasser", "Eis", "Sprudel"])
   }
 
   func testPossibleGlossMisrecognitionRequiresConfirmationButDoesNotRewriteGrammar() throws {

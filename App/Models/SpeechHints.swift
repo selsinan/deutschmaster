@@ -27,7 +27,6 @@ struct SpeechHints: Equatable {
         (4...26).contains($0.count) && $0.first?.isUppercase == true && !ignore.contains($0)
       }
     }
-    var selected: [String] = []
     func content(_ text: String) -> [String] {
       let body = text.components(separatedBy: CharacterSet(charactersIn: ".!?:"))
       return body.flatMap { phrase in
@@ -35,8 +34,12 @@ struct SpeechHints: Equatable {
         return nouns(words.dropFirst().joined(separator: " "))
       }
     }
-    let followUp = content(question ?? "").prefix(2)
-    for word in followUp + extra + nouns(topic.title) + content(topic.prompt) {
+    var candidates = Array(content(question ?? "").prefix(2))
+    candidates.append(contentsOf: extra)
+    candidates.append(contentsOf: nouns(topic.title))
+    candidates.append(contentsOf: content(topic.prompt))
+    var selected: [String] = []
+    for word in candidates {
       if !selected.contains(word) { selected.append(word) }
       if selected.count == 6 { break }
     }
