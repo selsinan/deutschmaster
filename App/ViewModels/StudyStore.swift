@@ -45,7 +45,10 @@ final class StudyStore: ObservableObject {
   }
   var cards: [Card] { track.map { Lexicon.pool($0, personal: book.personal) } ?? [] }
   var today: [Card] {
-    book.drop.compactMap { id in cards.first { $0.id == id } }
+    let available = cards
+    return book.drop.compactMap { id in
+      available.first { $0.id == id && track?.level.includes($0.level) == true }
+    }
   }
   var contacts: [Person] {
     friends.filter(\.accepted).map { $0.sender == person?.id ? $0.target : $0.author }
@@ -113,7 +116,8 @@ final class StudyStore: ObservableObject {
     guard let track else { return }
     refreshMorning()
     let pool = cards
-    if book.refresh(pool, now: Date(), lessonCount: Lesson.course(track).count) {
+    if book.refresh(pool, now: Date(), lessonCount: Lesson.course(track).count, level: track.level)
+    {
       react(.playful, L("Bugün için {0} kart hazır.", book.drop.count))
     }
   }

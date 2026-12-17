@@ -65,6 +65,7 @@ struct Decks: View {
     List {
       Section("Çalışma") {
         NavigationLink("Kelime kartları") { Library() }
+        NavigationLink("Kalıp cümleler") { PhraseLibrary(track: track) }
         NavigationLink("Oyunlar") { Games(track: track) }
         NavigationLink("Nachrichten") { News(track: track) }
       }

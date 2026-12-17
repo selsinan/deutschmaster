@@ -111,7 +111,7 @@ struct RecallSession: View {
     }.navigationTitle("Wort-Karte").onAppear {
       if !started {
         queue =
-          daily ? store.today : Array(Lexicon.poolForSearch(store.cards).shuffled().prefix(50))
+          daily ? store.today : store.book.reviewQueue(store.cards)
         length = queue.count
         started = true
       }

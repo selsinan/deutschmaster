@@ -2,12 +2,6 @@ import SwiftUI
 
 struct WritingStudio: View {
   let track: Track
-  @EnvironmentObject private var store: StudyStore
-  @AppStorage("translation") private var lang = "TR"
-  @State private var index = 0
-  @State private var appeared = false
-  @State private var feedback = ""
-  @State private var busy = false
   private var tasks: [(String, String, String)] {
     let course = Lesson.course(track).map { ($0.title, $0.write, "envelope.fill") }
     let easy = track.level == .A1 || track.level == .A2
@@ -42,16 +36,37 @@ struct WritingStudio: View {
     ]
   }
   var body: some View {
-    Page {
-      Picker("Thema", selection: $index) {
-        ForEach(tasks.indices, id: \.self) { i in Text(tasks[i].0).tag(i) }
-      }.pickerStyle(.menu)
-      let item = tasks[index]
+    ScrollViewReader { proxy in
+      Page {
+        let items = tasks
+        ExerciseShelf(track: track, area: .writing, originals: items.map { $0.0 }, scroll: proxy) {
+          i in
+          if items.indices.contains(i) {
+            WritingExercise(track: track, item: items[i])
+          } else {
+            let lesson = DailyCourse(track: track, number: i - items.count).lesson
+            WritingExercise(track: track, item: (lesson.title, lesson.write, "envelope.fill"))
+          }
+        }
+      }
+    }.navigationTitle("Schreiben")
+  }
+}
+
+private struct WritingExercise: View {
+  let track: Track
+  let item: (String, String, String)
+  @EnvironmentObject private var store: StudyStore
+  @AppStorage("translation") private var lang = "TR"
+  @State private var feedback = ""
+  @State private var busy = false
+  private var previous: String { item.0 + "|previous" }
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
       let draft = store.book.drafts[item.0] ?? ""
       VStack(alignment: .leading, spacing: 14) {
         Image(systemName: item.2).font(.system(size: 44)).symbolRenderingMode(.hierarchical)
           .foregroundStyle(.indigo)
-        Text(item.0).font(.title2.bold())
         StudyText(text: item.1)
       }.panel()
       NavigationLink("Kalıp tamamlama · Redemittel") { Completion(writing: true, job: track.job) }
@@ -67,6 +82,12 @@ struct WritingStudio: View {
       .autocorrectionDisabled().lineLimit(6...35).panel()
       Text(L("{0} kelime · Kaydedildi", draft.split(whereSeparator: \.isWhitespace).count)).font(
         .caption)
+      if let old = store.book.drafts[previous] {
+        DisclosureGroup("Önceki taslak") {
+          StudyText(text: old)
+          if draft.isEmpty { Button("Geri al") { store.book.drafts[item.0] = old } }
+        }
+      }
       let issue = WritingCheck.issue(draft, level: track.level)
       if let reason = LumiAssistant.unavailable {
         Text(L(reason)).font(.footnote)
@@ -79,7 +100,7 @@ struct WritingStudio: View {
               let report = try await LumiAssistant.respond(
                 "Evaluate this German learner's letter for CEFR \(track.level.rawValue), giving a practice score from 0 to 5 for each of task fulfilment, cohesion, vocabulary range and grammatical accuracy, explaining each in \(lang). Provide two concrete corrections and alternative German wording. Never claim an official score.",
                 input: item.1 + "\n" + draft)
-              if store.book.drafts[item.0] == draft && tasks[index].0 == item.0 {
+              if store.book.drafts[item.0] == draft {
                 feedback = report
               }
             } catch { feedback = error.localizedDescription }
@@ -113,15 +134,10 @@ struct WritingStudio: View {
           .footnote)
       }
       Button("Çalışmayı bitir") {
+        store.book.practiced(.writing, item.0)
         store.book.tasks.insert(Skill.write.rawValue)
         store.react(.happy, "Yazma çalışması kaydedildi.")
       }.disabled(issue != nil || busy)
-    }.navigationTitle("Schreiben").onAppear {
-      if !appeared {
-        appeared = true
-        index =
-          Lesson.course(track).indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
-      }
-    }.onChange(of: index) { _, _ in feedback = "" }
+    }
   }
 }

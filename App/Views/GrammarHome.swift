@@ -168,6 +168,9 @@ struct SprachTrainer: View {
           : entries.count < item.ids.count ? L("Cevapları göster") : L("Kontrol et")
       ) {
         if checked {
+          if let other = ClozeText.texts.indices.filter({ $0 != index }).randomElement() {
+            index = other
+          }
           reset()
           return
         }

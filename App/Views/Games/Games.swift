@@ -58,80 +58,84 @@ struct Completion: View {
   let writing: Bool
   let job: Bool
   @State private var topic = 0
-  @State private var values = ["", ""]
+  @State private var values: [String: String] = [:]
+  @State private var items: [GapExercise] = []
   @State private var checked = false
-  @State private var hints = Set<Int>()
+  @State private var hints = Set<String>()
   @EnvironmentObject var store: StudyStore
   var list: [Gap] {
     let options = writing ? Gap.letters : Gap.topics
     return job ? options : Array(options.dropFirst()) + Array(options.prefix(1))
   }
-  var gap: Gap { list[topic] }
   var body: some View {
-    Page {
-      Picker("Konu", selection: $topic) {
-        ForEach(list.indices, id: \.self) { i in Text(list[i].title).tag(i) }
-      }.onChange(of: topic) { _, _ in reset() }
-      ForEach(gap.prompts.indices, id: \.self) { i in
-        VStack(alignment: .leading, spacing: 12) {
-          Text(
-            "\(i+1). "
-              + gap.prompts[i].replacingOccurrences(
-                of: "___", with: values[i].isEmpty ? "___" : "[\(values[i])]")
-          ).font(.headline)
+    ScrollViewReader { proxy in
+      Page {
+        Picker("Konu", selection: $topic) {
+          ForEach(list.indices, id: \.self) { i in Text(list[i].title).tag(i) }
+        }.id("topic").onChange(of: topic) { _, _ in reset() }
+        ForEach(items) { item in slot(item) }
+        Button(checked ? L("Yeniden dene") : L("Metni kontrol et")) {
           if checked {
-            let ok = gap.matches(values[i], at: i)
-            Label(
-              gap.prompts[i].replacingOccurrences(of: "___", with: gap.answers[i]),
-              systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill"
-            )
-            .foregroundStyle(ok ? Color.green : Color.red)
-            if writing && !ok {
-              Text("Alternatif").font(.caption.bold())
-              StudyText(
-                text: gap.prompts[i].replacingOccurrences(of: "___", with: gap.alternatives[i]))
-            }
-            if let rule = gap.rule(at: i) {
-              DisclosureGroup("Röntgeni aç") { XRay(rule: rule, variant: 0, input: gap.prompts[i]) }
-            }
-          } else if writing {
-            TextField("Redemittel", text: $values[i]).textFieldStyle(.roundedBorder)
-            Button(
-              hints.contains(i)
-                ? (gap.rule(at: i)?.explanation(language) ?? gap.tips[i]) : L("İpucu")
-            ) { hints.insert(i) }
+            reset()
           } else {
-            LazyVGrid(columns: [GridItem(.adaptive(minimum: 62))]) {
-              ForEach(Gap.pills, id: \.self) { p in
-                Button(p) { values[i] = p }.buttonStyle(.bordered).tint(
-                  values[i] == p ? Color.indigo : Color.secondary)
-              }
+            checked = true
+            for item in items {
+              store.book.recordRule(
+                item.id, correct: item.matches(values[item.id] ?? ""), variant: item.variant)
             }
+            store.feedback(items.allSatisfy { $0.matches(values[$0.id] ?? "") })
           }
-        }.panel()
-      }
-      Button(checked ? L("Yeniden dene") : L("Metni kontrol et")) {
-        if checked {
-          reset()
-        } else {
-          checked = true
-          for i in values.indices {
-            if let rule = gap.rule(at: i) {
-              store.book.recordRule(rule.id, correct: gap.matches(values[i], at: i), variant: 0)
-            }
-          }
-          store.feedback(values.indices.allSatisfy { gap.matches(values[$0], at: $0) })
+          proxy.scrollTo("topic", anchor: .top)
+        }.primaryAction().disabled(items.isEmpty)
+        if writing {
+          Text("Her boşluğa önerilen kalıbı yaz. Başka geçerli ifadeler de olabilir.").font(
+            .footnote)
         }
-      }.primaryAction()
-      if writing {
-        Text("Her boşluk için iki örnek kalıp kabul edilir. Başka geçerli ifadeler de olabilir.")
-          .font(.footnote)
       }
     }.navigationTitle(writing ? L("Schreiben") : L("Edatlar"))
+      .onAppear { if items.isEmpty { reset() } }
   }
-  func reset() {
+
+  private func slot(_ item: GapExercise) -> some View {
+    let value = values[item.id] ?? ""
+    return VStack(alignment: .leading, spacing: 12) {
+      Text(item.prompt.replacingOccurrences(of: "___", with: value.isEmpty ? "___" : "[\(value)]"))
+        .font(.headline)
+      if checked {
+        let ok = item.matches(value)
+        Label(
+          item.prompt.replacingOccurrences(of: "___", with: item.answer),
+          systemImage: ok ? "checkmark.circle.fill" : "xmark.circle.fill"
+        )
+        .foregroundStyle(ok ? Color.green : Color.red)
+        if writing && item.alternative != item.answer {
+          Text("Alternatif").font(.caption.bold())
+          StudyText(text: item.prompt.replacingOccurrences(of: "___", with: item.alternative))
+        }
+        DisclosureGroup("Röntgeni aç") {
+          XRay(rule: item.rule, variant: item.variant, input: item.prompt)
+        }
+      } else if writing {
+        TextField(
+          "Redemittel", text: Binding(get: { values[item.id] ?? "" }, set: { values[item.id] = $0 })
+        ).textFieldStyle(.roundedBorder)
+        Button(hints.contains(item.id) ? item.rule.explanation(language) : L("İpucu")) {
+          hints.insert(item.id)
+        }
+      } else {
+        LazyVGrid(columns: [GridItem(.adaptive(minimum: 62))]) {
+          ForEach(Gap.pills, id: \.self) { p in
+            Button(p) { values[item.id] = p }.buttonStyle(.bordered).tint(
+              value == p ? Color.indigo : Color.secondary)
+          }
+        }
+      }
+    }.panel()
+  }
+  private func reset() {
+    items = list[topic].draw(avoiding: items)
+    values = [:]
     checked = false
-    values = ["", ""]
     hints = []
   }
 }

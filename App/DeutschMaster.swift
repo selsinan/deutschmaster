@@ -132,6 +132,37 @@ struct Dashboard: View {
   @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
+  @ViewBuilder private func scenarioMenu(_ lessons: [Lesson], current: Int) -> some View {
+    let day = store.book.publication
+    let daily = store.book.recommendsNewExercise
+    let title =
+      daily
+      ? DailyCourse(track: track, number: DailyCourse.starterCount + day - 1).title
+      : lessons[current].title
+    Text(verbatim: title).font(.largeTitle.bold())
+    Menu {
+      if day > 0 {
+        Button("Bugünün yeni alıştırması") { store.book.manualScenario = false }
+      }
+      ForEach(lessons.indices, id: \.self) { i in
+        Button(lessons[i].title) {
+          store.book.manualScenario = true
+          if i != current {
+            store.book.lessonIndex = i
+            store.book.tasks = store.book.tasks.intersection(["daily"])
+          }
+        }
+      }
+    } label: {
+      Label(
+        daily
+          ? L("Bugünün yeni alıştırması")
+          : L("Senaryo {0} / {1} · Değiştir", current + 1, lessons.count),
+        systemImage: "chevron.down.circle"
+      ).tint(.white)
+    }
+  }
+
   var body: some View {
     Page {
       Morning(track: track)
@@ -150,27 +181,10 @@ struct Dashboard: View {
       }
       let lessons = Lesson.course(track)
       let current = lessons.indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
-      let lesson = lessons[current]
       VStack(alignment: .leading, spacing: 14) {
         Label(track.name, systemImage: track.job ? "briefcase.fill" : "graduationcap.fill").font(
           .headline)
-        Text(lesson.title).font(.largeTitle.bold())
-        if lessons.count > 1 {
-          Menu {
-            ForEach(lessons.indices, id: \.self) { i in
-              Button(lessons[i].title) {
-                if i != current {
-                  store.book.lessonIndex = i
-                  store.book.tasks = store.book.tasks.intersection(["daily"])
-                }
-              }
-            }
-          } label: {
-            Label(
-              L("Senaryo {0} / {1} · Değiştir", current + 1, lessons.count),
-              systemImage: "chevron.down.circle")
-          }.tint(.white)
-        }
+        scenarioMenu(lessons, current: current)
         Text(
           L("Günlük hedef   ·   {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
@@ -207,6 +221,11 @@ struct Dashboard: View {
         } label: {
           Label("Nachrichten", systemImage: "newspaper").panel()
         }
+      }
+      NavigationLink {
+        PhraseLibrary(track: track)
+      } label: {
+        Label("Kalıp cümleler", systemImage: "quote.bubble.fill").font(.headline)
       }
       NavigationLink("Sprachbausteine") { SprachTrainer() }
       Text("Sınav çalışması").font(.title2.bold())

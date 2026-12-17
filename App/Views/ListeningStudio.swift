@@ -1,8 +1,7 @@
 import SwiftUI
 
 struct ListeningStudio: View {
-  let track: Track
-  let sets: [ListeningDialogue]
+  @Binding private var examPace: Bool
   let scroll: ScrollViewProxy
   @EnvironmentObject private var store: StudyStore
   @Environment(\.scenePhase) private var phase
@@ -13,23 +12,20 @@ struct ListeningStudio: View {
   @State private var changesMode = false
   private enum Anchor { case top, questions }
 
-  init(track: Track, sets: [ListeningDialogue], initial: ListeningDialogue, scroll: ScrollViewProxy)
-  {
-    self.track = track
-    self.sets = sets
+  init(track: Track, initial: ListeningDialogue, scroll: ScrollViewProxy, examPace: Binding<Bool>) {
+    _examPace = examPace
     self.scroll = scroll
     _round = State(
-      initialValue: ListeningRound(initial, format: ListeningFormat(track: track), examPace: false))
+      initialValue: ListeningRound(
+        initial, format: ListeningFormat(track: track), examPace: examPace.wrappedValue))
   }
 
   private var dialogue: ListeningDialogue { round.dialogue }
   private var textVisible: Bool { round.canRead && (showText || store.isSilent) }
-  private var itemNumber: Int { (sets.firstIndex { $0.id == dialogue.id } ?? 0) + 1 }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
-      selection.id(Anchor.top)
-      recording
+      recording.id(Anchor.top)
       if round.canRead {
         if store.isSilent {
           transcript
@@ -88,29 +84,6 @@ struct ListeningStudio: View {
     ) {
       Button("Yeni tur başlat") { restart(dialogue, exam: !round.examPace) }
       Button("İptal", role: .cancel) {}
-    }
-  }
-
-  private var selection: some View {
-    VStack(alignment: .leading, spacing: 6) {
-      Text(verbatim: "\(track.name)  ·  \(itemNumber) / \(sets.count)")
-        .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-      Menu {
-        ForEach(sets) { item in
-          Button {
-            if item.id != dialogue.id { restart(item, exam: round.examPace) }
-          } label: {
-            if item.id == dialogue.id {
-              Label(item.title, systemImage: "checkmark")
-            } else {
-              Text(item.title)
-            }
-          }
-        }
-      } label: {
-        Label(dialogue.title, systemImage: "chevron.down.circle").font(.title2.bold())
-          .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
-      }.tint(.indigo)
     }
   }
 
@@ -212,12 +185,6 @@ struct ListeningStudio: View {
 
   @ViewBuilder private var actions: some View {
     if round.submitted {
-      Button {
-        restart(sets[itemNumber % sets.count], exam: round.examPace)
-      } label: {
-        Label("Sonraki diyalog", systemImage: "arrow.right")
-      }.primaryAction()
-      Button("Yeniden dene") { restart(dialogue, exam: round.examPace) }
       Button("Konuşma metni") {
         showText = true
         go(.top)
@@ -234,6 +201,7 @@ struct ListeningStudio: View {
       Button("Cevapları kontrol et") {
         guard round.submit(usingText: textVisible) else { return }
         player.stop()
+        store.book.practiced(.dialogue, dialogue.title)
         if round.score == dialogue.questions.count {
           store.book.tasks.insert(Skill.listen.rawValue)
         }
@@ -245,6 +213,7 @@ struct ListeningStudio: View {
   private func restart(_ item: ListeningDialogue, exam: Bool) {
     player.stop()
     showText = false
+    examPace = exam
     round = ListeningRound(item, format: round.format, examPace: exam)
     go(.top)
   }

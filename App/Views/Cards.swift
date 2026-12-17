@@ -90,8 +90,12 @@ struct CardEditor: View {
   @State private var issue = ""
   @State private var selectedLevel: Level?
   let original: Card
+  @State private var scanReview: ScanReview?
 
-  init(draft: Card) {
+  private let stage: ((Card) -> Void)?
+  init(draft: Card, scanned: String? = nil, stage: ((Card) -> Void)? = nil) {
+    self.stage = stage
+    _scanReview = State(initialValue: scanned.map { ScanReview(original: $0) })
     original = draft
     _input = State(initialValue: draft.word)
     if draft.usages.count == 2 && !draft.tr.isEmpty { _approved = State(initialValue: draft) }
@@ -114,9 +118,15 @@ struct CardEditor: View {
     NavigationStack {
       Page {
         LanguagePicker()
+        if let review = scanReview {
+          Label(L("Defterde okunan · {0}", review.original), systemImage: "doc.text.viewfinder")
+          Text("El yazısı yanlış okunabilir. Önce yazımı düzelt, sonra kartın son halini onayla.")
+            .font(.footnote)
+        }
         TextField("Almanca kelime", text: $input).autocorrectionDisabled()
           .textInputAutocapitalization(.never).textFieldStyle(.roundedBorder)
           .onChange(of: input) { _, _ in
+            scanReview?.reset()
             selectedLevel = nil
             generated = nil
             spelling = nil
@@ -166,6 +176,17 @@ struct CardEditor: View {
           }
           CardDetail(card: preview(card)).panel()
           if let ready {
+            if scanReview != nil {
+              Toggle(
+                L("Yazımı kontrol ettim · {0}", ready.word),
+                isOn: Binding(
+                  get: { scanReview?.confirmed == ready.word },
+                  set: { on in
+                    if on { scanReview?.confirm(ready.word) } else { scanReview?.reset() }
+                  }
+                )
+              ).tint(.indigo)
+            }
             let inferred = Level(rawValue: ready.level) ?? store.track?.level ?? .A1
             Picker(
               "Kart seviyesi",
@@ -188,10 +209,17 @@ struct CardEditor: View {
         .toolbar {
           ToolbarItem(placement: .cancellationAction) { Button("İptal") { dismiss() } }
           ToolbarItem(placement: .confirmationAction) {
-            Button("Kaydet") {
-              guard var card = ready else { return }
+            Button(stage == nil ? L("Kaydet") : L("Onayla")) {
+              guard var card = ready, scanReview == nil || scanReview?.confirmed == card.word else {
+                return
+              }
               card.context = original.context
               if let selectedLevel { card.assignedLevel = selectedLevel }
+              if let stage {
+                stage(card)
+                dismiss()
+                return
+              }
               if !original.tr.isEmpty && card.id != original.id {
                 store.book.personal.removeAll { $0.id == original.id }
               }
@@ -201,7 +229,7 @@ struct CardEditor: View {
               ready.map { card in
                 [card.tr, card.en, card.de].contains {
                   $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                }
+                } || (scanReview != nil && scanReview?.confirmed != card.word)
               } ?? true)
           }
         }

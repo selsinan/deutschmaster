@@ -7,19 +7,9 @@ struct Practice: View {
   @State private var reveal = false
   @State private var run = UUID()
   @State private var initialized = false
-  static let idioms = [
-    Card(
-      word: "den Nagel auf den Kopf treffen", tr: "tam isabet etmek",
-      en: "hit the nail on the head", de: "genau das Richtige sagen"
-    ),
-    Card(
-      word: "die Daumen drücken", tr: "şans dilemek", en: "keep your fingers crossed",
-      de: "jemandem Glück wünschen"),
-    Card(
-      word: "auf dem Schlauch stehen", tr: "bir türlü anlayamamak", en: "draw a blank",
-      de: "etwas nicht verstehen"),
-    Card(word: "das Handtuch werfen", tr: "pes etmek", en: "throw in the towel", de: "aufgeben"),
-  ]
+  @State private var customLevel: Level?
+  private var level: Level { customLevel ?? store.track?.level ?? .A1 }
+  @State private var idiomsOnly = true
   var pool: [Card] {
     switch mode {
     case .deck: return store.cards.filter(\.isVerb)
@@ -27,13 +17,25 @@ struct Practice: View {
     case .errors: return store.book.missed.values.sorted { $0.id < $1.id }
     case .article: return store.cards.filter { $0.article != nil }
     case .chunks: return store.cards.filter { $0.chunks.contains("-") }
-    case .synonym: return Self.idioms + store.cards.filter { !$0.de.isEmpty }
+    case .synonym:
+      return idiomsOnly ? IllustratedIdiom.cards(for: level) : store.cards.filter { !$0.de.isEmpty }
     default: return store.cards
     }
   }
 
   var body: some View {
     Page {
+      if mode == .synonym {
+        Picker("Çalışma türü", selection: $idiomsOnly) {
+          Text("Resimli deyimler").tag(true)
+          Text("Eş anlamlılar").tag(false)
+        }.pickerStyle(.segmented).onChange(of: idiomsOnly) { _, _ in restart() }
+        if idiomsOnly {
+          Picker("Seviye", selection: Binding(get: { level }, set: { customLevel = $0 })) {
+            ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+          }.pickerStyle(.segmented).onChange(of: level) { _, _ in restart() }
+        }
+      }
       if let card = round.queue.first {
         Text(L("{0} kart kaldı", round.queue.count)).font(.subheadline.bold()).foregroundStyle(
           .secondary)
@@ -130,7 +132,11 @@ struct Quiz: View {
       }
       return
     }
-    let candidates = (options + Practice.idioms).map { option in
+    let idiom = IllustratedIdiom.find(card)
+    let deck =
+      mode == .synonym && idiom != nil
+      ? IllustratedIdiom.cards(for: card.assignedLevel ?? .A1) : options
+    let candidates = deck.map { option in
       mode == .synonym
         ? option.de : (mode == .daily || mode == .errors ? option.word : option.meaning(lang))
     }
@@ -138,6 +144,12 @@ struct Quiz: View {
   }
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
+      if let scene = IllustratedIdiom.find(card) {
+        Illustration(asset: scene.asset, panel: scene.panel)
+          .frame(height: 182).clipShape(RoundedRectangle(cornerRadius: 16)).frame(
+            maxWidth: .infinity)
+
+      }
       Text(prompt).font(.title.bold())
       if let response {
         let correct = response == answer
@@ -145,7 +157,8 @@ struct Quiz: View {
           correct ? L("Doğru") : L("Yanıtın · ") + response,
           systemImage: correct ? "checkmark.circle.fill" : "xmark.circle")
         Text(answer).font(.headline)
-        if !correct {
+        if mode == .synonym && lang != "DE" { Text(card.meaning(lang)).foregroundStyle(.secondary) }
+        if !correct && IllustratedIdiom.find(card) == nil {
           DisclosureGroup("Röntgeni aç") {
             Text(card.word).bold()
             Text(card.forms)
@@ -168,6 +181,7 @@ struct Quiz: View {
           }
         }
         Button("Almanca dinle") { store.say(card.word) }
+        if IllustratedIdiom.find(card) != nil { Button("Örneği dinle") { store.say(card.example) } }
         Button("Devam") { next(correct) }.primaryAction()
       } else if (mode == .daily || mode == .errors) && !showChoices {
         Text("Önce ipucu olmadan Almancasını hatırla. İsimlerde artikeli de yaz.").font(

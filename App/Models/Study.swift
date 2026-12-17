@@ -2,6 +2,13 @@ import Foundation
 
 enum Level: String, CaseIterable, Codable {
   case A1, A2, B1, B2, C1, C2
+  func includes(_ value: String) -> Bool {
+    for level in Self.allCases {
+      if level.rawValue == value { return true }
+      if level == self { return false }
+    }
+    return false
+  }
   var exams: [String] {
     var names = ["Goethe", "ÖSD"]
     if self != .C2 { names.insert("telc Deutsch", at: 0) }
@@ -203,6 +210,10 @@ struct ProgressBook: Codable {
   var learned: Set<String> = []
   var drop: [String] = []
   var lastDay: Date?
+  var libraryStart: Date?
+  var manualScenario: Bool?
+  var masteredExercises: Set<String>?
+  var triedExercises: Set<String>?
   var seen: Set<String>?
   var rules: [String: RuleReview]?
   var stamps: [String: Date]?
@@ -214,8 +225,12 @@ struct ProgressBook: Codable {
   var drafts: [String: String] = [:]
   var lessonIndex = 0
   var tasks: Set<String> = []
-  mutating func refresh(_ pool: [Card], now: Date, lessonCount: Int = 0) -> Bool {
+  mutating func refresh(_ pool: [Card], now: Date, lessonCount: Int = 0, level: Level? = nil)
+    -> Bool
+  {
+    if libraryStart == nil { libraryStart = now }
     if let lastDay, Calendar.current.isDate(now, inSameDayAs: lastDay) { return false }
+    manualScenario = nil
     if lessonCount > 0 {
       if !(0..<lessonCount).contains(lessonIndex) {
         lessonIndex = 0
@@ -223,16 +238,19 @@ struct ProgressBook: Codable {
         lessonIndex = (lessonIndex + 1) % lessonCount
       }
     }
-    let eligible = pool.filter { !learned.contains($0.id) }
+    let eligible = pool.filter { !learned.contains($0.id) && (level?.includes($0.level) ?? true) }
     let due = eligible.filter { (reviews[$0.id]?.due ?? .distantFuture) <= now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
     let shown = seen ?? Set(drop)
-    let fresh =
-      eligible.filter { reviews[$0.id] == nil && !shown.contains($0.id) }
-      + eligible.filter { reviews[$0.id] == nil && shown.contains($0.id) }
+    let fresh = eligible.filter { reviews[$0.id] == nil }
     let later = eligible.filter { (reviews[$0.id]?.due ?? .distantPast) > now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
-    drop = (due + fresh + later).prefix(5).map(\.id)
+    // Give unseen cards priority in the daily five. The full review session
+    // remains available for due material, including manually added cards.
+    let unseen = fresh.filter { !shown.contains($0.id) }
+    let old = fresh.filter { shown.contains($0.id) }
+    let candidates = level == nil ? due + unseen + old + later : unseen + due + old + later
+    drop = candidates.prefix(5).map(\.id)
     seen = shown.union(drop)
     if eligible.allSatisfy({ seen?.contains($0.id) == true }) { seen = Set(drop) }
     lastDay = now
@@ -254,7 +272,17 @@ struct ProgressBook: Codable {
 
 struct Round {
   var queue: [Card] = []
-  mutating func restart(_ cards: [Card]) { queue = Array(cards.shuffled().prefix(20)) }
+  private var previousStart: String?
+  mutating func restart(_ cards: [Card]) {
+    let current = queue.first?.id
+    queue = Array(cards.shuffled().prefix(20))
+    if let different = queue.firstIndex(where: { $0.id != previousStart && $0.id != current }) {
+      queue.swapAt(0, different)
+    } else if queue.count > 1 && queue.first?.id == current {
+      queue.swapAt(0, 1)
+    }
+    previousStart = queue.first?.id
+  }
   mutating func advance(repeatLater: Bool) {
     guard !queue.isEmpty else { return }
     let first = queue.removeFirst()
@@ -267,5 +295,15 @@ enum Wheel {
   static func selected(_ angle: Double) -> Int {
     let offset = (-angle).truncatingRemainder(dividingBy: 360)
     return Int(floor((offset + 382.5) / 45)) % 8
+  }
+}
+
+extension ProgressBook {
+  func reviewQueue(_ cards: [Card], now: Date = Date()) -> [Card] {
+    let active = cards.filter { !learned.contains($0.id) }
+    let due = active.filter { (reviews[$0.id]?.due ?? .distantFuture) <= now }
+      .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
+    let ids = Set(due.map(\.id))
+    return Array((due + active.filter { !ids.contains($0.id) }.shuffled()).prefix(50))
   }
 }

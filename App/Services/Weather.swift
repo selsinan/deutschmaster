@@ -115,3 +115,19 @@ enum WeatherAPI {
     return try await reading(request(url))
   }
 }
+
+enum LumiOutfit: Int {
+  case sweater, shirt, umbrella, scarf
+  init(_ reading: WeatherReading?) {
+    guard let reading else {
+      self = .sweater
+      return
+    }
+    switch reading.sky {
+    case .snow: self = .scarf
+    case .rain: self = .umbrella
+    default:
+      self = reading.temperature_2m <= 6 ? .scarf : reading.temperature_2m >= 21 ? .shirt : .sweater
+    }
+  }
+}

@@ -67,8 +67,7 @@ struct Morning: View {
       }
     } label: {
       HStack(spacing: 12) {
-        Image("LumiMark").resizable().frame(width: expanded ? 56 : 40, height: expanded ? 56 : 40)
-          .clipShape(RoundedRectangle(cornerRadius: expanded ? 17 : 13)).accessibilityHidden(true)
+        Lumi(mood: .happy).frame(width: expanded ? 92 : 54, height: expanded ? 92 : 54)
         VStack(alignment: .leading, spacing: 3) {
           Text("LUMI").font(.caption2.weight(.heavy)).tracking(2).foregroundStyle(.indigo)
           Text(

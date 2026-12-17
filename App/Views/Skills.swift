@@ -27,8 +27,10 @@ struct Passage: UIViewRepresentable {
   let text: String
   var size: CGFloat? = nil
   var bold = false
+  var selectionTitle = "Kartlara ekle"
   let selected: (String) -> Void
   class Coordinator: NSObject, UITextViewDelegate {
+    var selectionTitle = ""
     var callback: (String) -> Void
     init(_ callback: @escaping (String) -> Void) { self.callback = callback }
     @objc func tap(_ gesture: UITapGestureRecognizer) {
@@ -50,7 +52,7 @@ struct Passage: UIViewRepresentable {
         return nil
       }
       let word = Lexicon.clean(String(text[r]))
-      let add = UIAction(title: L("Kartlara ekle"), image: UIImage(systemName: "plus.rectangle")) {
+      let add = UIAction(title: L(selectionTitle), image: UIImage(systemName: "plus.rectangle")) {
         [weak self] _ in self?.callback(word)
       }
       return UIMenu(children: [add] + suggestedActions)
@@ -75,6 +77,7 @@ struct Passage: UIViewRepresentable {
     return v
   }
   func updateUIView(_ uiView: UITextView, context: Context) {
+    context.coordinator.selectionTitle = selectionTitle
     context.coordinator.callback = selected
     let font = UIFont.systemFont(
       ofSize: size ?? UIFont.preferredFont(forTextStyle: .body).pointSize,
@@ -100,74 +103,73 @@ struct TaskView: View {
   @EnvironmentObject var store: StudyStore
   let skill: Skill
   let track: Track
-  @State private var selected: Lesson?
-  private var lesson: Lesson {
-    let course = Lesson.course(track)
-    if let selected { return selected }
-    return course.indices.contains(store.book.lessonIndex)
-      ? course[store.book.lessonIndex] : Lesson.forTrack(track)
-  }
-  @State private var response = ""
-  @State private var flipped = Bool.random()
-  @State private var heard = false
   @State private var dialogues = true
-  var reading: Bool { skill == .read }
+  @State private var examPace = false
+
   var body: some View {
     ScrollViewReader { proxy in
       Page {
-        if !reading {
+        if skill == .listen {
           Picker("Dinleme türü", selection: $dialogues) {
             Text("Diyaloglar").tag(true)
             Text("Kısa kayıtlar").tag(false)
           }.pickerStyle(.segmented).onChange(of: dialogues) { _, _ in store.stopSpeech() }
         }
-        if !reading && dialogues {
+        if skill == .listen && dialogues {
           let sets = ListeningDialogue.course(track)
-          let index = store.book.lessonIndex
-          if let first = sets.first {
-            ListeningStudio(
-              track: track, sets: sets,
-              initial: sets.indices.contains(index) ? sets[index] : first, scroll: proxy)
+          ExerciseShelf(track: track, area: .dialogue, originals: sets.map(\.title), scroll: proxy)
+          { i in
+            let item =
+              sets.indices.contains(i)
+              ? sets[i] : DailyCourse(track: track, number: i - sets.count).dialogue
+            ListeningStudio(track: track, initial: item, scroll: proxy, examPace: $examPace)
           }
         } else {
-          singleExercise
+          let options = Lesson.course(track)
+          ExerciseShelf(
+            track: track, area: skill == .read ? .reading : .shortAudio,
+            originals: options.map(\.title), scroll: proxy
+          ) { i in
+            let item =
+              options.indices.contains(i)
+              ? options[i] : DailyCourse(track: track, number: i - options.count).lesson
+            SingleExercise(lesson: item, skill: skill)
+          }
         }
       }
     }.navigationTitle(L(skill.rawValue))
       .onDisappear { store.stopSpeech() }
   }
-  @ViewBuilder private var singleExercise: some View {
-    let options = Lesson.course(track)
-    Menu {
-      ForEach(options.indices, id: \.self) { i in
-        Button(options[i].title) {
-          store.stopSpeech()
-          response = ""
-          heard = false
-          flipped = Bool.random()
-          selected = options[i]
+}
+
+private struct SingleExercise: View {
+  @EnvironmentObject var store: StudyStore
+  let lesson: Lesson
+  let skill: Skill
+  private var reading: Bool { skill == .read }
+  @State private var response = ""
+  @State private var flipped = Bool.random()
+  @State private var heard = false
+  var body: some View {
+    VStack(alignment: .leading, spacing: 16) {
+      if reading {
+        StudyText(text: lesson.text)
+          .panel()
+        Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
+      } else {
+        QuietButton()
+        if store.isSilent {
+          StudyText(text: lesson.audio).panel()
         }
+        Button {
+          store.say(lesson.audio)
+          heard = true
+        } label: {
+          Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
+        }.primaryAction()
       }
-    } label: {
-      Label(lesson.title, systemImage: "chevron.down.circle").font(.title2.bold())
+      question
     }
-    if reading {
-      StudyText(text: lesson.text)
-        .panel()
-      Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
-    } else {
-      QuietButton()
-      if store.isSilent {
-        StudyText(text: lesson.audio).panel()
-      }
-      Button {
-        store.say(lesson.audio)
-        heard = true
-      } label: {
-        Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
-      }.primaryAction()
-    }
-    question
   }
   @ViewBuilder var question: some View {
     let right = reading ? lesson.right : lesson.heard
@@ -176,6 +178,7 @@ struct TaskView: View {
     ForEach(flipped ? [right, other] : [other, right], id: \.self) { answer in
       Button {
         response = answer
+        store.book.practiced(reading ? .reading : .shortAudio, lesson.title)
         if answer == right { store.book.tasks.insert(skill.rawValue) }
         store.feedback(answer == right)
       } label: {
@@ -191,12 +194,6 @@ struct TaskView: View {
     if !response.isEmpty {
       Text(response == right ? L("Doğru") : L("Doğru yanıt · ") + right).font(.headline)
       Text(reading ? L(lesson.clue) : lesson.audio)
-      if response != right {
-        Button("Yeniden dene") {
-          response = ""
-          flipped.toggle()
-        }
-      }
     }
   }
 }

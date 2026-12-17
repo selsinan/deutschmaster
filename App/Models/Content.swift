@@ -138,7 +138,13 @@ extension Lexicon {
   }
   static func pool(_ track: Track, personal: [Card]) -> [Card] {
     var ids = Set<String>()
-    return (personal + (groups[track.topic] ?? []) + (groups["Common"] ?? [])).filter {
+    var collection = personal + (groups[track.topic] ?? [])
+    if track.job { collection += groups["B2"] ?? [] }
+    for level in Level.allCases.prefix(while: { $0 != track.level }).reversed() {
+      collection += groups[level.rawValue] ?? []
+    }
+    collection += groups["Common"] ?? []
+    return collection.filter {
       ids.insert($0.id).inserted
     }
   }
