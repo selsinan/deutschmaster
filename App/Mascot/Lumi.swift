@@ -67,12 +67,64 @@ struct Lumi: View {
         oval(49, 4, 23, 11, .green)
         oval(36, 9, 16, 8, .mint)
       }
+      drawAccessories(&ctx, ink: ink, cream: cream)
     }.aspectRatio(1, contentMode: .fit)
       .overlay(alignment: .topTrailing) {
         if let weather {
           Image(systemName: weather.rawValue).symbolRenderingMode(.multicolor).font(.title2)
         }
       }.accessibilityHidden(true)
+  }
+  private func drawAccessories(_ ctx: inout GraphicsContext, ink: Color, cream: Color) {
+    func oval(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, _ color: Color) {
+      ctx.fill(Path(ellipseIn: CGRect(x: x, y: y, width: w, height: h)), with: .color(color))
+    }
+    // German tricolour on a short pole held in the left paw.
+    var pole = Path()
+    pole.move(to: CGPoint(x: 7, y: 6))
+    pole.addLine(to: CGPoint(x: 19, y: 85))
+    ctx.stroke(pole, with: .color(ink), lineWidth: 3.6)
+    ctx.stroke(pole, with: .color(Color(red: 0.96, green: 0.71, blue: 0.37)), lineWidth: 1.8)
+    let gold = Color(red: 1, green: 0.8, blue: 0)
+    for (i, stripe) in [Color.black, Color(red: 0.87, green: 0, blue: 0), gold].enumerated() {
+      let y = 8 + CGFloat(i) * 6
+      let x = 7 + CGFloat(i)
+      var cloth = Path()
+      cloth.move(to: CGPoint(x: x, y: y))
+      cloth.addCurve(
+        to: CGPoint(x: x + 26, y: y - 2),
+        control1: CGPoint(x: x + 12, y: y - 7), control2: CGPoint(x: x + 17, y: y + 3))
+      cloth.addLine(to: CGPoint(x: x + 27, y: y + 4.3))
+      cloth.addCurve(
+        to: CGPoint(x: x + 1, y: y + 6.3),
+        control1: CGPoint(x: x + 18, y: y + 9.3), control2: CGPoint(x: x + 13, y: y - 0.7))
+      cloth.closeSubpath()
+      ctx.fill(cloth, with: .color(stripe))
+    }
+    oval(5, 3, 4.5, 4.5, gold)
+    oval(13, 74, 12, 10, cream)
+    oval(73, 76, 14, 11, cream)
+    // One continuous loop of dough with crossed ends and coarse salt.
+    var dough = Path()
+    dough.move(to: CGPoint(x: 74, y: 90))
+    dough.addCurve(
+      to: CGPoint(x: 95, y: 77), control1: CGPoint(x: 86, y: 83), control2: CGPoint(x: 89, y: 61))
+    dough.addCurve(
+      to: CGPoint(x: 82, y: 94), control1: CGPoint(x: 101, y: 90), control2: CGPoint(x: 90, y: 94))
+    dough.addCurve(
+      to: CGPoint(x: 69, y: 77), control1: CGPoint(x: 74, y: 94), control2: CGPoint(x: 63, y: 90))
+    dough.addCurve(
+      to: CGPoint(x: 90, y: 90), control1: CGPoint(x: 75, y: 61), control2: CGPoint(x: 78, y: 83))
+    for (width, color) in [
+      (7.0, ink), (5.4, Color(red: 0.75, green: 0.31, blue: 0.07)),
+      (3.0, Color(red: 0.96, green: 0.59, blue: 0.18)),
+    ] {
+      ctx.stroke(
+        dough, with: .color(color), style: StrokeStyle(lineWidth: CGFloat(width), lineCap: .round))
+    }
+    for (x, y) in [(68, 81), (73, 72), (80, 81), (89, 71), (95, 79), (76, 92), (85, 93)] {
+      oval(CGFloat(x), CGFloat(y), 2, 1.6, .white)
+    }
   }
 }
 

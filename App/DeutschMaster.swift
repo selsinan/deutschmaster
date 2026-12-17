@@ -215,6 +215,8 @@ struct Dashboard: View {
         NavigationLink {
           if skill == .write {
             WritingStudio(track: track)
+          } else if skill == .speak {
+            SpeakingStudio(track: track)
           } else {
             TaskView(skill: skill, lesson: lesson)
           }

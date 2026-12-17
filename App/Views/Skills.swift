@@ -18,7 +18,7 @@ enum Skill: String, CaseIterable {
     case .read: return "Metinden kanıt bul"
     case .listen: return "Ayrıntıyı yakala"
     case .write: return "Taslağını oluştur"
-    case .speak: return "Birlikte konuşun"
+    case .speak: return "Konuş, iki soruyu yanıtla ve geri bildirim al"
     }
   }
 }
@@ -103,74 +103,27 @@ struct TaskView: View {
   @State private var response = ""
   @State private var flipped = Bool.random()
   @State private var heard = false
-  @State private var checks = Set<String>()
-  @State private var start: Date?
   var reading: Bool { skill == .read }
   var body: some View {
     Page {
       Text(lesson.title).font(.title.bold())
-      if reading || skill == .listen {
-        if reading {
-          StudyText(text: lesson.text)
-            .panel()
-          Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
-        } else {
-          QuietButton()
-          if store.isSilent {
-            StudyText(text: lesson.audio).panel()
-          }
-          Button {
-            store.say(lesson.audio)
-            heard = true
-          } label: {
-            Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
-          }.primaryAction()
-        }
-        question
+      if reading {
+        StudyText(text: lesson.text)
+          .panel()
+        Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
       } else {
-        StudyText(text: skill == .write ? lesson.write : lesson.speak).panel()
-        if skill == .write {
-          TextField(
-            "Almanca taslak…",
-            text: Binding(
-              get: { store.book.drafts[lesson.title] ?? "" },
-              set: { store.book.drafts[lesson.title] = $0 }), axis: .vertical
-          ).lineLimit(6...30).panel()
-          Text(
-            L(
-              "{0} kelime · Otomatik kaydedildi",
-              store.book.drafts[lesson.title, default: ""].split(whereSeparator: \.isWhitespace)
-                .count)
-          )
-        } else {
-          if let start { Text(start, style: .timer).font(.largeTitle.monospacedDigit()) }
-          Button("Konuşma süresini başlat") { start = Date() }.primaryAction()
+        QuietButton()
+        if store.isSilent {
+          StudyText(text: lesson.audio).panel()
         }
-        Text("Kendini değerlendir").font(.headline)
-        let criteria =
-          skill == .write
-          ? [
-            "Tüm maddelere değindim", "Uygun bir üslup kullandım", "Fiil konumlarını kontrol ettim",
-          ] : ["Görüşümü ifade ettim", "Bir örnek verdim", "Karşımdakine yanıt verdim"]
-        ForEach(criteria, id: \.self) { item in
-          Button {
-            if !checks.insert(item).inserted { checks.remove(item) }
-          } label: {
-            Label(L(item), systemImage: checks.contains(item) ? "checkmark.square.fill" : "square")
-          }
-        }
-        Button(store.book.tasks.contains(skill.rawValue) ? L("Tamamlandı ✓") : L("Çalışmayı bitir"))
-        {
-          store.book.tasks.insert(skill.rawValue)
-          store.react(.happy, "Bugünkü hedefe bir adım daha!")
-        }.primaryAction().disabled(
-          checks.count != 3
-            || (skill == .write
-              ? store.book.drafts[lesson.title, default: ""].trimmingCharacters(
-                in: .whitespacesAndNewlines
-              ).isEmpty : start == nil)
-        )
+        Button {
+          store.say(lesson.audio)
+          heard = true
+        } label: {
+          Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
+        }.primaryAction()
       }
+      question
     }.navigationTitle(L(skill.rawValue))
       .onDisappear { store.stopSpeech() }
   }

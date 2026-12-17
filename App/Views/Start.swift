@@ -72,6 +72,7 @@ struct Decks: View {
         NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
         NavigationLink("Sprachbausteine") { SprachTrainer() }
         NavigationLink("Schreiben") { WritingStudio(track: track) }
+        NavigationLink("Sprechen") { SpeakingStudio(track: track) }
         if let plan = Mission.all.last {
           NavigationLink("Gemeinsam etwas planen") { MissionView(mission: plan) }
         }

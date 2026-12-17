@@ -9,6 +9,8 @@
 <key>CFBundleShortVersionString</key><string>$(MARKETING_VERSION)</string>
 <key>CFBundleVersion</key><string>$(CURRENT_PROJECT_VERSION)</string>
 <key>CFBundlePackageType</key><string>APPL</string>
+<key>NSMicrophoneUsageDescription</key><string>Sprechen alıştırmasında Almanca yanıtlarını kaydetmek için mikrofon kullanılır.</string>
+<key>NSSpeechRecognitionUsageDescription</key><string>Almanca yanıtların, sorular ve geri bildirim için cihazda metne dönüştürülür.</string>
 <key>NSCameraUsageDescription</key><string>Defterindeki Almanca kelimeleri tarayarak kart oluşturabilirsin.</string>
 <key>UILaunchScreen</key><dict/>
 <key>UIApplicationSceneManifest</key><dict><key>UIApplicationSupportsMultipleScenes</key><false/></dict>

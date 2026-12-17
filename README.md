@@ -28,11 +28,30 @@ Xcode’da **DeutschMaster** şeması ve daha önce kullandığınız iPhone sim
 - **5 dakika** — Günün kartlarında artikeli veya fiil biçimini, ardından bağlamdaki boşluğu çözün. Son olarak anlamından Almancayı hatırlayın. Hataları aynı gün “Yanlışları tekrarla” ile yeniden çağırın.
 - **7 dakika** — Lesen sorusunda kararı değiştiren şartı işaretleyin. Metne basılı tutup “Kartlara ekle” seçin. Hören metnini yanıtlamadan önce dinleyin ve tarih, kişi veya istisnayı not alın.
 - **8 dakika** — İstenen maddelere göre kendi metninizi yazın. Kontrol listesindeki her maddeye metinde kanıt bulun.
-- **5 dakika** — Sprechen görevini birlikte yapın. Biri öneri sunsun, diğeri itiraz etsin. İkinci turda rolleri değiştirin.
+- **5 dakika** — Sprechen’de bir konu seçin. Almanca anlatın, iki takip sorusunu yanıtlayın. Geri bildirimdeki öneriyi uygulayarak aynı konuyu tekrar deneyin.
 
 Kartlar günlük ilk açılışta seçilir. Sıra önce zamanı gelmiş tekrarlar, sonra yeni kartlar ve son olarak en yakın tekrarlar şeklindedir. En fazla beş kart gelir. Kart tekrarında dört hatırlama derecesi ve FSRS-5 ağırlıklarıyla kişisel aralık hesaplanır. Yanlış kart turun sonuna gider. Eski oyunların ilk doğru yanıtı ertesi güne planlanır. Gramer hataları ayrı bir kuyrukta 1, 3, 7 ve 14 günlük aralıklarla farklı cümlelerde tekrar edilir. Arşivlenen kartlar günlük liste oluşturulurken dışarıda kalır. Çekim oyununda yeni tur yalnız fiillerden seçilir.
 
 Tekrar yaklaşımının dayandığı çalışmalar [Roediger ve Karpicke, 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x) ve [Cepeda ve ark., 2006](https://doi.org/10.1037/0033-2909.132.3.354). Güncel sınav kitapçıklarını [telc](https://www.telc.net/) ve [BAMF](https://www.bamf.de/) üzerinden ayrıca kontrol edin. Bu bağlantıların içeriği geliştirme ortamında canlı olarak doğrulanamadı.
+
+## Sprechen · Mikrofonla konuşma turu
+
+**Bugün → Sprechen** veya **Hayat ve Sınav → Sprechen** yolundan açın. Profil’de seçilen seviye ve sınava göre görevler değişir. Görevler tek kişilik, özgün alıştırmalardır. İkili sınav etkileşimini ya da resmî puanlamayı bütünüyle canlandırmaz. İki ek soru her görevde pratik için kullanılır.
+
+| Rota | Örnek çalışma |
+| --- | --- |
+| telc A1 | Kendini tanıtma, bilgi isteme ve verme, rica etme ve karşılık verme |
+| telc B2 | Bölüm 1 için yedi deneyim konusu, en fazla 90 saniye. Ardından tartışma ve ortak planlama alıştırmaları |
+| DTB B2 | 1A için sekiz iş hayatı konusu, yaklaşık 120 saniye ve 1B soruları. Ayrıca 1C açıklama, 2 iş arkadaşıyla sohbet, 3 çözüm tartışması |
+| telc B2+ Beruf | Sunum, tartışma ve müzakere |
+
+Süre, ilk yanıta ait çalışma hedefidir. İlk konuşma için telc Deutsch B2 Übungstest 1 ve DTB B2 Modelltest s. 27 örnek alınmıştır. Diyalog süreleri tek konuşmacı için uyarlanmıştır. Açılış hedefinin %65’inden kısa olan kayıtlar için ayrıntı ekleme önerilir. Bu eşik bir çalışma tercihidir. Formata ilişkin örnekler seçili sınavın tüm olası soru türlerini kapsamaz.
+
+1. **Konuşmaya başla** düğmesine dokunun. Mikrofon ve konuşma tanıma izinlerini verin. Almanca konuşup **Durdur ve gönder** seçin. Bir yanıt altı dakikada otomatik sonlanır.
+2. Cihazda Almanca konuşma tanıma hazır olmalıdır. Uzun kayıtlar sessizliğe yakın noktalardan bölünür. Kısmen tanınan kayıtta eksik kısmı kontrol edin. **Son yanıtı düzelt** ile son metni düzenleyebilirsiniz. İlk anlatımı değiştirince sorular yeniden hazırlanır.
+3. Lumi, ilk anlatımdan iki Almanca soru üretir ve sırayla okur. Sessiz mod seslendirmeyi durdurur. Her soruya ayrı yanıt verin. Apple Intelligence yoksa veya çıktısı kullanılamazsa hazır soru kalıpları ve sınırlı kural kontrolü devreye girer. Simülatörde **Yanıtımı yazacağım** seçeneğiyle akışı deneyebilirsiniz.
+4. Üç yanıttan sonra süreler, dil bilgisi, görev formatı ve sonraki çalışma önerisi gösterilir. Yazılı yanıtların süresi ölçülmez. Kayıt süresine konuşma sırasındaki duraklamalar dahildir. Değerlendirme yazıya dökülen metni kullanır. Uzun metinlerde model için baştan ve sondan bölümler seçilir. Tanıma ve model hataları olabilir.
+5. Gerçek iPhone’da izin reddini, uçak modunu, kaydı iptal etmeyi ve kayıt sırasında arka plana geçmeyi deneyin. Ses tanıma yalnızca cihazda çalışır. Geçici ses dosyası işlem tamamlandığında veya iptalde silinir. Konuşma metinleri turdan sonra geçmişe eklenmez. Günlük Sprechen görevi geri bildirim aşamasında tamamlanır.
 
 ## iPhone deneme listesi
 
@@ -98,7 +117,7 @@ SQL testleri için **yalnızca boş, geçici bir yerel PostgreSQL** veritabanın
 
 ## Kapsam
 
-96 sözlük maddesi, 45 gramer kuralı, 5 Sprachbausteine metni, 4 deyim, 10 edat metni ve 3 yazma şablonu başlangıç içeriğidir. 1.500 kartlık müfredat ve resmî Goethe A1 kelime listesinin tamamı dahil değildir. Ana menüler, kartlar ve gramer açıklamaları üç dilde hazırlanmıştır. Widget ve iOS izin pencerelerinde sistem dil ayarları geçerlidir. Apple ile giriş ve ücretli abonelik etkin değildir. Sözcük önerisi yerel sözlükteki biçim ve yakın yazımları kullanır. Serbest yazı ve konuşma öz değerlendirmeye dayanır. Şablon kontrolü hedef ifadeyle eşleştirme yapar. Sesler iOS Almanca konuşma sentezidir. Üretim öncesinde içerik editörü incelemesi, sınav formatı doğrulaması, daha geniş soru bankası, hesap kurtarma, oturum yenileme, gerçek e-posta ve cihaz testleri gerekir.
+96 sözlük maddesi, 45 gramer kuralı, 5 Sprachbausteine metni, 4 deyim, 10 edat metni ve 3 yazma şablonu başlangıç içeriğidir. 1.500 kartlık müfredat ve resmî Goethe A1 kelime listesinin tamamı dahil değildir. Ana menüler, kartlar ve gramer açıklamaları üç dilde hazırlanmıştır. Widget ve iOS izin pencerelerinde sistem dil ayarları geçerlidir. Apple ile giriş ve ücretli abonelik etkin değildir. Sözcük önerisi yerel sözlükteki biçim ve yakın yazımları kullanır. Serbest yazı ve konuşma için Lumi desteği cihazın özelliklerine bağlıdır. Şablon kontrolü hedef ifadeyle eşleştirme yapar. Sesler iOS Almanca konuşma sentezidir. Üretim öncesinde içerik editörü incelemesi, sınav formatı doğrulaması, daha geniş soru bankası, hesap kurtarma, oturum yenileme, gerçek e-posta ve cihaz testleri gerekir.
 
 ## Deneme sınavları
 

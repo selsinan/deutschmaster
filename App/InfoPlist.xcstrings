@@ -24,6 +24,52 @@
           }
         }
       }
+    },
+    "NSMicrophoneUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprechen alıştırmasında Almanca yanıtlarını kaydetmek için mikrofon kullanılır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone records your German answers during speaking practice."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon nimmt deine deutschen Antworten während der Sprechübung auf."
+          }
+        }
+      }
+    },
+    "NSSpeechRecognitionUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almanca yanıtların, sorular ve geri bildirim için cihazda metne dönüştürülür."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your German answers are transcribed on this device for questions and feedback."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine deutschen Antworten werden auf diesem Gerät für Fragen und Feedback in Text umgewandelt."
+          }
+        }
+      }
     }
   }
 }
