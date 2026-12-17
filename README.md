@@ -1,6 +1,6 @@
 # MitKarte · Mit Karte, bitte!
 
-SwiftUI ile iPhone için hazırlanmış Türkçe arayüzlü Almanca sınav çalışma uygulaması. Minimum iOS 17. İçerik bağımsız alıştırmalardan oluşur. Resmî deneme, seviye tespiti ve geçme puanı tahmini sunmaz.
+SwiftUI ile iPhone için hazırlanmış Türkçe, İngilizce ve Almanca arayüzlü Almanca sınav çalışma uygulaması. Minimum iOS 17. İçerik bağımsız alıştırmalardan oluşur. Resmî deneme, seviye tespiti ve geçme puanı tahmini sunmaz.
 
 ## 0.2 test sürümüne geçiş
 
@@ -9,13 +9,12 @@ Xcode’u kapatın. Eski simülatörü silmeden proje klasöründe çalıştır�
 ```sh
 cd ~/Desktop/deutschmaster
 git status --short --branch
-git pull --ff-only
-open DeutschMaster.xcodeproj
+git pull --ff-only && open DeutschMaster.xcodeproj
 ```
 
 Bu adımlar `codex/ios-test` dalı içindir. Git yerel proje değişiklikleri yüzünden durursa önce farkı `git diff -- DeutschMaster.xcodeproj/project.pbxproj` ile kontrol edin. Yalnız bu dosyanın yerel ayarlarını saklamak için `git stash push -m "Xcode yerel ayarları" -- DeutschMaster.xcodeproj/project.pbxproj` kullanıp tekrar çekin. Saklanan ayarlar kendiliğinden geri gelmez. İmzalama için gerekiyorsa aşağıdaki yerel yapılandırmayı kullanın.
 
-Xcode’da **DeutschMaster** şeması ve daha önce kullandığınız iPhone simülatörüyle ⌘R yapın. Ana ekranda **MitKarte** görünecek. Varsayılan uygulama kimliği, kitapçık dizini ve çalışma kayıtlarının anahtarları korunuyor. Başka bir Bundle ID, başka bir simülatör veya uygulamayı silip kurmak mevcut verilere erişimi değiştirir. İlk açılışta tanıtımı izleyebilir veya **Doğrudan seviyemi seç** ile geçebilirsiniz.
+Xcode’da **DeutschMaster** şeması ve daha önce kullandığınız iPhone simülatörüyle ⌘R yapın. Ana ekranda **MitKarte** görünecek. Varsayılan uygulama kimliği, kitapçık dizini ve çalışma kayıtlarının anahtarları korunuyor. Başka bir Bundle ID, başka bir simülatör veya uygulamayı silip kurmak mevcut verilere erişimi değiştirir. Güncellemeden sonraki ilk açılışta **Türkçe**, **English** veya **Deutsch** seçip ilerleyin. Yeni kullanıcılar tanıtımı izleyebilir veya **Doğrudan seviyemi seç** ile geçebilir.
 
 ## İki kişi için başlangıç
 
@@ -37,12 +36,16 @@ Tekrar yaklaşımının dayandığı çalışmalar [Roediger ve Karpicke, 2006](
 
 ## iPhone deneme listesi
 
-- **Bugün** ekranında Lumi’ye “Ich habe müde” yazın. Yanıtı okuyup temponuzu belirleyin. Profil’den tonu ve isteğe bağlı hava durumunu ayarlayın. Şehir adı ve şehir merkezi Open-Meteo’ya gider. GPS kullanılmaz. Ticari yayımdan önce hizmet koşullarını ve atıf gereklerini kontrol edin.
+- **Profil → Görünüm** altında dili değiştirin. Sekme adlarını, görevleri ve gramer açıklamalarını kontrol edin. Almanca örnekler ve sınav soruları Almanca kalır. Sistem, Deniz, Adaçayı, Lavanta veya Kum arka planını seçin. Açık ve koyu görünümde deneyin. Uygulamayı yeniden açınca ayarlar korunur.
+- **Bugün** ekranında Lumi’ye “Ich habe müde” yazın. Yanıtı okuyup temponuzu belirleyin. Profil’den tonu ayarlayın.
+- **Profil → Hava durumu** içinde örneğin “Bad Tölz” yazıp **Şehir ara** seçin. Kaydetmek için doğru şehir ve bölgeye dokunun. Sıcaklık hem Profil hem Bugün ekranında görünür. İnterneti kapatıp başka bir yer aradığınızda önceki şehir korunur. **Hava durumunu kapat** kayıtlı şehri kaldırır. Aramada şehir adı, hava sorgusunda şehir merkezinin koordinatları Open-Meteo’ya gider. GPS kullanılmaz. Ticari yayımdan önce hizmet koşullarını ve atıf gereklerini kontrol edin.
+- **Röntgen → Gramer kartları** altında bir kart seçin. Doğru ve yanlış cevaplardan sonra **Devam** ile sıradaki soruya geçin. Normal tur 45 kuralı, tekrar turu sadece tur başındaki tekrar listesini içerir. Son karttan sonra sonuçları görüp **Kapat** ile geri dönün.
 - **Kartlar** içinde `ging`, `Mitarbeitern`, `Tish` ve `das Tisch` deneyin. İlk ikisi sözlük biçimine döner. Son ikisinde öneriyi kabul etmeden kaydetmeyin. Dil seçimiyle iki örneğin açıklamasını değiştirin. Sözlük dışındaki kelimelerde model veya yüklü Almanca iOS sözlüğü ve elle örnek girişi kullanılabilir. Otomatik denetim yanılabilir.
 - Kartlardaki tarama simgesiyle defter fotoğrafı seçin veya bir sayfa tarayın. Vision işlemi cihazda yapılır. El yazısı ve tarama hatalarını düzelttikten sonra eklemek istediğiniz kelimeyi seçin. Kamera taramasında ilk sayfa işlenir.
 - **Hayat ve Sınav** içinde 12 günlük görev ve **Gemeinsam etwas planen** var. Beş kalıp okuyup üç yanıtı yazın veya klavyeyle dikte edin. Sonuçta kendi yanıtınızı ve örneği karşılaştırın. Profil’de senaryo başına son konuşma saklanır. Damga alıştırmayı tamamladığınızı gösterir. Yanıtların doğruluğunu belgelemez.
 - **Röntgen** içinde bir soruyu yanlış yanıtlayın. Açıklamayı ve tekrar tarihini kontrol edin. **Profil → Hata defterini yedekle** ile seçili rota için Dosyalar veya iCloud Drive’a JSON kaydedin. Birleştirme aynı rotada eksik hataları ekler. Özel kart metinleri yedekte yer alabilir. Otomatik bulut eşitlemesi yoktur.
-- **Nachrichten** içinde Nachrichtenleicht veya Tagesschau’dan bir haberi açın. **Metni al** ile seçili metni veya makale paragraflarını okuyun. Sayfa yapısı değişirse metni yapıştırın. Site internet ister. Otomatik haber indirme yoktur. Okuma, sınav metni ve haberlerde kelimeye dokunun veya bir ifadeyi basılı tutup **Kartlara ekle** seçin.
+- **Haberler → Gündemi getir** ile Almanya genelini veya bir eyaleti deneyin. Google News RSS üzerinden son 24 saatten en fazla altı başlık işlenir. Eyalet seçimi adla arama yapar ve başka bölgelerden de sonuç getirebilir. Konum izni veya MCP sunucusu gerekmez. Lumi hazırsa başlıklardan seviyeye uygun kısa bir Almanca özet oluşturur. Aksi halde konu sayıları ve kaynak bağlantıları gösterilir. **Özeti dinle** her iki durumda da çalışır.
+- Tagesschau ve Nachrichtenleicht bağlantıları kaynağı açar. Uygulama sitelerden yazı, görsel veya ses kopyalamaz. **Metin yapıştır veya düzenle** ile kullanma hakkınız olan bir metinle de çalışabilirsiniz. RSS erişimi değişebilir. Bağlantı ve kaynak göstermek yeniden yayın izni sağlamaz. Dağıtımdan önce Google ve yayıncıların kullanım şartlarını, başlık işleme ve özetleme haklarını kontrol edin.
 - **Lumi** soru yanıtlama, haber özeti, serbest yazı değerlendirmesi ve ek örnekler için cihazdaki Apple Foundation Models çerçevesini kullanır. Bunlar için Xcode 26+ SDK, iOS 26+ ve Apple Intelligence açık, modeli hazır, desteklenen cihaz ve dil gerekir. Simülatörde bulunmayabilir. Harici ücretli model çağrısı yoktur. Almanca seslendirme AVSpeechSynthesizer ile ayrıdır. Uçak modunda kullanmadan önce Almanca sesi indirin. Klavye diktesi iOS ayarlarına bağlıdır.
 - Ana ekran veya kilit ekranına **Tages-Karte** ekleyip kartı çevirin. Spotlight’ta `Löffel` arayın. Kestirmeler’de **Almanca artikel bul** için `Löffel` deneyin. Widget yerleşik isimlerden günlük birini seçer. Spotlight sadece yerleşik isimleri dizinler.
 - **Deneme sınavları → Deutsch-Test für den Beruf B2** içinde 9. sayfada a–h başlıklarını, “Mitarbeitern” kelimesini ve metin boyutunu kontrol edin. Bir yanıt seçip iptal edin. Alttaki sayaç her iki değişikliği de yansıtmalı. Kâğıt görünümüyle karşılaştırın.
@@ -95,7 +98,7 @@ SQL testleri için **yalnızca boş, geçici bir yerel PostgreSQL** veritabanın
 
 ## Kapsam
 
-96 sözlük maddesi, 45 gramer kuralı, 5 Sprachbausteine metni, 4 deyim, 10 edat metni ve 3 yazma şablonu başlangıç içeriğidir. 1.500 kartlık müfredat ve resmî Goethe A1 kelime listesinin tamamı dahil değildir. Ana menüler, kartlar ve gramer açıklamaları üç dilde hazırlanmıştır. Bazı ekran ve mesajlar Türkçedir. Apple ile giriş ve ücretli abonelik etkin değildir. Sözcük önerisi yerel sözlükteki biçim ve yakın yazımları kullanır. Serbest yazı ve konuşma öz değerlendirmeye dayanır. Şablon kontrolü hedef ifadeyle eşleştirme yapar. Sesler iOS Almanca konuşma sentezidir. Üretim öncesinde içerik editörü incelemesi, sınav formatı doğrulaması, daha geniş soru bankası, hesap kurtarma, oturum yenileme, gerçek e-posta ve cihaz testleri gerekir.
+96 sözlük maddesi, 45 gramer kuralı, 5 Sprachbausteine metni, 4 deyim, 10 edat metni ve 3 yazma şablonu başlangıç içeriğidir. 1.500 kartlık müfredat ve resmî Goethe A1 kelime listesinin tamamı dahil değildir. Ana menüler, kartlar ve gramer açıklamaları üç dilde hazırlanmıştır. Widget ve iOS izin pencerelerinde sistem dil ayarları geçerlidir. Apple ile giriş ve ücretli abonelik etkin değildir. Sözcük önerisi yerel sözlükteki biçim ve yakın yazımları kullanır. Serbest yazı ve konuşma öz değerlendirmeye dayanır. Şablon kontrolü hedef ifadeyle eşleştirme yapar. Sesler iOS Almanca konuşma sentezidir. Üretim öncesinde içerik editörü incelemesi, sınav formatı doğrulaması, daha geniş soru bankası, hesap kurtarma, oturum yenileme, gerçek e-posta ve cihaz testleri gerekir.
 
 ## Deneme sınavları
 

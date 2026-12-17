@@ -50,7 +50,7 @@ final class StudyStore: ObservableObject {
     {
       choose(saved)
     }
-    react(.happy, "Hoş geldin, \(person?.nick ?? "misafir")!")
+    react(.happy, L("Hoş geldin, {0}!", person?.nick ?? L("misafir")))
   }
   func deleteAccount() async {
     guard let id = person?.id else { return }
@@ -91,7 +91,7 @@ final class StudyStore: ObservableObject {
     guard track != nil else { return }
     let pool = cards
     if book.refresh(pool, now: Date()) {
-      react(.playful, "Bugün için \(book.drop.count) kart hazır.")
+      react(.playful, L("Bugün için {0} kart hazır.", book.drop.count))
     }
   }
   private func persist() {
@@ -122,7 +122,7 @@ final class StudyStore: ObservableObject {
     voice.speak(speech)
   }
   func react(_ mood: Mood, _ text: String) {
-    banner = Reaction(mood: mood, text: text)
+    banner = Reaction(mood: mood, text: L(text))
   }
   func feedback(_ correct: Bool) {
     react(correct ? .happy : .curious, correct ? "Richtig! Çok iyi." : tone.retry)

@@ -3,7 +3,7 @@ import SwiftUI
 struct LanguagePicker: View {
   @AppStorage("translation") private var lang = "TR"
   var body: some View {
-    Picker("Açıklama dili", selection: $lang) {
+    Picker("Uygulama dili", selection: $lang) {
       Text("Deutsch").tag("DE")
       Text("English").tag("EN")
       Text("Türkçe").tag("TR")

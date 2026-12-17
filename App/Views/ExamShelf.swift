@@ -116,7 +116,7 @@ struct ExamShelf: View {
           NavigationLink {
             ShortMock(track: track)
           } label: {
-            Label(track.name + " · 8 dk", systemImage: "timer")
+            Label(track.name + L(" · 8 dk"), systemImage: "timer")
           }
           Text("Özgün alıştırma · Dosya gerekmez.").font(.footnote)
         }
@@ -139,8 +139,9 @@ struct ExamShelf: View {
             VStack(alignment: .leading, spacing: 4) {
               Text(paper.name).font(.headline)
               let details =
-                paper.exam.map { "\($0.numbers.count) soru · Otomatik kontrol" } ?? "Serbest deneme"
-              Text(details + (paper.hasAudio ? " · MP3" : " · Ses yok")).font(.caption)
+                paper.exam.map { L("{0} soru · Otomatik kontrol", $0.numbers.count) }
+                ?? L("Serbest deneme")
+              Text(details + (paper.hasAudio ? " · MP3" : L(" · Ses yok"))).font(.caption)
             }
           }
         }
@@ -152,13 +153,13 @@ struct ExamShelf: View {
           Label("PDF ve MP3 ekle", systemImage: "folder.badge.plus")
         }.disabled(loading)
         if loading { ProgressView() }
-        if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
+        if !problem.isEmpty { Text(L(problem)).foregroundStyle(.red) }
       } footer: {
         Text(
           "Önce Dosyalar’da ZIP’e dokunarak aç. Aynı klasörden bir sınav PDF’i ve varsa MP3’ü birlikte seç. Ses eklemek için iki dosyayı tekrar seçebilirsin. Kitapçıklar cihazda ortak, yanıtlar hesaba özeldir."
         )
       }
-    }.navigationTitle("Deneme sınavları").navigationBarTitleDisplayMode(.inline)
+    }.studyList().navigationTitle("Deneme sınavları").navigationBarTitleDisplayMode(.inline)
       .task { reload() }.refreshable { reload() }
       .fileImporter(
         isPresented: $picking, allowedContentTypes: [.pdf, .mp3], allowsMultipleSelection: true
@@ -226,7 +227,7 @@ struct PaperReader: View {
         if tracks.count > 1 {
           Menu("Ses kaydı seç") {
             ForEach(tracks.indices, id: \.self) { i in
-              Button("Kayıt \(i+1)") {
+              Button(L("Kayıt {0}", i + 1)) {
                 do {
                   player = try AVAudioPlayer(contentsOf: tracks[i])
                   player?.play()
@@ -241,7 +242,7 @@ struct PaperReader: View {
           Button("Başa al") { player?.currentTime = 0 }
         }.buttonStyle(.bordered)
       }
-      if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
+      if !problem.isEmpty { Text(L(problem)).foregroundStyle(.red) }
       if let document, document.pageCount > 0 {
         Booklet(document: document, pages: 1...document.pageCount, page: $page)
       }

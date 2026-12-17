@@ -3,12 +3,16 @@ import SwiftUI
 @main
 struct DeutschMaster: App {
   @AppStorage("translation") private var language = "TR"
+  @AppStorage("languageChosen") private var languageChosen = false
+  @StateObject private var weather = LocalWeather()
   @StateObject private var store = StudyStore()
   @Environment(\.scenePhase) private var phase
   var body: some Scene {
     WindowGroup {
       Group {
-        if !store.active {
+        if !languageChosen {
+          LanguageStart()
+        } else if !store.active {
           Start()
         } else if let track = store.track {
           MainTabs(track: track).id(track.key)
@@ -18,9 +22,15 @@ struct DeutschMaster: App {
       }
       .modifier(Reactions())
       .environment(\.locale, Locale(identifier: language.lowercased()))
+      .task { weather.refresh() }
       .task(id: language) { await DictionaryIndex.update(language: language) }
-      .environmentObject(store)
-      .onChange(of: phase) { _, next in if next == .active { store.refresh() } }
+      .environmentObject(store).environmentObject(weather)
+      .onChange(of: phase) { _, next in
+        if next == .active {
+          store.refresh()
+          weather.refresh()
+        }
+      }
       .onReceive(
         NotificationCenter.default.publisher(for: UIApplication.significantTimeChangeNotification)
       ) { _ in store.refresh() }
@@ -90,7 +100,7 @@ struct Selector: View {
             "Genel B2 ve DTB B2 için ayrı örnekler var. Diğer sınavlar seviyeye göre ortak içerik kullanıyor."
           )
         }
-      }.navigationTitle(level.map { "02   /   " + $0.rawValue } ?? "01   /   Seviye")
+      }.studyList().navigationTitle(level.map { "02   /   " + $0.rawValue } ?? L("01   /   Seviye"))
         .toolbar { Button("Çıkış") { store.logout() } }
     }
   }
@@ -113,11 +123,13 @@ struct Page<Content: View>: View {
     ScrollView {
       VStack(alignment: .leading, spacing: 18) { content() }
         .frame(maxWidth: 640, alignment: .leading).padding()
-    }.background(Color(uiColor: .systemGroupedBackground))
+    }.background(StudyBackground())
   }
 }
 
 struct Dashboard: View {
+  @Environment(\.locale) private var locale
+  @State private var run: GrammarRun?
   @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
@@ -128,13 +140,13 @@ struct Dashboard: View {
         let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
           ?? Mission.all.first
       {
-        NavigationLink("Günün görevi · " + first.title) { MissionView(mission: first) }
+        NavigationLink(L("Günün görevi · ") + first.title) { MissionView(mission: first) }
       } else if goal == "grammar" {
         NavigationLink("Gramer kartları") { GrammarHome() }
       }
       ForEach(store.book.dueRules) { rule in
-        NavigationLink("Bugünkü tekrar · " + rule.answer) {
-          RulePractice(rule: rule, variant: store.book.rules?[rule.id]?.variant ?? 0)
+        Button(L("Bugünkü tekrar · ") + rule.answer) {
+          run = GrammarRun(start: rule.id, rules: store.book.dueRules, reviews: store.book.rules)
         }
       }
       let lessons = Lesson.course(track)
@@ -156,16 +168,17 @@ struct Dashboard: View {
             }
           } label: {
             Label(
-              "Senaryo \(current+1) / \(lessons.count) · Değiştir",
+              L("Senaryo {0} / {1} · Değiştir", current + 1, lessons.count),
               systemImage: "chevron.down.circle")
           }.tint(.white)
         }
-        Text("Günlük hedef   ·   \(store.book.tasks.count) / 5")
+        Text(
+          L("Günlük hedef   ·   {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
         NavigationLink {
           RecallSession()
         } label: {
-          Label("Günün kartları (\(store.today.count))", systemImage: "play.fill")
+          Label(L("Günün kartları ({0})", store.today.count), systemImage: "play.fill")
         }.primaryAction().tint(.white).foregroundStyle(Color.indigo)
       }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
@@ -211,8 +224,8 @@ struct Dashboard: View {
               width: 44, height: 44
             ).background(.indigo.opacity(0.12), in: Circle())
             VStack(alignment: .leading) {
-              Text(skill.rawValue).font(.headline)
-              Text(skill.info).font(.subheadline).foregroundStyle(.secondary)
+              Text(LocalizedStringKey(skill.rawValue)).font(.headline)
+              Text(LocalizedStringKey(skill.info)).font(.subheadline).foregroundStyle(.secondary)
             }
             Spacer()
             Image(
@@ -225,13 +238,15 @@ struct Dashboard: View {
       VStack(alignment: .leading, spacing: 10) {
         Text("Kart alıştırmaları").font(.headline)
         Text(
-          "\(store.book.hits) doğru / \(store.book.attempts) yanıt · \(store.book.learned.count) öğrenildi"
+          L(
+            "{0} doğru / {1} yanıt · {2} öğrenildi", store.book.hits, store.book.attempts,
+            store.book.learned.count)
         )
         if !errors.isEmpty {
-          NavigationLink("Yanlışları tekrarla (\(errors.count))") { Practice(mode: .errors) }
+          NavigationLink(L("Yanlışları tekrarla ({0})", errors.count)) { Practice(mode: .errors) }
         }
       }.panel()
-    }.navigationTitle("MitKarte")
+    }.navigationTitle("MitKarte").navigationDestination(item: $run) { RulePractice(session: $0) }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) { QuietButton() }
         ToolbarItem(placement: .topBarTrailing) {

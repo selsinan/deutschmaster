@@ -120,7 +120,7 @@ enum Energy: String, CaseIterable {
       "ich bin sehr gut": "Mir geht es sehr gut.",
     ]
     if let example = examples[normalized] {
-      return "Danke! Bunu şöyle de söyleyebilirsin\n„\(example)“"
+      return L("Danke! Bunu şöyle de söyleyebilirsin") + "\n„\(example)“"
     }
     return "Danke, dass du mir das erzählst! Bugün kendi hızında ilerleyebilirsin."
   }

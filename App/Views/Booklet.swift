@@ -25,7 +25,7 @@ struct Booklet: View {
       }.accessibilityLabel("Önceki sayfa").disabled(page <= pages.lowerBound)
       Spacer(minLength: 0)
       Picker("Sayfa", selection: $page) {
-        ForEach(Array(pages), id: \.self) { Text("Sayfa \($0)").tag($0) }
+        ForEach(Array(pages), id: \.self) { Text(L("Sayfa {0}", $0)).tag($0) }
       }.pickerStyle(.menu).font(.headline)
       Spacer(minLength: 0)
       Button {
@@ -53,13 +53,13 @@ struct Booklet: View {
           Picker("Yazı boyutu", selection: $fontSize) {
             Text("Otomatik").tag(0)
             ForEach([16, 17, 19, 22, 26, 30], id: \.self) { size in
-              Text("\(size) punto").tag(size)
+              Text(L("{0} punto", size)).tag(size)
             }
           }
         } label: {
           Image(systemName: "textformat.size").frame(width: 44, height: 44)
         }.accessibilityLabel("Yazı boyutu").accessibilityValue(
-          fontSize == 0 ? "Otomatik" : "\(fontSize) punto")
+          fontSize == 0 ? L("Otomatik") : L("{0} punto", fontSize))
       }
     }
   }
@@ -143,7 +143,6 @@ struct Booklet: View {
         .accessibilityElement(children: .combine)
       }
     }
-    .environment(\.locale, Locale(identifier: "de_DE"))
     .background {
       GeometryReader { geo in
         Color.clear.onChange(of: geo.size.width, initial: true) { _, value in

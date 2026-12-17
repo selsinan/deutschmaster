@@ -28,7 +28,7 @@ struct MissionView: View {
             }
           }.panel()
         }
-        ForEach(mission.goals, id: \.self) { Text("• " + $0) }
+        ForEach(mission.goals, id: \.self) { Text("• " + L($0)) }
         if LumiAssistant.unavailable == nil { Toggle("Lumi ile pratik", isOn: $useAI) }
         Button("Başla · 60–90 sn") {
           started = Date()
@@ -42,7 +42,7 @@ struct MissionView: View {
           QuietButton()
         }
         ForEach(mission.goals.indices, id: \.self) { i in
-          Label(mission.goals[i], systemImage: i < turn ? "checkmark.circle.fill" : "circle")
+          Label(L(mission.goals[i]), systemImage: i < turn ? "checkmark.circle.fill" : "circle")
             .fontWeight(i == turn ? .bold : .regular)
         }
         if busy {

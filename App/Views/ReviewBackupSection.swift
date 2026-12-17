@@ -30,7 +30,7 @@ struct ReviewBackupSection: View {
         saving = true
       }
       Button("Yedekten birleştir") { loading = true }
-      if !resultText.isEmpty { Text(resultText) }
+      if !resultText.isEmpty { Text(L(resultText)) }
     } header: {
       Text("Hata defteri")
     } footer: {

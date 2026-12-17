@@ -48,6 +48,7 @@ struct DailyArticleProvider: TimelineProvider {
 
 struct ArticleFace: View {
   let entry: DailyArticle
+  @Environment(\.locale) private var locale
   @Environment(\.widgetFamily) private var family
   private var accent: Color {
     switch entry.card.article {
@@ -69,7 +70,8 @@ struct ArticleFace: View {
           .lineLimit(1).minimumScaleFactor(0.65)
         if entry.revealed {
           Text(entry.card.plural ?? "").font(.caption).lineLimit(1).minimumScaleFactor(0.7)
-          Text(entry.card.tr).font(.caption).lineLimit(1)
+          Text(entry.card.meaning(locale.language.languageCode?.identifier.uppercased() ?? "TR"))
+            .font(.caption).lineLimit(1)
         } else {
           Label("der · die · das", systemImage: "arrow.triangle.2.circlepath").font(.caption)
         }

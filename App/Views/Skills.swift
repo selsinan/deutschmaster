@@ -50,7 +50,7 @@ struct Passage: UIViewRepresentable {
         return nil
       }
       let word = Lexicon.clean(String(text[r]))
-      let add = UIAction(title: "Kartlara ekle", image: UIImage(systemName: "plus.rectangle")) {
+      let add = UIAction(title: L("Kartlara ekle"), image: UIImage(systemName: "plus.rectangle")) {
         [weak self] _ in self?.callback(word)
       }
       return UIMenu(children: [add] + suggestedActions)
@@ -123,7 +123,7 @@ struct TaskView: View {
             store.say(lesson.audio)
             heard = true
           } label: {
-            Label(heard ? "Tekrar dinle" : "Kaydı dinle", systemImage: "waveform")
+            Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
           }.primaryAction()
         }
         question
@@ -137,7 +137,10 @@ struct TaskView: View {
               set: { store.book.drafts[lesson.title] = $0 }), axis: .vertical
           ).lineLimit(6...30).panel()
           Text(
-            "\(store.book.drafts[lesson.title,default:""].split(whereSeparator: \.isWhitespace).count) kelime · Otomatik kaydedildi"
+            L(
+              "{0} kelime · Otomatik kaydedildi",
+              store.book.drafts[lesson.title, default: ""].split(whereSeparator: \.isWhitespace)
+                .count)
           )
         } else {
           if let start { Text(start, style: .timer).font(.largeTitle.monospacedDigit()) }
@@ -153,10 +156,11 @@ struct TaskView: View {
           Button {
             if !checks.insert(item).inserted { checks.remove(item) }
           } label: {
-            Label(item, systemImage: checks.contains(item) ? "checkmark.square.fill" : "square")
+            Label(L(item), systemImage: checks.contains(item) ? "checkmark.square.fill" : "square")
           }
         }
-        Button(store.book.tasks.contains(skill.rawValue) ? "Tamamlandı ✓" : "Çalışmayı bitir") {
+        Button(store.book.tasks.contains(skill.rawValue) ? L("Tamamlandı ✓") : L("Çalışmayı bitir"))
+        {
           store.book.tasks.insert(skill.rawValue)
           store.react(.happy, "Bugünkü hedefe bir adım daha!")
         }.primaryAction().disabled(
@@ -167,7 +171,7 @@ struct TaskView: View {
               ).isEmpty : start == nil)
         )
       }
-    }.navigationTitle(skill.rawValue)
+    }.navigationTitle(L(skill.rawValue))
       .onDisappear { store.stopSpeech() }
   }
   @ViewBuilder var question: some View {
@@ -190,8 +194,8 @@ struct TaskView: View {
       }.disabled(!response.isEmpty || (!reading && !heard && !store.isSilent))
     }
     if !response.isEmpty {
-      Text(response == right ? "Doğru" : "Doğru yanıt · " + right).font(.headline)
-      Text(reading ? lesson.clue : lesson.audio)
+      Text(response == right ? L("Doğru") : L("Doğru yanıt · ") + right).font(.headline)
+      Text(reading ? L(lesson.clue) : lesson.audio)
       if response != right {
         Button("Yeniden dene") {
           response = ""

@@ -1,5 +1,4 @@
 import SwiftUI
-import WebKit
 
 enum PublisherSite: String, Identifiable, CaseIterable {
   case easy = "Nachrichtenleicht"
@@ -16,9 +15,6 @@ enum PublisherSite: String, Identifiable, CaseIterable {
 struct News: View {
   let track: Track
   @EnvironmentObject private var store: StudyStore
-  @State private var publisher: PublisherSite?
-  @State private var source = ""
-  @State private var title = ""
   @State private var text = ""
   @State private var summary = ""
   @State private var busy = false
@@ -27,17 +23,11 @@ struct News: View {
   @State private var revision = UUID()
   var body: some View {
     Page {
-      Text("Günün haberlerinden birini açıp “Metni al”a dokun.").font(.callout)
+      RegionalNews(level: track.level)
+      Text("Kolay Almanca kaynakları").font(.headline)
       ForEach(PublisherSite.allCases) { site in
-        Button {
-          publisher = site
-        } label: {
-          HStack {
-            Image(systemName: site == .daily ? "tv" : "newspaper")
-            Text(site.rawValue).font(.headline)
-            Spacer()
-            Image(systemName: "arrow.up.right")
-          }.panel()
+        if let url = site.url {
+          Link(destination: url) { Label(site.rawValue, systemImage: "arrow.up.right.square") }
         }
       }
       DisclosureGroup("Metin yapıştır veya düzenle", isExpanded: $editing) {
@@ -46,8 +36,6 @@ struct News: View {
         )
         .onChange(of: text) { _, _ in
           if editing {
-            source = ""
-            title = ""
             summary = ""
             revision = UUID()
           }
@@ -55,11 +43,10 @@ struct News: View {
         Button("Okumaya geç") { editing = false }
       }
       if !text.isEmpty && !editing {
-        if let url = URL(string: source), url.scheme == "https" { Link(title, destination: url) }
         if let reason = LumiAssistant.unavailable {
-          Text(reason).font(.footnote)
+          Text(L(reason)).font(.footnote)
         } else {
-          Button("\(track.level.rawValue) düzeyinde özetle") { summarize() }.primaryAction()
+          Button(L("{0} düzeyinde özetle", track.level.rawValue)) { summarize() }.primaryAction()
             .disabled(busy)
           if busy { ProgressView() }
           if !problem.isEmpty { Text(problem) }
@@ -84,18 +71,6 @@ struct News: View {
         Text("Almanca bir kelime seçip kartlarına ekleyebilirsin.").font(.footnote)
       }
     }.navigationTitle("Nachrichten")
-      .sheet(item: $publisher) { site in
-        NewsBrowser(site: site) { heading, link, article in
-          editing = false
-          title = heading
-          source = link
-          text = article
-          revision = UUID()
-          summary = ""
-          problem = ""
-          publisher = nil
-        }
-      }
       .onDisappear { store.stopSpeech() }
   }
   private func summarize() {
@@ -115,60 +90,6 @@ struct News: View {
   }
 }
 
-private struct NewsBrowser: View {
-  let site: PublisherSite
-  let receive: (String, String, String) -> Void
-  @Environment(\.dismiss) private var dismiss
-  @State private var web = WKWebView(frame: .zero, configuration: WKWebViewConfiguration())
-  @State private var problem = ""
-  var body: some View {
-    NavigationStack {
-      VStack {
-        if !problem.isEmpty { Text(problem).font(.footnote).padding(.horizontal) }
-        if let url = site.url { ArticlePage(web: web, url: url) }
-        HStack {
-          Button("Geri") { web.goBack() }
-          Spacer()
-          Button("Metni al") { extract() }.primaryAction()
-        }.padding(.horizontal)
-      }.navigationTitle(site.rawValue).navigationBarTitleDisplayMode(.inline)
-        .toolbar { Button("Kapat") { dismiss() } }
-    }
-  }
-  private func extract() {
-    // Only the visible article or explicitly selected text is sent back to Swift.
-    let script = """
-      (() => {
-        const area = document.querySelector("article") || document.querySelector("main");
-        const selected = window.getSelection().toString().trim();
-        const p = area ? [...area.querySelectorAll("p")].filter(el=>el.offsetWidth && !el.closest("nav,aside,footer")).map(el=>el.innerText.trim()).filter(s=>s.length>30) : [];
-        return [document.title, location.href, (selected || p.join("\\n\\n")).slice(0,20000)];
-      })()
-      """
-    web.evaluateJavaScript(script) { result, _ in
-      guard let parts = result as? [String], parts.count == 3, parts[2].count > 30,
-        let url = web.url, url.scheme == "https", url == URL(string: parts[1]), let host = url.host,
-        ["tagesschau.de", "nachrichtenleicht.de"].contains(where: {
-          host == $0 || host.hasSuffix("." + $0)
-        })
-      else {
-        problem = "Haberi aç ve metni seç. Olmazsa kopyalayıp önceki ekrana yapıştır."
-        return
-      }
-      receive(parts[0], parts[1], parts[2])
-    }
-  }
-}
-private struct ArticlePage: UIViewRepresentable {
-  let web: WKWebView
-  let url: URL
-  func makeUIView(context: Context) -> WKWebView {
-    web.load(URLRequest(url: url))
-    return web
-  }
-  func updateUIView(_ uiView: WKWebView, context: Context) {}
-}
-
 struct AssistantView: View {
   let track: Track
   var context = ""
@@ -182,9 +103,10 @@ struct AssistantView: View {
       Lumi(mood: busy ? .curious : .happy).frame(width: 86, height: 86)
       Text(
         context.isEmpty
-          ? "Almanca bir kelime, cümle veya sınav sorusu sor." : "Haber hakkında neyi merak ettin?")
+          ? L("Almanca bir kelime, cümle veya sınav sorusu sor.")
+          : L("Haber hakkında neyi merak ettin?"))
       if let reason = LumiAssistant.unavailable {
-        Text(reason).foregroundStyle(.secondary)
+        Text(L(reason)).foregroundStyle(.secondary)
         NavigationLink("Çevrimdışı gramer kartları") { GrammarHome() }
       } else {
         TextField("Örneğin, burada neden Dativ kullanıldı?", text: $question, axis: .vertical)

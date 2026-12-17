@@ -3,14 +3,12 @@ import SwiftUI
 struct Morning: View {
   let track: Track
   @EnvironmentObject private var store: StudyStore
-  @AppStorage("weather.city") private var city = ""
+  @EnvironmentObject private var weather: LocalWeather
   @AppStorage("translation") private var lang = "TR"
   @State private var response = ""
   @State private var reply = ""
   @State private var busy = false
   @State private var selected = Energy.normal
-  @State private var weather: (String, SkyCondition)?
-  @State private var weatherFailed = false
   @State private var editing = false
   private var today: Bool {
     guard let day = store.book.checkInDay else { return false }
@@ -19,15 +17,15 @@ struct Morning: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 14) {
       HStack(spacing: 16) {
-        Lumi(mood: busy ? .curious : today && !editing ? .happy : .playful, weather: weather?.1)
-          .frame(width: 82, height: 82)
+        Lumi(
+          mood: busy ? .curious : today && !editing ? .happy : .playful,
+          weather: weather.reading?.sky
+        )
+        .frame(width: 82, height: 82)
         VStack(alignment: .leading, spacing: 5) {
-          Text(today && !editing ? "Dein Tagesplan" : "Wie geht’s dir heute?").font(.title3.bold())
-          if let weather {
-            Label(weather.0, systemImage: weather.1.rawValue).font(.footnote)
-          } else if weatherFailed {
-            Text("Hava bilgisi alınamadı.").font(.caption)
-          }
+          Text(today && !editing ? L("Dein Tagesplan") : "Wie geht’s dir heute?").font(
+            .title3.bold())
+          WeatherStatus().font(.footnote)
           if !today || editing { Text("Bugün nasılsın?").foregroundStyle(.secondary) }
         }
       }
@@ -47,7 +45,7 @@ struct Morning: View {
             }
           }
         } else {
-          Text(reply)
+          Text(L(reply))
           Text("Nasıl çalışalım?").font(.headline)
           Picker("Enerji", selection: $selected) {
             ForEach(Energy.allCases, id: \.rawValue) { mode in
@@ -76,18 +74,10 @@ struct Morning: View {
           response = ""
         }.font(.footnote)
       }
-      if weather != nil, let url = URL(string: "https://open-meteo.com/") {
+      if weather.reading != nil, let url = URL(string: "https://open-meteo.com/") {
         Link("Open-Meteo", destination: url).font(.caption2)
       }
-    }.panel().task(id: city + (store.book.lastDay?.description ?? "")) {
-      weather = nil
-      weatherFailed = false
-      guard !city.isEmpty else { return }
-      do {
-        let result = try await SkyCondition.fetch(city: city)
-        if !Task.isCancelled { weather = result }
-      } catch { if !Task.isCancelled { weatherFailed = true } }
-    }
+    }.panel().onAppear { weather.refresh() }
   }
   func checkIn() {
     let input = response
@@ -105,18 +95,21 @@ struct Morning: View {
 }
 
 struct ProfileView: View {
+  @AppStorage("translation") private var language = "TR"
   let track: Track
   @EnvironmentObject private var store: StudyStore
   @AppStorage("tone") private var tone = CompanionTone.friendly.rawValue
-  @AppStorage("weather.city") private var city = ""
-  @State private var newCity = ""
   @State private var confirmDelete = false
   var body: some View {
     List {
       Section(track.name) {
-        Text("\(store.book.hits) doğru / \(store.book.attempts) yanıt")
+        Text(L("{0} doğru / {1} yanıt", store.book.hits, store.book.attempts))
         Text(
-          "Bu hafta \((store.book.stamps ?? [:]).values.filter{Calendar.current.isDate($0,equalTo:Date(),toGranularity:.weekOfYear)}.count) damga"
+          L(
+            "Bu hafta {0} damga",
+            (store.book.stamps ?? [:]).values.filter {
+              Calendar.current.isDate($0, equalTo: Date(), toGranularity: .weekOfYear)
+            }.count)
         )
         Button("Sınav değiştir") { store.track = nil }
         NavigationLink {
@@ -126,34 +119,20 @@ struct ProfileView: View {
         }.badge(store.pending.count + store.mail.count)
         NavigationLink("Cihazdaki kitapçıklar") { ExamShelf(track: track) }
       }
-      Section("Lumi") {
+      Section("Görünüm") {
         LanguagePicker()
+        BackgroundPicker()
+      }
+      Section("Lumi") {
         Picker("Konuşma tonu", selection: $tone) {
           ForEach(CompanionTone.allCases, id: \.rawValue) { item in
-            Text(item.rawValue).tag(item.rawValue)
+            Text(L(item.rawValue)).tag(item.rawValue)
           }
         }
         QuietButton()
-        Text(LumiAssistant.unavailable ?? "Apple Intelligence hazır").font(.footnote)
+        Text(L(LumiAssistant.unavailable ?? "Apple Intelligence hazır")).font(.footnote)
       }
-      Section {
-        TextField("Şehir", text: $newCity)
-        Button("Hava durumunu göster") {
-          city = newCity.trimmingCharacters(in: .whitespacesAndNewlines)
-        }
-        if !city.isEmpty {
-          Button("Hava durumunu kapat") {
-            city = ""
-            newCity = ""
-          }
-        }
-      } header: {
-        Text("Hava durumu")
-      } footer: {
-        Text(
-          "İsteğe bağlı. Şehir adı ve bulunan şehir merkezi Open-Meteo’ya gönderilir. GPS kullanılmaz."
-        )
-      }
+      WeatherSettings()
       if let history = store.book.dialogues, !history.isEmpty {
         Section("Son diyaloglar") {
           ForEach(history.keys.sorted(), id: \.self) { name in
@@ -169,7 +148,7 @@ struct ProfileView: View {
       ReviewBackupSection(track: track)
       Section("Destek") {
         Text("Test sürümü ücretsizdir. Otomatik ödeme yoktur.")
-        if let mail = Support.mail() { Link("Bize ulaşın", destination: mail) }
+        if let mail = Support.mail(language: language) { Link("Bize ulaşın", destination: mail) }
         if let url = URL(string: "https://www.instagram.com/mitkartebitte_deutsch/") {
           Link("@mitkartebitte_deutsch", destination: url)
         }
@@ -178,12 +157,12 @@ struct ProfileView: View {
         }
       }
       Section {
-        Button(store.person == nil ? "Giriş ve kayıt" : "Çıkış") { store.logout() }
+        Button(store.person == nil ? L("Giriş ve kayıt") : L("Çıkış")) { store.logout() }
         if store.person != nil {
           Button("Hesabımı sil", role: .destructive) { confirmDelete = true }
         }
       }
-    }.navigationTitle("Profil").onAppear { newCity = city }
+    }.studyList().navigationTitle("Profil")
       .confirmationDialog(
         "Hesap, arkadaşlıklar, paylaşımlar ve bu cihazdaki hesap ilerlemesi silinecek.",
         isPresented: $confirmDelete, titleVisibility: .visible
@@ -199,7 +178,7 @@ enum Support {
     var url = URLComponents(string: "mailto:mitkartebittedeutsch@gmail.com")
     url?.queryItems = [
       URLQueryItem(
-        name: "subject", value: "MitKarte · " + (card?.id ?? "Destek") + " · " + language)
+        name: "subject", value: "MitKarte · " + (card?.id ?? L("Destek")) + " · " + language)
     ]
     return url?.url
   }

@@ -64,7 +64,7 @@ struct ManualCard: View {
         }
         TextField("Genitiv · Plural / Präsens · Präteritum · Perfekt", text: $forms)
         ForEach(fields.indices, id: \.self) { i in
-          TextField(prompts[i], text: $fields[i], axis: .vertical)
+          TextField(L(prompts[i]), text: $fields[i], axis: .vertical)
         }
         Button("Önizle") {
           let examples = [3, 7].map {

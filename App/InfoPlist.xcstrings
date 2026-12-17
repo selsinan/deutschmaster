@@ -1,0 +1,29 @@
+{
+  "sourceLanguage": "tr",
+  "version": "1.0",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defterindeki Almanca kelimeleri tarayarak kart oluşturabilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scan German words in your notebook to create cards."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Scanne deutsche Wörter in deinem Heft, um Karten zu erstellen."
+          }
+        }
+      }
+    }
+  }
+}

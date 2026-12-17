@@ -25,7 +25,7 @@ struct Library: View {
       NavigationLink("Aktif tekrar") { RecallSession(daily: false) }
       NavigationLink("Eller serbest") { Commute() }
       Picker("Deste", selection: $filter) {
-        ForEach(["Tümü", "Kendi", "Öğrenilen"], id: \.self) { Text($0) }
+        ForEach(["Tümü", "Kendi", "Öğrenilen"], id: \.self) { Text(L($0)).tag($0) }
       }.pickerStyle(.segmented)
       ForEach(visible) { card in
         VStack(alignment: .leading, spacing: 8) {
@@ -45,7 +45,7 @@ struct Library: View {
               }
             }
             ForEach(store.contacts) { contact in
-              Button("\(contact.nick) ile paylaş") {
+              Button(L("{0} ile paylaş", contact.nick)) {
                 Task {
                   do {
                     try await store.api.send(card, to: contact.id)
@@ -57,7 +57,7 @@ struct Library: View {
           }
         }.buttonStyle(.borderless).padding(.vertical, 6)
       }
-    }.navigationTitle("Kartlar").searchable(text: $query)
+    }.studyList().navigationTitle("Kartlar").searchable(text: $query)
       .sheet(isPresented: $scan) { NotebookScanner() }
       .toolbar {
         Button {
@@ -132,10 +132,10 @@ struct CardEditor: View {
                 input = card.word
               }.id(clean)
             case .lemma(let base):
-              Button("Mastar veya kök · " + base) { input = base }
+              Button(L("Mastar veya kök · ") + base) { input = base }
             case .rejected(let proposed):
               if let proposed {
-                Button("Bunu mu demek istedin? " + proposed) { input = proposed }
+                Button(L("Bunu mu demek istedin? ") + proposed) { input = proposed }
               } else {
                 Text("Yazımı kontrol et.").foregroundStyle(.secondary)
               }
@@ -146,7 +146,7 @@ struct CardEditor: View {
           }
 
           if let reason = LumiAssistant.unavailable {
-            Text(reason).foregroundStyle(.secondary)
+            Text(L(reason)).foregroundStyle(.secondary)
           } else {
             Button("Lumi ile doğrula ve örnekleri hazırla") { lookup() }.disabled(
               busy || clean.count > 70)
@@ -209,7 +209,7 @@ struct CardEditor: View {
         if clean == source {
           if case .rejected(let proposal) = WordCheck.inspect(card.word) {
             spelling = .rejected(proposal)
-            issue = "Kelimenin yazımını doğrulayamadım."
+            issue = L("Kelimenin yazımını doğrulayamadım.")
           } else {
             generated = card
           }

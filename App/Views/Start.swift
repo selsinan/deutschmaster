@@ -23,7 +23,6 @@ struct Start: View {
             }
           }
           if step == 0 {
-            LanguagePicker()
             Text("Neden Almanca?").font(.title2.bold())
             Picker("Hedef", selection: $goal) {
               Text("Günlük hayat").tag("life")
@@ -92,7 +91,7 @@ struct Decks: View {
           }
         }
       }
-    }.navigationTitle("Hayat ve Sınav")
+    }.studyList().navigationTitle("Hayat ve Sınav")
   }
 }
 

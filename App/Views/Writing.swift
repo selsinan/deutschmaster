@@ -65,9 +65,10 @@ struct WritingStudio: View {
           }), axis: .vertical
       )
       .autocorrectionDisabled().lineLimit(6...35).panel()
-      Text("\(draft.split(whereSeparator:\.isWhitespace).count) kelime · Kaydedildi").font(.caption)
+      Text(L("{0} kelime · Kaydedildi", draft.split(whereSeparator: \.isWhitespace).count)).font(
+        .caption)
       if let reason = LumiAssistant.unavailable {
-        Text(reason).font(.footnote)
+        Text(L(reason)).font(.footnote)
       } else {
         Button("Lumi ile kontrol et") {
           busy = true
@@ -99,7 +100,7 @@ struct WritingStudio: View {
       ) { criterion in
         let key = item.0 + "|" + criterion
         Toggle(
-          criterion,
+          L(criterion),
           isOn: Binding(
             get: { store.book.drafts[key] == "1" }, set: { store.book.drafts[key] = $0 ? "1" : nil }
           ))

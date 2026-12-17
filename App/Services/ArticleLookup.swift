@@ -22,7 +22,7 @@ enum ArticleLookup {
       if let card = Lexicon.suggest(noun, fuzzy: false), card.article != nil {
         output = ArticleLookup.description(card, language: language)
       } else {
-        output = "Yerel sözlükte bu ismi bulamadım."
+        output = L("Yerel sözlükte bu ismi bulamadım.")
       }
       return .result(dialog: "\(output)")
     }

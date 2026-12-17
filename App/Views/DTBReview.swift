@@ -13,10 +13,10 @@ struct DTBReview: View {
       Text("Schreiben · \(result.written?.formatted() ?? "—") / 60")
       Text("Sprechen · \(result.oral?.formatted() ?? "—") / 60")
       if let total = result.total, let meets = result.meetsTarget {
-        Text("Tahmini toplam · \(total.formatted()) / 240").font(.title3.bold())
-        Text(meets ? "Deneme hedefi karşılandı." : "Deneme hedefi henüz karşılanmadı.")
+        Text(L("Tahmini toplam · {0} / 240", total.formatted())).font(.title3.bold())
+        Text(meets ? L("Deneme hedefi karşılandı.") : L("Deneme hedefi henüz karşılanmadı."))
       } else {
-        Text("Dil bilgisi · \(result.language.formatted()) / 6. Yazma puanına dahildir.")
+        Text(L("Dil bilgisi · {0} / 6. Yazma puanına dahildir.", result.language.formatted()))
         Text("Tahmini toplam için aşağıdaki değerlendirmeleri tamamla.").font(.footnote)
       }
       Text(
@@ -28,10 +28,10 @@ struct DTBReview: View {
   }
 
   func ratings(_ title: String, _ rows: [DTBResult.Criterion]) -> some View {
-    DisclosureGroup(title) {
+    DisclosureGroup(L(title)) {
       ForEach(rows) { row in
         Picker(
-          row.id,
+          L(row.id),
           selection: Binding(
             get: { attempt.ratings?[row.id] ?? -1 },
             set: { value in

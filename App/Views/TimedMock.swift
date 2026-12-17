@@ -38,8 +38,8 @@ struct TimedMock: View {
 
   private func content(_ proxy: ScrollViewProxy) -> some View {
     Page {
-      if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
-      if let message = player.errorMessage { Text(message).foregroundStyle(.red) }
+      if !problem.isEmpty { Text(L(problem)).foregroundStyle(.red) }
+      if let message = player.errorMessage { Text(L(message)).foregroundStyle(.red) }
       if let document {
         if let stage {
           if attempt.deadline == nil {
@@ -56,7 +56,7 @@ struct TimedMock: View {
         if attempt.deadline != nil {
           let seconds = attempt.remaining(at: now)
           HStack {
-            Text(stage?.title ?? "").font(.subheadline.bold())
+            Text(L(stage?.title ?? "")).font(.subheadline.bold())
             Spacer()
             Text(String(format: "%02d:%02d", seconds / 60, seconds % 60)).monospacedDigit().bold()
               .foregroundStyle(seconds < 120 ? Color.red : Color.primary)
@@ -174,15 +174,17 @@ struct TimedMock: View {
           Image(
             systemName: i < attempt.index
               ? "checkmark.circle.fill" : i == attempt.index ? "play.circle.fill" : "circle")
-          Text(part.title)
+          Text(L(part.title))
           Spacer()
-          Text("\(part.minutes) dk").monospacedDigit()
+          Text(L("{0} dk", part.minutes)).monospacedDigit()
         }
       }
     }.panel()
     if exam == .dtb {
       Text(
-        "Yazılı 125 dk · Okuma 45 + şikâyet yanıtı 20, dinleme 20 + telefon notu 5, dil bilgisi ve forum 35 dk. Sözlü bölüm hazırlıksızdır."
+        L(
+          "Yazılı 125 dk · Okuma 45 + şikâyet yanıtı 20, dinleme 20 + telefon notu 5, dil bilgisi ve forum 35 dk. Sözlü bölüm hazırlıksızdır."
+        )
       )
       if paper.hasAudio {
         Text(
@@ -205,7 +207,7 @@ struct TimedMock: View {
       if store.isSilent { QuietButton() }
       Text("Ses otomatik başlar. Uygulamadan ayrılırsan geçen kısmı kaçırırsın.")
     }
-    Button("Başlat · " + current.title) {
+    Button(L("Başlat · ") + L(current.title)) {
       now = Date()
       page = current.pages?.lowerBound ?? 1
       attempt.begin(exam, at: now)
@@ -233,14 +235,14 @@ struct TimedMock: View {
       }
     }
     answerFields(part)
-    Button(part.pages == nil ? "Molayı bitir" : "Bölümü teslim et") { submitting = true }
+    Button(part.pages == nil ? L("Molayı bitir") : L("Bölümü teslim et")) { submitting = true }
       .primaryAction()
   }
 
   @ViewBuilder private func answerFields(_ part: MockExam.Stage) -> some View {
     if !part.numbers.isEmpty {
       let answered = part.numbers.filter { attempt.answers[$0] != nil }.count
-      Text("Cevap kâğıdı · \(answered)/\(part.numbers.count)").font(.headline)
+      Text(L("Cevap kâğıdı · {0}/{1}", answered, part.numbers.count)).font(.headline)
       ForEach(exam.groups.filter { part.numbers.contains($0.id) }) { group in
         VStack(alignment: .leading, spacing: 8) {
           Text(group.title).font(.headline)
@@ -268,10 +270,10 @@ struct TimedMock: View {
       Text("Temizlemek için aynı şıkkı yeniden seç.").font(.footnote)
     }
     if exam != .dtb, part.title.hasPrefix("Sprechen"), part.prompts.isEmpty {
-      Text(attempt.drafts["Konuşma notları"] ?? "Konuşma notu yok.").panel()
+      Text(attempt.drafts["Konuşma notları"] ?? L("Konuşma notu yok.")).panel()
     }
     ForEach(part.prompts, id: \.self) { prompt in
-      Text(prompt).font(.headline)
+      Text(L(prompt)).font(.headline)
       TextField(
         "Almanca yaz…",
         text: Binding(
@@ -282,7 +284,8 @@ struct TimedMock: View {
             save()
           }), axis: .vertical
       ).autocorrectionDisabled().lineLimit(5...30).panel()
-      Text("\((attempt.drafts[prompt] ?? "").split(whereSeparator:\.isWhitespace).count) kelime")
+      Text(
+        L("{0} kelime", (attempt.drafts[prompt] ?? "").split(whereSeparator: \.isWhitespace).count))
     }
   }
 
@@ -299,30 +302,34 @@ struct TimedMock: View {
     let marked = exam.numbers.filter { attempt.answers[$0] != nil }
     let correct = marked.filter { attempt.answers[$0] == exam.solution($0) }.count
     Text("Deneme sonucu").font(.title.bold())
-    Text("\(score.formatted()) / \(exam.maximum.formatted()) puan").font(.title2.bold())
+    Text(L("{0} / {1} puan", score.formatted(), exam.maximum.formatted())).font(.title2.bold())
     Text(
-      "\(correct) doğru · \(marked.count-correct) yanlış · \(exam.numbers.count-marked.count) boş"
+      L(
+        "{0} doğru · {1} yanlış · {2} boş", correct, marked.count - correct,
+        exam.numbers.count - marked.count)
     )
     Text(
       "Sadece seçmeli sorular puanlandı. Yazma ve konuşmayı kitapçıktaki ölçütlerle ayrıca değerlendir."
     ).font(.headline)
-    Text(exam.manual)
+    Text(L(exam.manual))
     if exam == .dtb {
       DTBReview(attempt: $attempt, save: save)
     }
     ForEach(exam.groups) { group in
       let missed = group.range.filter { attempt.answers[$0] != exam.solution($0) }
-      DisclosureGroup("\(group.title) · \(exam.score(attempt.answers,in:[group]).formatted()) puan")
-      {
+      DisclosureGroup(
+        L("{0} · {1} puan", group.title, exam.score(attempt.answers, in: [group]).formatted())
+      ) {
         if missed.isEmpty { Text("Hepsi doğru.") }
         ForEach(missed, id: \.self) { n in
-          Text("\(n). \(attempt.answers[n] ?? "Boş") → \(exam.solution(n))").frame(
+          Text("\(n). \(attempt.answers[n] ?? L("Boş")) → \(exam.solution(n))").frame(
             maxWidth: .infinity, alignment: .leading)
         }
       }.panel()
     }
     ForEach(attempt.drafts.keys.sorted(), id: \.self) { prompt in
-      DisclosureGroup(prompt) { Text(attempt.drafts[prompt] ?? "").textSelection(.enabled) }.panel()
+      DisclosureGroup(L(prompt)) { Text(attempt.drafts[prompt] ?? "").textSelection(.enabled) }
+        .panel()
     }
     if exam == .dtb {
       Button("Değerlendirme ölçütleri") { page = exam.rubric }
@@ -344,7 +351,7 @@ private struct SectionBar: View {
     HStack(spacing: 16) {
       VStack(alignment: .leading, spacing: 6) {
         HStack {
-          Text("Bölüm · \(progress.filled)/\(progress.total)").fontWeight(.semibold)
+          Text(L("Bölüm · {0}/{1}", progress.filled, progress.total)).fontWeight(.semibold)
           Spacer(minLength: 4)
           Text(progress.fraction, format: .percent.precision(.fractionLength(0)))
         }.font(.subheadline.monospacedDigit())
@@ -354,9 +361,9 @@ private struct SectionBar: View {
       }
       .accessibilityElement(children: .ignore)
       .accessibilityLabel(
-        "Bu bölümde \(progress.total) yanıttan \(progress.filled) tanesi girildi.")
+        L("Bu bölümde {1} yanıttan {0} tanesi girildi.", progress.filled, progress.total))
       Button(action: action) {
-        Label(close ? "Metin" : "Yanıtlar", systemImage: close ? "book" : "checklist")
+        Label(close ? L("Metin") : L("Yanıtlar"), systemImage: close ? "book" : "checklist")
           .font(.subheadline.bold()).frame(minHeight: 34)
       }
       .buttonStyle(.bordered).tint(.indigo)

@@ -90,7 +90,9 @@ struct ShortMock: View {
       } else {
         if done {
           Text(
-            "Doğru · \(questions.indices.filter { answers[$0] == questions[$0].correct }.count) / 5"
+            L(
+              "Doğru · {0} / 5",
+              questions.indices.filter { answers[$0] == questions[$0].correct }.count)
           ).font(.title.bold())
         }
         Text(passage).panel()
@@ -121,7 +123,7 @@ struct ShortMock: View {
               Label(
                 item.options[item.correct],
                 systemImage: answers[i] == item.correct ? "checkmark.circle" : "xmark.circle")
-              Text(item.note).font(.subheadline)
+              Text(L(item.note)).font(.subheadline)
             }
           }.panel()
         }

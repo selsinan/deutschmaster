@@ -282,3 +282,34 @@ extension GrammarRule {
     }
   }()
 }
+
+/// Snapshot the queue so recording an answer cannot invalidate the active navigation destination.
+struct GrammarRun: Hashable {
+  struct Question: Hashable {
+    let id: String
+    let variant: Int
+  }
+  let questions: [Question]
+  private(set) var index = 0
+  private(set) var hits = 0
+  private(set) var response: String?
+  var current: Question? { questions.indices.contains(index) ? questions[index] : nil }
+  init(start: String, rules: [GrammarRule], reviews: [String: RuleReview]? = nil) {
+    let pivot = rules.firstIndex { $0.id == start } ?? 0
+    questions = (rules.dropFirst(pivot) + rules.prefix(pivot)).map {
+      Question(id: $0.id, variant: reviews?[$0.id]?.variant ?? 0)
+    }
+  }
+  mutating func answer(_ text: String) -> Bool? {
+    guard response == nil, let current, let rule = GrammarRule.find(current.id) else { return nil }
+    response = text
+    let correct = text == rule.answer
+    if correct { hits += 1 }
+    return correct
+  }
+  mutating func advance() {
+    guard response != nil else { return }
+    index += 1
+    response = nil
+  }
+}

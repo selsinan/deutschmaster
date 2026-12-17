@@ -9,11 +9,16 @@ struct Practice: View {
   @State private var initialized = false
   static let idioms = [
     Card(
-      word: "den Nagel auf den Kopf treffen", tr: "tam isabet etmek", de: "genau das Richtige sagen"
+      word: "den Nagel auf den Kopf treffen", tr: "tam isabet etmek",
+      en: "hit the nail on the head", de: "genau das Richtige sagen"
     ),
-    Card(word: "die Daumen drücken", tr: "şans dilemek", de: "jemandem Glück wünschen"),
-    Card(word: "auf dem Schlauch stehen", tr: "bir türlü anlayamamak", de: "etwas nicht verstehen"),
-    Card(word: "das Handtuch werfen", tr: "pes etmek", de: "aufgeben"),
+    Card(
+      word: "die Daumen drücken", tr: "şans dilemek", en: "keep your fingers crossed",
+      de: "jemandem Glück wünschen"),
+    Card(
+      word: "auf dem Schlauch stehen", tr: "bir türlü anlayamamak", en: "draw a blank",
+      de: "etwas nicht verstehen"),
+    Card(word: "das Handtuch werfen", tr: "pes etmek", en: "throw in the towel", de: "aufgeben"),
   ]
   var pool: [Card] {
     switch mode {
@@ -30,7 +35,7 @@ struct Practice: View {
   var body: some View {
     Page {
       if let card = round.queue.first {
-        Text("\(round.queue.count) kart kaldı").font(.subheadline.bold()).foregroundStyle(
+        Text(L("{0} kart kaldı", round.queue.count)).font(.subheadline.bold()).foregroundStyle(
           .secondary)
         if mode == .deck {
           VStack(alignment: .leading, spacing: 20) {
@@ -57,7 +62,7 @@ struct Practice: View {
           description: Text("Diğer oyunlarla devam edebilirsin."))
       }
       Button("Baştan başla") { restart() }
-    }.navigationTitle(mode.rawValue)
+    }.navigationTitle(L(mode.rawValue))
       .onAppear {
         if !initialized {
           restart()
@@ -137,7 +142,7 @@ struct Quiz: View {
       if let response {
         let correct = response == answer
         Label(
-          correct ? "Doğru" : "Yanıtın · " + response,
+          correct ? L("Doğru") : L("Yanıtın · ") + response,
           systemImage: correct ? "checkmark.circle.fill" : "xmark.circle")
         Text(answer).font(.headline)
         if !correct {
@@ -163,7 +168,7 @@ struct Quiz: View {
           let input = typed.trimmingCharacters(in: .whitespacesAndNewlines)
           evaluate(input.lowercased() == answer.lowercased() ? answer : input)
         }.primaryAction().disabled(typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
-        Button("Bilmiyorum, göster") { evaluate("Bilmiyorum") }
+        Button("Bilmiyorum, göster") { evaluate(L("Bilmiyorum")) }
         Button("Seçenekleri göster") { showChoices = true }
       } else {
         if mode == .chunks {
@@ -235,7 +240,7 @@ struct Spinner: View {
       if let result {
         Quiz(card: result, mode: .wheel, options: store.cards) { _ in self.result = nil }
       } else {
-        Button(spinning ? "Dönüyor…" : "Çarkı çevir") {
+        Button(spinning ? L("Dönüyor…") : L("Çarkı çevir")) {
           spinning = true
           let target = angle + Double(Int.random(in: 24...31)) * 45
           withAnimation(

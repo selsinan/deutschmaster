@@ -21,7 +21,7 @@ struct AccountView: View {
         VStack(alignment: .leading, spacing: 14) {
           if verifying {
             Text("E-postanı kontrol et").font(.title2.bold())
-            Text("\(email) adresine gönderilen altı haneli kodu gir.")
+            Text(L("{0} adresine gönderilen altı haneli kodu gir.", email))
             TextField("Doğrulama kodu", text: $code).keyboardType(.numberPad).textContentType(
               .oneTimeCode)
             Button("Geri dön") {
@@ -42,7 +42,7 @@ struct AccountView: View {
           }
           if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
           if busy { ProgressView() }
-          Button(verifying ? "Doğrula" : signup ? "Kod gönder" : "Giriş yap") {
+          Button(verifying ? L("Doğrula") : signup ? L("Kod gönder") : L("Giriş yap")) {
             busy = true
             Task { await submit() }
           }.primaryAction()
@@ -82,6 +82,7 @@ struct AccountView: View {
 }
 
 struct Inbox: View {
+  @AppStorage("translation") private var language = "TR"
   @EnvironmentObject var store: StudyStore
   @State private var name = ""
   @State private var busy = false
@@ -103,7 +104,7 @@ struct Inbox: View {
             }
           }
           ForEach(store.pending) { f in
-            Button("\(f.author.nick) · Kabul et") {
+            Button(L("{0} · Kabul et", f.author.nick)) {
               perform { api in
                 _ = try await api.call(
                   "rest/v1/friends?sender=eq." + f.sender.uuidString, "PATCH", ["accepted": true])
@@ -118,7 +119,7 @@ struct Inbox: View {
             VStack(alignment: .leading, spacing: 8) {
               Text(message.author.nick).font(.caption)
               Text(message.card.word).font(.headline)
-              Text(message.card.tr)
+              Text(message.card.meaning(language))
               Button("Desteme ekle") {
                 store.save(message.card)
                 perform { api in
@@ -129,8 +130,9 @@ struct Inbox: View {
           }
         }
       }
-    }.disabled(busy).refreshable { await store.sync() }.task { await store.sync() }.navigationTitle(
-      "Gelenler")
+    }.studyList().disabled(busy).refreshable { await store.sync() }.task { await store.sync() }
+      .navigationTitle(
+        "Gelenler")
   }
   func perform(_ action: @escaping (Cloud) async throws -> Void) {
     busy = true

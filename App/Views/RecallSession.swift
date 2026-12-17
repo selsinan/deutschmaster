@@ -17,7 +17,7 @@ struct RecallSession: View {
     Page {
       if let card = queue.first {
         HStack {
-          Text("\(queue.count) kart kaldı").font(.subheadline.bold())
+          Text(L("{0} kart kaldı", queue.count)).font(.subheadline.bold())
           Spacer()
           Text("\(step + 1) / 4").monospacedDigit()
         }
@@ -90,10 +90,12 @@ struct RecallSession: View {
                 Button(option) { check(option, answer) }.buttonStyle(.bordered)
               }
             } else {
-              TextField(step == 2 ? "Boşluğu tamamla" : "Almanca yaz veya dikte et", text: $input)
-                .textFieldStyle(.roundedBorder).autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .onSubmit { check(input, answer) }
+              TextField(
+                step == 2 ? L("Boşluğu tamamla") : L("Almanca yaz veya dikte et"), text: $input
+              )
+              .textFieldStyle(.roundedBorder).autocorrectionDisabled()
+              .textInputAutocapitalization(.never)
+              .onSubmit { check(input, answer) }
               Button("Kontrol et") { check(input, answer) }.primaryAction()
             }
             Button("Bilmiyorum, göster") { check("", answer) }
@@ -103,7 +105,7 @@ struct RecallSession: View {
         if length == 0 {
           Text("Bugün için bekleyen kart yok.")
         } else {
-          Stamp(title: daily ? "Günün kartları" : "Tekrar")
+          Stamp(title: daily ? L("Günün kartları") : L("Tekrar"))
         }
       }
     }.navigationTitle("Wort-Karte").onAppear {
@@ -194,7 +196,7 @@ struct Commute: View {
       Text("Önce anlamı dinle. Üç saniye içinde Almancasını hatırla, sonra kelimeyi ve örneği duy.")
       LanguagePicker()
       QuietButton()
-      Button(playing ? "Durdur" : "Günün kartlarını dinle") {
+      Button(playing ? L("Durdur") : L("Günün kartlarını dinle")) {
         playing.toggle()
         if !playing { store.stopSpeech() }
       }.primaryAction()

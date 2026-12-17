@@ -28,6 +28,7 @@ struct XRay: View {
 }
 
 struct GrammarHome: View {
+  @State private var run: GrammarRun?
   @EnvironmentObject var store: StudyStore
   var body: some View {
     List {
@@ -37,8 +38,10 @@ struct GrammarHome: View {
         if store.book.rules?.isEmpty != false { Text("Yanlış yaptığın kurallar burada görünür.") }
         ForEach(GrammarRule.rules) { rule in
           if let item = store.book.rules?[rule.id] {
-            NavigationLink {
-              RulePractice(rule: rule, variant: item.variant)
+            Button {
+              run = GrammarRun(
+                start: rule.id, rules: GrammarRule.rules.filter { store.book.rules?[$0.id] != nil },
+                reviews: store.book.rules)
             } label: {
               VStack(alignment: .leading) {
                 Text(rule.sentence(item.variant))
@@ -53,45 +56,60 @@ struct GrammarHome: View {
       }
       Section("Gramer kartları") {
         ForEach(GrammarRule.rules) { rule in
-          NavigationLink {
-            RulePractice(rule: rule, variant: 0)
+          Button {
+            run = GrammarRun(start: rule.id, rules: GrammarRule.rules)
           } label: {
             Text(rule.sentence(0))
           }
         }
       }
-    }.navigationTitle("Röntgen")
+    }.studyList().navigationTitle("Röntgen").navigationDestination(item: $run) {
+      RulePractice(session: $0)
+    }
   }
 }
 
 struct RulePractice: View {
   @EnvironmentObject var store: StudyStore
-  let rule: GrammarRule
-  let variant: Int
-  @State private var response: String?
+  @State private var run: GrammarRun
   @State private var choices: [String] = []
   @Environment(\.dismiss) private var dismiss
+  init(session: GrammarRun) { _run = State(initialValue: session) }
   var body: some View {
     Page {
-      Text(rule.sentence(variant)).font(.title2.bold())
-      if let response {
-        Text(response == rule.answer ? "Richtig!" : "Tekrar listene eklendi.")
-        XRay(rule: rule, variant: variant).panel()
-        Button("Devam") { dismiss() }.primaryAction()
-      } else {
-        ForEach(choices, id: \.self) { option in
-          Button(option) { answer(option) }.buttonStyle(.bordered)
+      if let current = run.current, let rule = GrammarRule.find(current.id) {
+        Text("\(run.index+1) / \(run.questions.count)").monospacedDigit()
+        ProgressView(
+          value: Double(run.index + (run.response == nil ? 0 : 1)),
+          total: Double(run.questions.count))
+        Text(rule.sentence(current.variant)).font(.title2.bold())
+        if let response = run.response {
+          Text(response == rule.answer ? L("Doğru") : L("Tekrar listene eklendi."))
+          XRay(rule: rule, variant: current.variant).panel()
+          Button("Devam") {
+            run.advance()
+            shuffle()
+          }.primaryAction()
+        } else {
+          ForEach(choices, id: \.self) { option in
+            Button(option) { answer(option) }.buttonStyle(.bordered)
+          }
+          Button("Bilmiyorum, göster") { answer("") }
         }
-        Button("Bilmiyorum, göster") { answer("") }
+      } else {
+        Label("Tur tamamlandı", systemImage: "checkmark.seal.fill").font(.title2.bold())
+        Text(L("Doğru") + " · \(run.hits) / \(run.questions.count)")
+        Button("Kapat") { dismiss() }.primaryAction()
       }
-    }.navigationTitle("Grammatik").onAppear {
-      if choices.isEmpty { choices = rule.options.shuffled() }
-    }
+    }.navigationTitle("Grammatik").onAppear { if choices.isEmpty { shuffle() } }
   }
-  func answer(_ value: String) {
-    response = value
-    store.book.recordRule(rule.id, correct: value == rule.answer, variant: variant)
-    store.feedback(value == rule.answer)
+  private func shuffle() {
+    choices = run.current.flatMap { GrammarRule.find($0.id) }?.options.shuffled() ?? []
+  }
+  private func answer(_ value: String) {
+    guard let current = run.current, let correct = run.answer(value) else { return }
+    store.book.recordRule(current.id, correct: correct, variant: current.variant)
+    store.feedback(correct)
   }
 }
 
@@ -133,7 +151,8 @@ struct SprachTrainer: View {
       }
       Button(
         checked
-          ? "Yeniden dene" : entries.count < item.ids.count ? "Cevapları göster" : "Kontrol et"
+          ? L("Yeniden dene")
+          : entries.count < item.ids.count ? L("Cevapları göster") : L("Kontrol et")
       ) {
         if checked {
           reset()

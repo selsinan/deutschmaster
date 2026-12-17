@@ -41,7 +41,9 @@ struct Games: View {
           } label: {
             VStack(alignment: .leading, spacing: 20) {
               Image(systemName: mode.symbol).font(.title).foregroundStyle(.indigo)
-              Text(mode.rawValue).font(.headline).multilineTextAlignment(.leading).fixedSize(
+              Text(LocalizedStringKey(mode.rawValue)).font(.headline).multilineTextAlignment(
+                .leading
+              ).fixedSize(
                 horizontal: false, vertical: true)
             }.frame(minHeight: 110, alignment: .topLeading).panel()
           }.buttonStyle(.plain)
@@ -52,6 +54,7 @@ struct Games: View {
 }
 
 struct Completion: View {
+  @AppStorage("translation") private var language = "TR"
   let writing: Bool
   let job: Bool
   @State private var topic = 0
@@ -93,7 +96,10 @@ struct Completion: View {
             }
           } else if writing {
             TextField("Redemittel", text: $values[i]).textFieldStyle(.roundedBorder)
-            Button(hints.contains(i) ? gap.tips[i] : "İpucu") { hints.insert(i) }
+            Button(
+              hints.contains(i)
+                ? (gap.rule(at: i)?.explanation(language) ?? gap.tips[i]) : L("İpucu")
+            ) { hints.insert(i) }
           } else {
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 62))]) {
               ForEach(Gap.pills, id: \.self) { p in
@@ -104,7 +110,7 @@ struct Completion: View {
           }
         }.panel()
       }
-      Button(checked ? "Yeniden dene" : "Metni kontrol et") {
+      Button(checked ? L("Yeniden dene") : L("Metni kontrol et")) {
         if checked {
           reset()
         } else {
@@ -121,7 +127,7 @@ struct Completion: View {
         Text("Her boşluk için iki örnek kalıp kabul edilir. Başka geçerli ifadeler de olabilir.")
           .font(.footnote)
       }
-    }.navigationTitle(writing ? "Schreiben" : "Edatlar")
+    }.navigationTitle(writing ? L("Schreiben") : L("Edatlar"))
   }
   func reset() {
     checked = false

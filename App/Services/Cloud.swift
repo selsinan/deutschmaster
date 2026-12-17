@@ -29,7 +29,7 @@ struct Session: Decodable {
 }
 struct Notice: LocalizedError {
   let errorDescription: String?
-  init(_ text: String) { errorDescription = text }
+  init(_ text: String) { errorDescription = L(text) }
 }
 
 struct Cloud {
@@ -59,7 +59,8 @@ struct Cloud {
     case 401: throw Notice("Oturum geçersiz. Yeniden giriş yapın.")
     case 409: throw Notice("Bu kayıt zaten mevcut.")
     case 429: throw Notice("Çok fazla deneme. Biraz bekleyin.")
-    default: throw Notice("İşlem tamamlanamadı (\(http.statusCode)). Bilgilerinizi kontrol edin.")
+    default:
+      throw Notice(L("İşlem tamamlanamadı ({0}). Bilgilerinizi kontrol edin.", http.statusCode))
     }
   }
 

@@ -23,7 +23,7 @@ struct NotebookScanner: View {
           Button("Sayfayı tara", systemImage: "camera") { camera = true }
         }
         if busy { ProgressView() }
-        if !issue.isEmpty { Text(issue).foregroundStyle(.secondary) }
+        if !issue.isEmpty { Text(L(issue)).foregroundStyle(.secondary) }
         if !text.isEmpty {
           TextField("Tarama", text: $text, axis: .vertical).lineLimit(2...10).textFieldStyle(
             .roundedBorder)
@@ -53,7 +53,7 @@ struct NotebookScanner: View {
             if let data = try? await item?.loadTransferable(type: Data.self) {
               recognize(data)
             } else {
-              issue = "Görüntü açılamadı."
+              issue = L("Görüntü açılamadı.")
             }
           }
         }
@@ -84,7 +84,7 @@ struct NotebookScanner: View {
           return (request.results ?? []).compactMap { $0.topCandidates(1).first?.string }.joined(
             separator: "\n")
         }.value
-        if text.isEmpty { issue = "Yazı bulunamadı. Daha aydınlık bir fotoğraf dene." }
+        if text.isEmpty { issue = L("Yazı bulunamadı. Daha aydınlık bir fotoğraf dene.") }
       } catch { issue = error.localizedDescription }
     }
   }
