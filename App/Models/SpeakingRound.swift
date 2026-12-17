@@ -29,9 +29,10 @@ struct RecordedTurn {
   let duration: TimeInterval
   let text: String
   let incomplete: Bool
+  var hints: SpeechHints = .none
 
   var automaticAnswer: SpokenAnswer? {
-    guard !incomplete else { return nil }
+    guard !incomplete, !hints.isPromptEcho(text), hints.suggestion(for: text) == nil else { return nil }
     return SpokenAnswer(text, seconds: duration)
   }
 }

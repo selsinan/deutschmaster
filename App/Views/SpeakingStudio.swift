@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SpeakingStudio: View {
   let track: Track
+  @AppStorage("speakingTopicHints") private var useHints = true
   var body: some View {
     let topics = SpeakingTopic.list(for: track)
     let parts = topics.map(\.part).reduce(into: [String]()) { list, part in
@@ -39,12 +40,25 @@ struct SpeakingStudio: View {
           Text(part).textCase(nil).font(.headline)
         }
       }
+      Section {
+        Toggle("Konu kelimeleriyle tanı", isOn: $useHints)
+        #if DEBUG
+          NavigationLink {
+            SpeechComparisonView()
+          } label: {
+            Label("Ses tanıma testi", systemImage: "waveform.badge.magnifyingglass")
+          }
+        #endif
+      } footer: {
+        Text("Konuşma tanıma, konudan ve son sorudan birkaç kelimeyi ipucu olarak kullanır.")
+      }
     }.studyList().navigationTitle("Sprechen")
   }
 }
 
 private struct SpeakingPractice: View {
   let track: Track
+  @AppStorage("speakingTopicHints") private var useHints = true
   @EnvironmentObject private var store: StudyStore
   @Environment(\.scenePhase) private var phase
   @AppStorage("translation") private var language = "TR"
@@ -267,6 +281,10 @@ private struct SpeakingPractice: View {
         Text("Kaydını dinle ve söylediğini Almanca yaz. Süren korunur.")
           .font(.subheadline)
       }
+      if !draft.isEmpty && problem.isEmpty {
+        Text("Doğru duyuldu mu? Kaydı dinleyip yalnızca yanlış algılanan kelimeleri düzelt.")
+          .font(.subheadline)
+      }
       HStack {
         Button {
           store.stopSpeech()
@@ -303,6 +321,14 @@ private struct SpeakingPractice: View {
     if mic.reviewing, let originalDuration { reviewControls(originalDuration) }
     TextField("Almanca yanıtın", text: $draft, axis: .vertical)
       .lineLimit(3...10).textFieldStyle(.roundedBorder).autocorrectionDisabled().focused($writing)
+    if mic.reviewing, let choice = mic.hints.suggestion(for: draft) {
+      Button {
+        draft = choice.revised
+      } label: {
+        Label(
+          L("“{0}” yerine “{1}” kullan", choice.heard, choice.alternative), systemImage: "pencil")
+      }.buttonStyle(.bordered)
+    }
     if originalDuration == nil { Text("Yazılı yanıtta süre ölçülmez.").font(.footnote) }
     Button("Yanıtı gönder") {
       guard let answer = SpokenAnswer(draft, seconds: originalDuration) else { return }
@@ -351,11 +377,8 @@ private struct SpeakingPractice: View {
           busy = "Almanca konuşman yazıya çevriliyor…"
           let capture = try await mic.retryLocally()
           try Task.checkCancellation()
-          if let answer = capture.automaticAnswer {
-            await submit(answer)
-            return
-          }
-          problem = L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.")
+          await handle(capture, reportFailure: true)
+          return
         }
         busy = nil
       } catch {
@@ -376,7 +399,8 @@ private struct SpeakingPractice: View {
     store.stopSpeech()
     job = Task {
       do {
-        try await mic.begin()
+        let hints = SpeechHints(topic: round.topic, question: round.replies.last?.question)
+        try await mic.begin(hints: useHints ? hints : .none)
         if !Task.isCancelled { busy = nil }
       } catch { failed(error) }
     }
@@ -393,24 +417,29 @@ private struct SpeakingPractice: View {
           capture = try await mic.finish()
         }
         try Task.checkCancellation()
-        if let answer = capture.automaticAnswer {
-          await submit(answer)
-        } else {
-          draft = capture.text
-          originalDuration = capture.duration
-          if !draft.isEmpty {
-            problem = L("Kaydın bir bölümü anlaşılamadı. […] işaretli yeri kontrol edip gönder.")
-          } else {
-            problem =
-              (useApple || offlineReady)
-              ? L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.") : ""
-          }
-          busy = nil
-          typing = true
-        }
+        await handle(capture, reportFailure: useApple || offlineReady)
       } catch { failed(error) }
     }
   }
+
+  private func handle(_ capture: RecordedTurn, reportFailure: Bool) async {
+    if let answer = capture.automaticAnswer {
+      await submit(answer)
+      return
+    }
+    draft = capture.text
+    originalDuration = capture.duration
+    if !draft.isEmpty && capture.incomplete {
+      problem = L("Kaydın bir bölümü anlaşılamadı. […] işaretli yeri kontrol edip gönder.")
+    } else if draft.isEmpty && reportFailure {
+      problem = L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.")
+    } else {
+      problem = ""
+    }
+    busy = nil
+    typing = true
+  }
+
   private func submit(_ answer: SpokenAnswer) async {
     guard !Task.isCancelled else { return }
     mic.cancel()

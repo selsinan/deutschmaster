@@ -8,6 +8,7 @@ final class SpeakingRecorder: ObservableObject {
   @Published private(set) var started: Date?
   @Published private(set) var processing = 0
   @Published private(set) var reviewing = false
+  private(set) var hints = SpeechHints.none
   private var player: AVAudioPlayer?
   private var recorder: AVAudioRecorder?
   private var activeID: UUID?
@@ -28,11 +29,12 @@ final class SpeakingRecorder: ObservableObject {
   var canAskApple: Bool { reviewing && route(approvedForThisClip: true) == .apple }
   var automatic: Bool { OfflineGermanSpeech.installed || route() == .local }
 
-  func begin() async throws {
+  func begin(hints: SpeechHints) async throws {
     try Task.checkCancellation()
     cancel()
     let id = UUID()
     activeID = id
+    self.hints = hints
     guard await AVAudioApplication.requestRecordPermission() else {
       throw Notice("Ayarlar’da MitKarte için mikrofon izni ver.")
     }
@@ -73,6 +75,29 @@ final class SpeakingRecorder: ObservableObject {
       throw Notice("Mikrofon kullanılamıyor.")
     }
   }
+
+  #if DEBUG
+    /// Same CAF for both runs. No Apple fallback, coaching, storage or transcript corrections.
+    func compare(_ sample: SpeechSample, hintsFirst: Bool) async throws -> SpeechComparison {
+      guard recording, let url = audioURL, let id = activeID else { throw CancellationError() }
+      releaseMicrophone()
+      defer { if activeID == id { cancel() } }
+      func measure(_ terms: SpeechHints) async throws -> SpeechMeasurement {
+        try Task.checkCancellation()
+        let start = ProcessInfo.processInfo.systemUptime
+        let raw = try await OfflineGermanSpeech.recognize(url, hints: terms)
+        let elapsed = ProcessInfo.processInfo.systemUptime - start
+        try Task.checkCancellation()
+        return SpeechMeasurement(
+          reference: sample.reference,
+          text: GermanTranscript.clean(raw) ?? "", milliseconds: Int((elapsed * 1000).rounded()))
+      }
+      let first = try await measure(hintsFirst ? sample.hints : .none)
+      let second = try await measure(hintsFirst ? .none : sample.hints)
+      return SpeechComparison(
+        baseline: hintsFirst ? second : first, contextual: hintsFirst ? first : second)
+    }
+  #endif
 
   func finish() async throws -> RecordedTurn {
     guard recording else { throw CancellationError() }
@@ -119,11 +144,11 @@ final class SpeakingRecorder: ObservableObject {
     guard rate > 0, file.length > 0 else { throw Notice("Konuşma algılanmadı. Tekrar dene.") }
     let duration = Double(file.length) / rate
     if !approvedForThisClip && OfflineGermanSpeech.installed {
-      let text = try? await OfflineGermanSpeech.recognize(url)
+      let text = try? await OfflineGermanSpeech.recognize(url, hints: hints)
       try Task.checkCancellation()
       guard activeID == id else { throw CancellationError() }
       if let text, let clean = GermanTranscript.clean(text) {
-        return RecordedTurn(duration: duration, text: clean, incomplete: false)
+        return capture(duration: duration, text: clean, incomplete: false)
       }
     }
     let choice = route(approvedForThisClip: approvedForThisClip)
@@ -168,8 +193,13 @@ final class SpeakingRecorder: ObservableObject {
     guard activeID == id else { throw CancellationError() }
     let text = segments.joined(separator: " ")
     let usable = SpokenAnswer(text, seconds: duration) != nil
-    reviewing = incomplete || !usable
-    return RecordedTurn(duration: duration, text: usable ? text : "", incomplete: reviewing)
+    return capture(duration: duration, text: usable ? text : "", incomplete: incomplete || !usable)
+  }
+
+  private func capture(duration: TimeInterval, text: String, incomplete: Bool) -> RecordedTurn {
+    let result = RecordedTurn(duration: duration, text: text, incomplete: incomplete, hints: hints)
+    reviewing = result.automaticAnswer == nil
+    return result
   }
 
   private func recognize(
@@ -180,6 +210,7 @@ final class SpeakingRecorder: ObservableObject {
     let request = SFSpeechAudioBufferRecognitionRequest()
     request.requiresOnDeviceRecognition = route != .apple
     request.shouldReportPartialResults = false
+    request.contextualStrings = hints.words
     request.addsPunctuation = true
     let (stream, continuation) = AsyncThrowingStream<String, Error>.makeStream()
     recognition = german.recognitionTask(with: request) { result, error in

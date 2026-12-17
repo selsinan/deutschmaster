@@ -98,7 +98,7 @@ enum SpeakingCoach {
         response = "Natürlich, ein stilles Wasser."
       } else if last.contains("sprudel") || last.contains("mit kohlensäure") {
         response = "Gerne, ein Wasser mit Sprudel."
-      } else if last.contains("groß") {
+      } else if last.contains("groß") || last.contains("gross") {
         response = "Gerne, ein großes Glas."
       } else if last.contains("klein") {
         response = "Gerne, ein kleines Glas."
@@ -112,7 +112,7 @@ enum SpeakingCoach {
       if !["still", "sprudel", "kohlensäure"].contains(where: all.contains) {
         options.append("Möchten Sie stilles Wasser oder Wasser mit Sprudel?")
       }
-      if !all.contains("groß") && !all.contains("klein") {
+      if !all.contains("groß") && !all.contains("gross") && !all.contains("klein") {
         options.append("Darf es ein großes oder ein kleines Glas sein?")
       }
       return reply(

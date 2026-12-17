@@ -53,6 +53,16 @@ Süre, ilk yanıta ait çalışma hedefidir. İlk konuşma için telc Deutsch B2
 4. Üç yanıttan sonra süreler, dil bilgisi, görev formatı ve sonraki çalışma önerisi gösterilir. Yazılı yanıtların süresi ölçülmez. Kayıt süresine konuşma sırasındaki duraklamalar dahildir. Değerlendirme yazıya dökülen metni kullanır. Uzun metinlerde model için baştan ve sondan bölümler seçilir. Tanıma ve model hataları olabilir.
 5. Gerçek iPhone’da izin reddini, uçak modunu, kaydı iptal etmeyi ve kayıt sırasında arka plana geçmeyi deneyin. Geçici ses dosyası yanıt gönderildiğinde, iptalde veya ekran arka plana geçtiğinde silinir. Konuşma metinleri turdan sonra geçmişe eklenmez. Günlük Sprechen görevi geri bildirim aşamasında tamamlanır.
 
+### Sprechen · Tanıma doğruluğunu ölçme
+
+**Konu kelimeleriyle tanı** varsayılan olarak açıktır. Whisper ve Apple Speech, görevden ve son sorudan en fazla altı kelimeyi ipucu olarak alır. Normal turda ek bir Whisper çalıştırması yapılmaz. İpuçları beklenmeyen yanıtları yanlış yönlendirebilir. Konu listesinin altından özelliği kapatabilirsiniz. Kısa yanıtlarda konu kelimesine yakın yazılan bazı isimler için uygulama kaydı dinleyip metni onaylamanızı ister. Örneğin “Gloss” yerine “Glas” önerisini kabul edebilir, metni kendiniz düzenleyebilir veya aynen gönderebilirsiniz. Bu kontrol telaffuzu ölçmez.
+
+Xcode ile Debug derlemesinde **Sprechen → Ses tanıma testi** (Almanca **Spracherkennung testen**) seçeneğini açın. Önce bir konuşma görevinden Whisper’ı indirin. Aynı iPhone’da, sabit bir mikrofon mesafesinde, her konuşmacı için ayrı tur yapın.
+
+1. A1, telc B2 ve DTB B2 için 12 cümleyi sırayla aynen okuyun. **Durdur ve karşılaştır** ile aynı kayıt, ipuçları açık ve kapalı olarak cihazda işlenir. Sıra her örnekte değişir. Referans cümle tanıma motoruna verilmez. Test yalnız Whisper’ı karşılaştırır.
+2. Farklı bir cümle okuduysanız tekrar kaydedin. Doğru okuyup yanlış tanınanları da sonuca ekleyin. “Tee” gibi ipucu listesinde olmayan sözcüklere özellikle bakın. Kayıtlar işlem sonunda silinir. Sonuçları saklamak için ekrandan çıkmadan özetin ekran görüntüsünü alın.
+3. WER, kelime düzeyinde ekleme, silme ve değiştirme sayılarının toplam referans kelime sayısına oranıdır. Noktalama, büyük harf ve ß/ss farkları sayılmaz. Süre ses dosyasını okuma, model yükleme ve tanımayı kapsar. İpuçlarıyla WER düşüyor, anlam değişmiyor ve gecikme kabul edilebilir kalıyorsa açık tutun. Küçük farklarda testi tekrarlayın. Bu kısa okuma denemesi serbest konuşmayı ve uzun sunumları tek başına temsil etmez.
+
 ## iPhone deneme listesi
 
 - **Profil → Görünüm** altında dili değiştirin. Sekme adlarını, görevleri ve gramer açıklamalarını kontrol edin. Almanca örnekler ve sınav soruları Almanca kalır. Sistem, Deniz, Adaçayı, Lavanta veya Kum arka planını seçin. Açık ve koyu görünümde deneyin. Uygulamayı yeniden açınca ayarlar korunur.

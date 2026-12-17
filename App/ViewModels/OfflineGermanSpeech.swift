@@ -47,7 +47,7 @@ enum OfflineGermanSpeech {
     if !installed { try FileManager.default.moveItem(at: temporary, to: model) }
   }
 
-  static func recognize(_ url: URL) async throws -> String {
+  static func recognize(_ url: URL, hints: SpeechHints) async throws -> String {
     let file = try AVAudioFile(forReading: url)
     guard file.processingFormat.sampleRate == 16000, file.processingFormat.channelCount == 1,
       file.length > 0, file.length <= 16000 * 370,
@@ -57,6 +57,7 @@ enum OfflineGermanSpeech {
     try file.read(into: buffer)
     guard let channel = buffer.floatChannelData?[0] else { throw GermanDecoder.Failure.empty }
     let samples = Array(UnsafeBufferPointer(start: channel, count: Int(buffer.frameLength)))
-    return try await GermanDecoder.shared.transcribe(model: model, mono16k: samples)
+    return try await GermanDecoder.shared.transcribe(
+      model: model, mono16k: samples, hints: hints.words)
   }
 }

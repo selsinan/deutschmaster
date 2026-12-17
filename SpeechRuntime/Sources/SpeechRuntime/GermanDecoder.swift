@@ -6,7 +6,7 @@ public actor GermanDecoder {
   public static let shared = GermanDecoder()
   public enum Failure: Error { case invalidModel, decoding, empty }
 
-  public func transcribe(model: URL, mono16k: [Float]) throws -> String {
+  public func transcribe(model: URL, mono16k: [Float], hints: [String]) throws -> String {
     try Task.checkCancellation()
     guard mono16k.count >= 4000, mono16k.count <= 16000 * 370,
       mono16k.contains(where: { abs($0) > 0.001 })
@@ -31,8 +31,12 @@ public actor GermanDecoder {
     params.abort_callback = { _ in Task.isCancelled }
     let status = "de".withCString { language in
       params.language = language
-      return mono16k.withUnsafeBufferPointer {
-        whisper_full(context, params, $0.baseAddress, Int32($0.count))
+      // Keep both C strings alive throughout the synchronous decoder call.
+      return hints.joined(separator: ", ").withCString { prompt in
+        params.initial_prompt = hints.isEmpty ? nil : prompt
+        return mono16k.withUnsafeBufferPointer {
+          whisper_full(context, params, $0.baseAddress, Int32($0.count))
+        }
       }
     }
     try Task.checkCancellation()
@@ -43,7 +47,7 @@ public actor GermanDecoder {
       let line = String(cString: text).trimmingCharacters(in: .whitespacesAndNewlines)
       if !line.isEmpty { lines.append(line) }
     }
-    guard !lines.isEmpty else { throw Failure.empty }
+    // An empty hypothesis counts as missed words in the paired test.
     return lines.joined(separator: " ")
   }
 }

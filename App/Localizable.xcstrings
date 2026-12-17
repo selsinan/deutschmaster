@@ -13708,6 +13708,351 @@
           }
         }
       }
+    },
+    "Konu kelimeleriyle tanı": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konu kelimeleriyle tanı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use topic hints"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Themenwörter nutzen"
+          }
+        }
+      }
+    },
+    "Ses tanıma testi": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses tanıma testi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition test"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spracherkennung testen"
+          }
+        }
+      }
+    },
+    "Konuşma tanıma, konudan ve son sorudan birkaç kelimeyi ipucu olarak kullanır.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konuşma tanıma, konudan ve son sorudan birkaç kelimeyi ipucu olarak kullanır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speech recognition uses a few words from the topic and most recent question as hints."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Spracherkennung nutzt einige Wörter aus dem Thema und der letzten Frage als Hinweise."
+          }
+        }
+      }
+    },
+    "Doğru duyuldu mu? Kaydı dinleyip yalnızca yanlış algılanan kelimeleri düzelt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doğru duyuldu mu? Kaydı dinleyip yalnızca yanlış algılanan kelimeleri düzelt."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Was that what you said? Listen back and only change words that were misheard."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richtig verstanden? Hör dir die Aufnahme an und korrigiere nur falsch erkannte Wörter."
+          }
+        }
+      }
+    },
+    "“{0}” yerine “{1}” kullan": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“{0}” yerine “{1}” kullan"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Replace “{0}” with “{1}”"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„{0}“ durch „{1}“ ersetzen"
+          }
+        }
+      }
+    },
+    "Önce bir Sprechen konusu açıp Whisper modelini indir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce bir Sprechen konusu açıp Whisper modelini indir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First open a speaking topic and download the Whisper model."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne zuerst ein Thema unter „Sprechen“ und lade das Whisper-Modell herunter."
+          }
+        }
+      }
+    },
+    "Cümleyi aynen oku. Aynı kayıt cihazda iki kez işlenir ve silinir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cümleyi aynen oku. Aynı kayıt cihazda iki kez işlenir ve silinir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the sentence exactly as written. The same recording is processed twice on this device and then deleted."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lies den Satz genau so vor. Dieselbe Aufnahme wird auf diesem Gerät zweimal verarbeitet und dann gelöscht."
+          }
+        }
+      }
+    },
+    "Ses işleniyor…": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses işleniyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Processing audio…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aufnahme wird verarbeitet…"
+          }
+        }
+      }
+    },
+    "İpucu kapalı": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İpucu kapalı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Without hints"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ohne Hinweise"
+          }
+        }
+      }
+    },
+    "İpucu açık": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İpucu açık"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "With hints"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Hinweisen"
+          }
+        }
+      }
+    },
+    "Sonucu ekle ve ilerle": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sonucu ekle ve ilerle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include result and continue"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ergebnis übernehmen und weiter"
+          }
+        }
+      }
+    },
+    "Tekrar kaydet": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tekrar kaydet"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Record again"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erneut aufnehmen"
+          }
+        }
+      }
+    },
+    "Durdur ve karşılaştır": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Durdur ve karşılaştır"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop and compare"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stoppen und vergleichen"
+          }
+        }
+      }
+    },
+    "Toplam · {0} kayıt": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toplam · {0} kayıt"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Total · {0} recordings"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Insgesamt · {0} Aufnahmen"
+          }
+        }
+      }
+    },
+    "WER kelime hata oranıdır. Düşük değer daha iyidir. Süre, kayıt başına ortalama işlem süresidir. Sonuçlar bu ekrandan çıkınca silinir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WER kelime hata oranıdır. Düşük değer daha iyidir. Süre, kayıt başına ortalama işlem süresidir. Sonuçlar bu ekrandan çıkınca silinir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WER is the word error rate. Lower is better. Time is the mean processing time per clip. Results are cleared when you leave this screen."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "WER ist die Wortfehlerrate. Niedriger ist besser. Die Zeit ist die mittlere Verarbeitungsdauer pro Aufnahme. Beim Verlassen dieser Ansicht werden die Ergebnisse gelöscht."
+          }
+        }
+      }
     }
   },
   "version": "1.0"
