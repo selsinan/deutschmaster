@@ -34,6 +34,28 @@ Kartlar günlük ilk açılışta seçilir. Sıra önce zamanı gelmiş tekrarla
 
 Tekrar yaklaşımının dayandığı çalışmalar [Roediger ve Karpicke, 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x) ve [Cepeda ve ark., 2006](https://doi.org/10.1037/0033-2909.132.3.354). Güncel sınav kitapçıklarını [telc](https://www.telc.net/) ve [BAMF](https://www.bamf.de/) üzerinden ayrıca kontrol edin. Bu bağlantıların içeriği geliştirme ortamında canlı olarak doğrulanamadı.
 
+## Hören · Karşılıklı diyaloglar
+
+**Bugün → Hören** veya **Hayat ve Sınav → Hören** yolunu açın. **Diyaloglar** seçiliyken günün senaryosuyla ilişkili bir konuşma gelir. Başlığa dokunarak diğer dokuz konudan birini açabilirsiniz. **Kısa kayıtlar** sekmesi önceki tek konuşmacılı alıştırmaları korur.
+
+| Rota | Her diyalogun altındaki sorular | Sınav temposunda tam dinleme |
+| --- | --- | --- |
+| A1 | 2 adet a/b/c | 2 |
+| A2 | 5 kişiyi 8 seçenekle eşleştirme | 2 |
+| telc Deutsch B1 | 5 doğru–yanlış | 2 |
+| telc Deutsch B2 | Radyo röportajı ve 10 doğru–yanlış | 1 |
+| Deutsch-Test für den Beruf B2 | İş yeri konuşması, 1 doğru–yanlış ve 1 a/b/c | 1 |
+| telc Deutsch B2+ Beruf | Aynı iş yeri kayıtlarına 2 adet a/b/c | 1 |
+| DTZ A2–B1 ve Goethe B1/B2 | 1 doğru–yanlış ve 1 a/b/c | 1 |
+| C1–C2 | Görüş ve çıkarım odaklı 3 adet a/b/c | 1 |
+
+Toplam 70 özgün diyalog vardır. Genel B2’de telc Deutsch B2 Übungstest 1, Hörverstehen Teil 2 örnek alınmıştır. DTB’de Deutsch-Test für den Beruf B2 Modelltest, Hören Teil 1’deki üç konuşmanın her biri için kullanılan soru çifti tek tek çalışılır. Diğer rotalarda da seçilen soru türleriyle kısa alıştırmalar yapılır. Tam uzunluk, süre ve resmî puanlama için ilgili sınav kitapçığına bakın.
+
+- Önce sorulara göz atın. **Diyaloğu dinle** ile başlayın. A ve B sırayla konuşur. Profil’deki hız ve Almanca ses tercihi kullanılır. İkinci bir Almanca ses yoksa B için sesin perdesi hafifçe düşer.
+- Çalışma modunda istediğiniz kadar dinleyebilir, **Konuşma metni** bölümünden tek tek satırları oynatabilir ve kelimelere dokunarak kart oluşturabilirsiniz. Sessiz modda metin doğrudan görünür.
+- **Sınav temposu** metni değerlendirmeye kadar gizler. Kayıt baştan sona oynatıldığında bir hak kullanılır. Yarıda durdurulan kayıt hak tüketmez. Bu modda sessiz çalışıyorsanız sesi açın veya çalışma moduna geçin.
+- Bütün soruları işaretleyip **Cevapları kontrol et** düğmesine dokunun. Her cevabın altında kanıt olarak ilgili konuşma satırı bulunur. Bu satırı tekrar dinleyebilirsiniz. Tam doğru tur günlük Hören hedefini tamamlar. **Yeniden dene** ve **Sonraki diyalog** yeni bir tur başlatır.
+
 ## Sprechen · Mikrofonla konuşma turu
 
 **Bugün → Sprechen** veya **Hayat ve Sınav → Sprechen** yolundan açın. Profil’de seçilen seviye ve sınava göre görevler değişir. Görevler tek kişilik, özgün alıştırmalardır. İkili sınav etkileşimini ya da resmî puanlamayı bütünüyle canlandırmaz. İki ek soru her görevde pratik için kullanılır.

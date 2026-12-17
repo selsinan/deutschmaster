@@ -141,6 +141,21 @@ final class StudyStore: ObservableObject {
     }
     .sorted { $0.quality.rawValue > $1.quality.rawValue }
   }
+  static var germanRate: Float {
+    let speed = UserDefaults.standard.double(forKey: "voiceSpeed")
+    let factor = (0.85...1.15).contains(speed) ? Float(speed) : 1
+    return AVSpeechUtteranceDefaultSpeechRate * factor
+  }
+
+  static func preferredVoice(_ choices: [AVSpeechSynthesisVoice], language: String)
+    -> AVSpeechSynthesisVoice?
+  {
+    let preferred = UserDefaults.standard.string(forKey: "germanVoice")
+    return choices.first(where: { $0.identifier == preferred })
+      ?? choices.first(where: { $0.quality != .default })
+      ?? AVSpeechSynthesisVoice(language: language)
+  }
+
   func say(_ text: String, slow: Bool = false, language: String = "de-DE") {
     guard !isSilent else {
       react(.sleepy, "Sessiz mod açık.")
@@ -156,14 +171,9 @@ final class StudyStore: ObservableObject {
       : AVSpeechSynthesisVoice.speechVoices()
         .filter { $0.language == language && !$0.voiceTraits.contains(.isNoveltyVoice) }
         .sorted { $0.quality.rawValue > $1.quality.rawValue }
-    let preferred = UserDefaults.standard.string(forKey: "germanVoice")
-    speech.voice =
-      choices.first(where: { $0.identifier == preferred })
-      ?? choices.first(where: { $0.quality != .default })
-      ?? AVSpeechSynthesisVoice(language: language)
-    let speed = UserDefaults.standard.double(forKey: "voiceSpeed")
-    let factor = language == "de-DE" && (0.85...1.15).contains(speed) ? Float(speed) : 1
-    speech.rate = AVSpeechUtteranceDefaultSpeechRate * factor * (slow ? 0.82 : 1)
+    speech.voice = Self.preferredVoice(choices, language: language)
+    let rate = language == "de-DE" ? Self.germanRate : AVSpeechUtteranceDefaultSpeechRate
+    speech.rate = rate * (slow ? 0.82 : 1)
     voice.speak(speech)
   }
   func react(_ mood: Mood, _ text: String) {

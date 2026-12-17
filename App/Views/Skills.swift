@@ -16,7 +16,7 @@ enum Skill: String, CaseIterable {
   var info: String {
     switch self {
     case .read: return "Metinden kanıt bul"
-    case .listen: return "Ayrıntıyı yakala"
+    case .listen: return "Diyalogları dinle ve soruları yanıtla"
     case .write: return "Taslağını oluştur"
     case .speak: return "Konuş, iki soruyu yanıtla ve geri bildirim al"
     }
@@ -110,42 +110,64 @@ struct TaskView: View {
   @State private var response = ""
   @State private var flipped = Bool.random()
   @State private var heard = false
+  @State private var dialogues = true
   var reading: Bool { skill == .read }
   var body: some View {
-    Page {
-      let options = Lesson.course(track)
-      Menu {
-        ForEach(options.indices, id: \.self) { i in
-          Button(options[i].title) {
-            store.stopSpeech()
-            response = ""
-            heard = false
-            flipped = Bool.random()
-            selected = options[i]
+    ScrollViewReader { proxy in
+      Page {
+        if !reading {
+          Picker("Dinleme türü", selection: $dialogues) {
+            Text("Diyaloglar").tag(true)
+            Text("Kısa kayıtlar").tag(false)
+          }.pickerStyle(.segmented).onChange(of: dialogues) { _, _ in store.stopSpeech() }
+        }
+        if !reading && dialogues {
+          let sets = ListeningDialogue.course(track)
+          let index = store.book.lessonIndex
+          if let first = sets.first {
+            ListeningStudio(
+              track: track, sets: sets,
+              initial: sets.indices.contains(index) ? sets[index] : first, scroll: proxy)
           }
+        } else {
+          singleExercise
         }
-      } label: {
-        Label(lesson.title, systemImage: "chevron.down.circle").font(.title2.bold())
       }
-      if reading {
-        StudyText(text: lesson.text)
-          .panel()
-        Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
-      } else {
-        QuietButton()
-        if store.isSilent {
-          StudyText(text: lesson.audio).panel()
-        }
-        Button {
-          store.say(lesson.audio)
-          heard = true
-        } label: {
-          Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
-        }.primaryAction()
-      }
-      question
     }.navigationTitle(L(skill.rawValue))
       .onDisappear { store.stopSpeech() }
+  }
+  @ViewBuilder private var singleExercise: some View {
+    let options = Lesson.course(track)
+    Menu {
+      ForEach(options.indices, id: \.self) { i in
+        Button(options[i].title) {
+          store.stopSpeech()
+          response = ""
+          heard = false
+          flipped = Bool.random()
+          selected = options[i]
+        }
+      }
+    } label: {
+      Label(lesson.title, systemImage: "chevron.down.circle").font(.title2.bold())
+    }
+    if reading {
+      StudyText(text: lesson.text)
+        .panel()
+      Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
+    } else {
+      QuietButton()
+      if store.isSilent {
+        StudyText(text: lesson.audio).panel()
+      }
+      Button {
+        store.say(lesson.audio)
+        heard = true
+      } label: {
+        Label(heard ? L("Tekrar dinle") : L("Kaydı dinle"), systemImage: "waveform")
+      }.primaryAction()
+    }
+    question
   }
   @ViewBuilder var question: some View {
     let right = reading ? lesson.right : lesson.heard
