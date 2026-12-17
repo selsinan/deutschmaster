@@ -7,7 +7,8 @@ let package = Package(
     .target(
       name: "StudyCore", path: "App",
       exclude: [
-        "Localizable.xcstrings", "InfoPlist.xcstrings", "Assets.xcassets", "PrivacyInfo.xcprivacy",
+        "Whisper-Licenses.txt", "Localizable.xcstrings", "InfoPlist.xcstrings", "Assets.xcassets",
+        "PrivacyInfo.xcprivacy",
         "DeutschMaster.swift", "Mascot", "Views",
         "ViewModels",
       ], sources: ["Models", "Services"]),

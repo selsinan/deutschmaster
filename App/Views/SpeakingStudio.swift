@@ -57,6 +57,10 @@ private struct SpeakingPractice: View {
   @State private var typing = false
   @State private var draft = ""
   @State private var showAppleConsent = false
+  @State private var offlineReady = OfflineGermanSpeech.installed
+  @State private var installing = false
+  @State private var pendingText = ""
+  @State private var settingsHint = false
   @State private var originalDuration: TimeInterval?
   @FocusState private var writing: Bool
 
@@ -81,12 +85,16 @@ private struct SpeakingPractice: View {
           Button("Son yanıtı düzelt") { editPrevious() }
           Button("Yeniden çalış") { reset() }.primaryAction()
         } else if let prompt = round.prompt {
+          if let previous = round.answers.last, busy == nil {
+            lastAnswer(previous.text)
+          }
           promptCard(prompt)
           if busy == nil {
             if typing { textEntry } else { voiceEntry }
             if !problem.isEmpty {
               Text(problem).foregroundStyle(.red)
-              if !typing, let url = URL(string: UIApplication.openSettingsURLString) {
+              if settingsHint && !typing, let url = URL(string: UIApplication.openSettingsURLString)
+              {
                 Link("Ayarları aç", destination: url)
               }
             }
@@ -96,12 +104,13 @@ private struct SpeakingPractice: View {
           }
         }
         if let busy {
+          if !pendingText.isEmpty { lastAnswer(pendingText) }
           HStack {
             ProgressView()
             Text(L(busy)).font(.callout)
             if mic.processing > 1 { Text("· \(mic.processing)") }
           }
-          Button("İptal") { cancelWork() }
+          Button("İptal") { cancelWork(keepClip: installing) }
         }
         if !round.answers.isEmpty { transcript }
         if feedback == nil && !mic.recording && busy == nil {
@@ -129,6 +138,33 @@ private struct SpeakingPractice: View {
     }
   }
 
+  private func lastAnswer(_ value: String) -> some View {
+    VStack(alignment: .leading, spacing: 5) {
+      Label("Senin yanıtın", systemImage: "person.wave.2").font(.caption.bold()).foregroundStyle(
+        .secondary)
+      Text(value).lineLimit(4).textSelection(.enabled)
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private var modelControl: some View {
+    VStack(alignment: .leading, spacing: 6) {
+      if offlineReady {
+        Label("Whisper · Çevrimdışı hazır", systemImage: "checkmark.circle.fill")
+          .font(.subheadline).foregroundStyle(.secondary)
+      } else {
+        Button {
+          installModel()
+        } label: {
+          Label("Whisper indir · 142 MiB", systemImage: "arrow.down.circle")
+        }.buttonStyle(.bordered)
+        Text(
+          "Bir kez indir. Kaydı durdurduğunda Almanca konuşman otomatik olarak cihazda yazıya çevrilir."
+        )
+        .font(.footnote).foregroundStyle(.secondary)
+      }
+    }
+  }
+
   private func promptCard(_ prompt: String) -> some View {
     VStack(alignment: .leading, spacing: 12) {
       HStack {
@@ -147,14 +183,22 @@ private struct SpeakingPractice: View {
           }.accessibilityLabel("Dinle")
         }
       }
-      Text(prompt).font(.title3).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+      if let reply = round.replies.last {
+        Text(reply.response)
+        Text(reply.question).font(.title3.bold()).lineSpacing(4).fixedSize(
+          horizontal: false, vertical: true)
+      } else {
+        Text(prompt).font(.title3).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
+      }
       if round.answers.isEmpty {
         Label(round.topic.move.focus, systemImage: "scope").font(.subheadline)
         Text(L("Hedef süre · {0}", SpeakingRound.clock(Double(round.topic.seconds))))
           .font(.subheadline.monospacedDigit())
       } else {
-        Text(round.questions?.generated == true ? L("Lumi · Yapay zekâ") : L("Hazır soru"))
-          .font(.caption).foregroundStyle(.secondary)
+        Text(
+          round.replies.last?.generated == true ? L("Lumi · Yapay zekâ") : L("Lumi · Konu pratiği")
+        )
+        .font(.caption).foregroundStyle(.secondary)
       }
     }.panel()
   }
@@ -205,6 +249,7 @@ private struct SpeakingPractice: View {
       } label: {
         Label("Konuşmaya başla", systemImage: "mic.fill").frame(maxWidth: .infinity)
       }.primaryAction()
+      modelControl
       Button("Yanıtımı yazacağım") {
         store.stopSpeech()
         problem = ""
@@ -217,6 +262,7 @@ private struct SpeakingPractice: View {
     VStack(alignment: .leading, spacing: 12) {
       Label(L("Kaydın · {0}", SpeakingRound.clock(seconds)), systemImage: "waveform").font(
         .headline)
+      if !offlineReady && draft.isEmpty { modelControl }
       if draft.isEmpty {
         Text("Kaydını dinle ve söylediğini Almanca yaz. Süren korunur.")
           .font(.subheadline)
@@ -287,7 +333,44 @@ private struct SpeakingPractice: View {
       }
     }.panel()
   }
+  private func installModel() {
+    guard !installing, busy == nil else { return }
+    settingsHint = false
+    problem = ""
+    installing = true
+    mic.stopPlayback()
+    store.stopSpeech()
+    busy = "Whisper indiriliyor…"
+    job = Task {
+      do {
+        try await OfflineGermanSpeech.install()
+        try Task.checkCancellation()
+        installing = false
+        offlineReady = true
+        if mic.reviewing {
+          busy = "Almanca konuşman yazıya çevriliyor…"
+          let capture = try await mic.retryLocally()
+          try Task.checkCancellation()
+          if let answer = capture.automaticAnswer {
+            await submit(answer)
+            return
+          }
+          problem = L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.")
+        }
+        busy = nil
+      } catch {
+        guard !Task.isCancelled else { return }
+        problem =
+          installing
+          ? L("Model indirilemedi. Bağlantını kontrol edip tekrar dene.")
+          : L("Kayıt okunamadı. Tekrar dene.")
+        installing = false
+        busy = nil
+      }
+    }
+  }
   private func startRecording() {
+    settingsHint = true
     problem = ""
     busy = "Mikrofon hazırlanıyor…"
     store.stopSpeech()
@@ -318,7 +401,9 @@ private struct SpeakingPractice: View {
           if !draft.isEmpty {
             problem = L("Kaydın bir bölümü anlaşılamadı. […] işaretli yeri kontrol edip gönder.")
           } else {
-            problem = useApple ? L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.") : ""
+            problem =
+              (useApple || offlineReady)
+              ? L("Yazıya çevirme başarısız oldu. Kaydın hâlâ burada.") : ""
           }
           busy = nil
           typing = true
@@ -330,12 +415,13 @@ private struct SpeakingPractice: View {
     guard !Task.isCancelled else { return }
     mic.cancel()
     problem = ""
+    pendingText = answer.text
     var next = round
-    if next.answers.isEmpty {
-      busy = "İki takip sorusu hazırlanıyor…"
-      let pair = await SpeakingCoach.questions(answer, track: track, topic: next.topic)
+    if next.answers.count < 2 {
+      busy = "Lumi yanıtını hazırlıyor…"
+      let reply = await SpeakingCoach.respond(to: answer, in: next, track: track)
       guard !Task.isCancelled else { return }
-      next.submit(answer, followUps: pair)
+      next.submit(answer, reply: reply)
     } else {
       next.submit(answer)
     }
@@ -349,6 +435,7 @@ private struct SpeakingPractice: View {
       store.say(prompt)
     }
     round = next
+    pendingText = ""
     busy = nil
     typing = false
     draft = ""
@@ -369,11 +456,13 @@ private struct SpeakingPractice: View {
     mic.cancel()
     problem = error is Notice ? error.localizedDescription : L("Kayıt okunamadı. Tekrar dene.")
   }
-  private func cancelWork() {
+  private func cancelWork(keepClip: Bool = false) {
     job?.cancel()
+    pendingText = ""
+    installing = false
     showAppleConsent = false
     job = nil
-    mic.cancel()
+    if !keepClip { mic.cancel() }
     store.stopSpeech()
     busy = nil
   }
@@ -390,6 +479,11 @@ private struct SpeakingResult: View {
   let feedback: SpeakingFeedback
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
+      if let last = round.answers.last {
+        Text("Senin yanıtın").font(.caption.bold()).foregroundStyle(.secondary)
+        Text(last.text).lineLimit(4).textSelection(.enabled)
+        Divider()
+      }
       HStack {
         Lumi(mood: .happy).frame(width: 62, height: 62)
         VStack(alignment: .leading) {

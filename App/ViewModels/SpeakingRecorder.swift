@@ -26,7 +26,7 @@ final class SpeakingRecorder: ObservableObject {
       approvedForThisClip: approvedForThisClip)
   }
   var canAskApple: Bool { reviewing && route(approvedForThisClip: true) == .apple }
-  var automatic: Bool { route() == .local }
+  var automatic: Bool { OfflineGermanSpeech.installed || route() == .local }
 
   func begin() async throws {
     try Task.checkCancellation()
@@ -37,9 +37,11 @@ final class SpeakingRecorder: ObservableObject {
       throw Notice("Ayarlar’da MitKarte için mikrofon izni ver.")
     }
     try Task.checkCancellation()
-    let status: SFSpeechRecognizerAuthorizationStatus = await withCheckedContinuation {
-      continuation in
-      SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+    var status = SFSpeechRecognizer.authorizationStatus()
+    if !OfflineGermanSpeech.installed && status == .notDetermined {
+      status = await withCheckedContinuation { continuation in
+        SFSpeechRecognizer.requestAuthorization { continuation.resume(returning: $0) }
+      }
     }
     try Task.checkCancellation()
     guard activeID == id else { throw CancellationError() }
@@ -78,6 +80,12 @@ final class SpeakingRecorder: ObservableObject {
     return try await transcribe(approvedForThisClip: false)
   }
 
+  func retryLocally() async throws -> RecordedTurn {
+    guard reviewing else { throw CancellationError() }
+    stopPlayback()
+    return try await transcribe(approvedForThisClip: false)
+  }
+
   func transcribeWithApproval() async throws -> RecordedTurn {
     guard reviewing else { throw CancellationError() }
     stopPlayback()
@@ -110,6 +118,14 @@ final class SpeakingRecorder: ObservableObject {
     let rate = file.processingFormat.sampleRate
     guard rate > 0, file.length > 0 else { throw Notice("Konuşma algılanmadı. Tekrar dene.") }
     let duration = Double(file.length) / rate
+    if !approvedForThisClip && OfflineGermanSpeech.installed {
+      let text = try? await OfflineGermanSpeech.recognize(url)
+      try Task.checkCancellation()
+      guard activeID == id else { throw CancellationError() }
+      if let text, let clean = GermanTranscript.clean(text) {
+        return RecordedTurn(duration: duration, text: clean, incomplete: false)
+      }
+    }
     let choice = route(approvedForThisClip: approvedForThisClip)
     guard choice != .review, let german = recognizer else {
       reviewing = true

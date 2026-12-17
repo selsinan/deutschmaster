@@ -1,0 +1,49 @@
+import Foundation
+import whisper
+
+/// Keep inference off the UI thread. Release model memory before calling Foundation Models.
+public actor GermanDecoder {
+  public static let shared = GermanDecoder()
+  public enum Failure: Error { case invalidModel, decoding, empty }
+
+  public func transcribe(model: URL, mono16k: [Float]) throws -> String {
+    try Task.checkCancellation()
+    guard mono16k.count >= 4000, mono16k.count <= 16000 * 370,
+      mono16k.contains(where: { abs($0) > 0.001 })
+    else { throw Failure.empty }
+    var options = whisper_context_default_params()
+    #if targetEnvironment(simulator)
+      options.use_gpu = false
+      options.flash_attn = false
+    #endif
+    guard let context = model.path.withCString({ whisper_init_from_file_with_params($0, options) })
+    else { throw Failure.invalidModel }
+    defer { whisper_free(context) }
+    try Task.checkCancellation()
+    var params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
+    params.translate = false
+    params.no_context = true
+    params.suppress_nst = true
+    params.print_realtime = false
+    params.print_progress = false
+    params.print_timestamps = false
+    params.n_threads = Int32(min(6, max(1, ProcessInfo.processInfo.activeProcessorCount - 2)))
+    params.abort_callback = { _ in Task.isCancelled }
+    let status = "de".withCString { language in
+      params.language = language
+      return mono16k.withUnsafeBufferPointer {
+        whisper_full(context, params, $0.baseAddress, Int32($0.count))
+      }
+    }
+    try Task.checkCancellation()
+    guard status == 0 else { throw Failure.decoding }
+    var lines: [String] = []
+    for i in 0..<whisper_full_n_segments(context) {
+      guard let text = whisper_full_get_segment_text(context, i) else { continue }
+      let line = String(cString: text).trimmingCharacters(in: .whitespacesAndNewlines)
+      if !line.isEmpty { lines.append(line) }
+    }
+    guard !lines.isEmpty else { throw Failure.empty }
+    return lines.joined(separator: " ")
+  }
+}

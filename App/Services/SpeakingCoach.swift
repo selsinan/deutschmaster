@@ -5,27 +5,30 @@ enum SpeakingCoach {
     "German oral exam practice, CEFR \(track.level.rawValue), \(track.exam). \(topic.part): \(topic.title). Task: \(topic.prompt) Focus: \(topic.move.focus)."
   }
 
-  static func questions(_ answer: SpokenAnswer, track: Track, topic: SpeakingTopic) async
-    -> FollowUps
+  static func respond(to answer: SpokenAnswer, in round: SpeakingRound, track: Track) async
+    -> SpeakingReply
   {
     if LumiAssistant.unavailable == nil {
       let style =
         track.level == .A1 || track.level == .A2
-        ? "Very short everyday questions, present tense, one idea each."
-        : "Ask for a specific detail, then explore a different aspect or reason."
+        ? "Use very short everyday sentences in the present tense."
+        : "Use precise language suitable for the level."
       let instruction = """
-        \(context(track, topic))
-        Act as the German examiner. Read the candidate's actual response. Ask exactly two different German follow-up questions suitable for this level. Refer to a concrete detail from the response, using at least one of its content words verbatim. Never assume additional facts or repeat an answered question. Use Sie. \(style)
-        Return only two unnumbered lines ending with question marks.
+        \(context(track, round.topic))
+        You are Lumi, the other participant in this situation. In German, respond directly to the latest learner answer in one short sentence. If they ask for something, respond in role. Then ask ONE natural follow-up about a concrete detail in their answer that fits the original task. Reuse a relevant word from the answer. Do not ask for information they have already given. No spelling, grading, translation, lists or labels. Use Sie. \(style)
+        Output exactly: reaction | question?
         """
-      let input = excerpt(answer.text, limit: 3000)
+      let input =
+        "Earlier dialogue:\n" + excerpt(transcript(round), limit: 1650)
+        + "\nCurrent task/question: " + (round.prompt ?? "") + "\nLatest answer: "
+        + excerpt(answer.text, limit: 1900)
       if let raw = try? await LumiAssistant.respond(instruction, input: input),
-        let pair = parseQuestions(raw, source: input)
+        let reply = parseReply(raw, source: answer.text, previous: round.replies.last?.question)
       {
-        return pair
+        return reply
       }
     }
-    return practiceQuestions(answer.text, topic: topic, level: track.level)
+    return practiceReply(answer.text, in: round, level: track.level)
   }
 
   private static func terms(_ text: String) -> [String] {
@@ -33,60 +36,245 @@ enum SpeakingCoach {
       "eine", "einen", "einem", "einer", "mein", "meine", "meinen", "auch", "hier", "dass", "sich",
       "aber", "oder", "sind", "habe", "haben", "wird", "dann", "sehr", "nicht", "diese", "weil",
       "dort", "über", "kann", "mich", "hatte", "würde", "meiner", "gibt", "immer", "noch", "muss",
-      "wurde", "wenn", "können", "gerne", "warum", "finde",
+      "wurde", "wenn", "können", "gerne", "warum", "finde", "bitte", "möchte", "danke",
+      "ohne", "hätte", "etwas", "wohne", "komme",
     ]
     return text.split(whereSeparator: { !$0.isLetter }).map(String.init).filter {
       $0.count >= 4 && $0.count < 50 && !ignore.contains($0.lowercased())
     }
   }
-  static func parseQuestions(_ raw: String, source: String) -> FollowUps? {
-    let rows = raw.split(separator: "?").map { part in
-      String(part).replacingOccurrences(
-        of: #"^[\s\d).*:•-]+"#, with: "", options: .regularExpression
-      )
-      .trimmingCharacters(in: .whitespacesAndNewlines)
-    }.filter { !$0.isEmpty }
-    guard raw.filter({ $0 == "?" }).count == 2, rows.count == 2,
-      rows.allSatisfy({ (4...220).contains($0.count) && !$0.contains("\n") }),
-      rows[0].lowercased() != rows[1].lowercased()
+
+  static func parseReply(_ raw: String, source: String, previous: String?) -> SpeakingReply? {
+    let pieces = raw.components(separatedBy: "|").map {
+      $0.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+    guard pieces.count == 2,
+      pieces.allSatisfy({ (3...210).contains($0.count) && !$0.contains("\n") }),
+      pieces[1].hasSuffix("?"), raw.filter({ $0 == "?" }).count == 1,
+      pieces[1].lowercased() != previous?.lowercased(), !raw.lowercased().contains("buchstabier")
     else { return nil }
-    let content = Set(terms(source).map { $0.lowercased() })
-    if !content.isEmpty && content.isDisjoint(with: terms(raw).map({ $0.lowercased() })) {
+    let anchors = Set(terms(source).map { $0.lowercased() })
+    if !anchors.isEmpty && anchors.isDisjoint(with: terms(raw).map({ $0.lowercased() })) {
       return nil
     }
-    return FollowUps(first: rows[0] + "?", second: rows[1] + "?", generated: true)
+    let words = Set(raw.lowercased().split(whereSeparator: { !$0.isLetter }).map(String.init))
+    guard
+      !words.isDisjoint(with: [
+        "sie", "was", "warum", "wann", "wie", "wo", "welche", "welcher", "wer", "welches", "ist",
+        "gibt", "möchten", "oder", "soll", "darf", "brauchen", "kann", "könnten", "hat", "haben",
+        "war", "das", "und", "zum",
+      ])
+    else { return nil }
+    return SpeakingReply(response: pieces[0], question: pieces[1], generated: true)
   }
-  static func practiceQuestions(_ text: String, topic: SpeakingTopic, level: Level) -> FollowUps {
-    let words = terms(text)
-    let detail = words.last(where: { $0.first?.isUppercase == true }) ?? words.last ?? topic.title
+
+  static func practiceReply(_ text: String, in round: SpeakingRound, level: Level) -> SpeakingReply
+  {
+    let earlier = round.answers.map(\.text).joined(separator: " ")
+    let all = (earlier + " " + text).lowercased()
+    let last = text.lowercased()
+    let topic = round.topic
+    let previous = round.replies.last?.question
     let simple = level == .A1 || level == .A2
-    let first =
-      simple
-      ? "Sie sagen „\(detail)“. Können Sie das bitte buchstabieren?"
-      : "Sie haben „\(detail)“ erwähnt. Können Sie das an einem Beispiel erklären?"
-    let second: String
-    switch topic.move {
-    case .introduce: second = "Was machen Sie gern am Wochenende?"
-    case .request: second = "Was möchten Sie noch?"
-    case .exchange:
-      second =
-        simple ? "Wie ist das bei Ihren Freunden?" : "Was würden Sie Ihrem Gegenüber vorschlagen?"
-    case .describe:
-      second =
-        simple ? "Was gefällt Ihnen daran?" : "Welcher Unterschied fällt Ihnen besonders auf?"
-    case .plan:
-      second =
-        simple
-        ? "Wer bringt die Getränke mit?" : "Wie würden Sie den Plan ändern, wenn jemand absagt?"
-    case .narrate:
-      second = simple ? "Mit wem machen Sie das gern?" : "Was würden Sie heute anders machen?"
-    case .present: second = "Welcher Aspekt Ihres Themas ist für Sie besonders wichtig und warum?"
-    case .clarify: second = "Wie würden Sie die Kernaussage in einem Satz zusammenfassen?"
-    case .discuss: second = "Was könnte jemand gegen Ihre Position einwenden?"
-    case .negotiate: second = "Welchen Kompromiss könnten Sie bei einer Ablehnung anbieten?"
+    let detail =
+      terms(text).last(where: { $0.first?.isUppercase == true })
+      ?? terms(earlier).last(where: { $0.first?.isUppercase == true }) ?? topic.title
+    func reply(_ response: String, _ candidates: [String]) -> SpeakingReply {
+      let q = candidates.first(where: { $0 != previous }) ?? "Was möchten Sie dazu noch sagen?"
+      return SpeakingReply(response: response, question: q, generated: false)
     }
-    return FollowUps(first: first, second: second, generated: false)
+    if topic.title == "Ein Glas Wasser" {
+      let noIce =
+        last.contains("ohne eis") || last.contains("kein eis")
+        || (previous?.contains("Eis") == true && last.contains("ohne"))
+      let response: String
+      if noIce {
+        response = "Gerne, ein Wasser ohne Eis."
+      } else if last.contains("mit eis") {
+        response = "Gerne, ein Wasser mit Eis."
+      } else if last.contains("still") || last.contains("ohne kohlensäure")
+        || last.contains("ohne sprudel")
+      {
+        response = "Natürlich, ein stilles Wasser."
+      } else if last.contains("sprudel") || last.contains("mit kohlensäure") {
+        response = "Gerne, ein Wasser mit Sprudel."
+      } else if last.contains("groß") {
+        response = "Gerne, ein großes Glas."
+      } else if last.contains("klein") {
+        response = "Gerne, ein kleines Glas."
+      } else {
+        response = "Ich bringe Ihnen gerne Wasser."
+      }
+      var options: [String] = []
+      if !noIce && !all.contains("eis") {
+        options.append("Möchten Sie das Wasser mit oder ohne Eis?")
+      }
+      if !["still", "sprudel", "kohlensäure"].contains(where: all.contains) {
+        options.append("Möchten Sie stilles Wasser oder Wasser mit Sprudel?")
+      }
+      if !all.contains("groß") && !all.contains("klein") {
+        options.append("Darf es ein großes oder ein kleines Glas sein?")
+      }
+      return reply(
+        response,
+        options + ["Möchten Sie eine Scheibe Zitrone dazu?", "Möchten Sie noch etwas trinken?"])
+    }
+    if topic.move == .introduce {
+      if last.contains("fußball") || last.contains("fussball") {
+        return reply(
+          "Fußball ist ein tolles Hobby.",
+          ["Mit wem spielen Sie Fußball?", "Wie oft spielen Sie in der Woche?"])
+      }
+      if let range = text.range(
+        of: #"(?i)\b(?:wohne|lebe|bin)\s+in\s+[\p{L}-]+"#, options: .regularExpression),
+        let home = text[range].split(whereSeparator: \.isWhitespace).last
+      {
+        return reply(
+          "Schön, Sie kennenzulernen.",
+          ["Was machen Sie gern in \(home)?", "Was gefällt Ihnen an Ihrem Wohnort?"])
+      }
+      if last.contains("deutsch") {
+        return reply(
+          "Sie sprechen Deutsch.", ["Wo lernen Sie Deutsch?", "Mit wem sprechen Sie Deutsch?"])
+      }
+      return reply(
+        "Danke für Ihre Antwort.",
+        ["Welche Sprachen sprechen Sie zu Hause?", "Was machen Sie am Wochenende?"])
+    }
+    if topic.title == "Frühstück" {
+      let drinks = last.contains("kaffee") || last.contains("tee")
+      return reply(
+        drinks ? "Ich verstehe." : "Ich frühstücke auch gern.",
+        drinks
+          ? ["Wann frühstücken Sie am Wochenende?", "Wer frühstückt mit Ihnen?"]
+          : ["Was trinken Sie zum Frühstück?", "Wann frühstücken Sie am Wochenende?"])
+    }
+    if topic.title == "Eine Reise" {
+      if last.contains("zug") || last.contains("bahn") {
+        return reply(
+          "Sie sind also mit der Bahn gereist.",
+          ["Wie haben Sie die Zugfahrt erlebt?", "Würden Sie wieder mit der Bahn fahren?"])
+      }
+      return reply(
+        "Sie erwähnen „\(detail)“.",
+        [
+          "Was hat Sie auf dieser Reise besonders überrascht?",
+          "Was würden Sie bei der nächsten Reise anders machen?",
+        ])
+    }
+    if topic.title == "Arbeitsumfeld" {
+      if last.contains("homeoffice") || last.contains("zu hause") {
+        return reply(
+          "Sie sprechen über die Arbeit von zu Hause.",
+          [
+            "Wie bleiben Sie im Homeoffice mit Ihrem Team in Kontakt?",
+            "Welche Aufgaben erledigen Sie lieber vor Ort?",
+          ])
+      }
+      return reply(
+        "Sie erwähnen „\(detail)“ im Arbeitsalltag.",
+        [
+          "Wie zeigt sich das konkret in Ihrem Team?",
+          "Was könnte die Leitung in dieser Situation verbessern?",
+        ])
+    }
+    if let prompts = topicQuestions[topic.title] {
+      return reply("Sie erwähnen „\(detail)“.", prompts)
+    }
+    let response = simple ? "Danke für Ihre Antwort." : "Sie sprechen von „\(detail)“."
+    switch topic.move {
+    case .request:
+      return reply("Ja, gerne.", ["Wie viele Brötchen möchten Sie?", "Was darf es noch sein?"])
+    case .exchange:
+      return reply(response, ["Was gefällt Ihnen daran?", "Wie ist das bei Ihren Kollegen?"])
+    case .describe:
+      return reply(response, ["Was fällt Ihnen bei „\(detail)“ auf?", "Was ist bei Ihnen anders?"])
+    case .plan: return reply(response, ["Wann passt es Ihnen?", "Welche Aufgabe übernehmen Sie?"])
+    case .narrate:
+      return reply(
+        response, ["Wie war das für Sie?", "Mit wem möchten Sie das noch einmal machen?"])
+    case .present:
+      return reply(
+        response,
+        ["Welche Erfahrung haben Sie damit gemacht?", "Welche Folgen hat das in der Praxis?"])
+    case .clarify:
+      return reply(
+        response,
+        ["Wie würden Sie „\(detail)“ kurz erklären?", "Welches Beispiel verdeutlicht das?"])
+    case .discuss:
+      return reply(
+        response,
+        ["Was spricht für diese Position?", "Wie würden Sie auf einen Einwand reagieren?"])
+    case .negotiate:
+      return reply(
+        response,
+        ["Wie setzen Sie Ihren Vorschlag um?", "Welche Alternative könnten Sie anbieten?"])
+    case .introduce: return reply(response, ["Was machen Sie gern?", "Wo wohnen Sie?"])
+    }
   }
+
+  private static let topicQuestions: [String: [String]] = [
+    "Ein Buch": [
+      "Welcher Gedanke aus dem Buch beschäftigt Sie noch?",
+      "Wem würden Sie dieses Buch empfehlen und warum?",
+    ],
+    "Ein Film": ["Wie hat der Film auf Sie gewirkt?", "Wie hätten Sie den Film enden lassen?"],
+    "Ein Konzert": [
+      "Wie hat das Publikum auf die Musik reagiert?",
+      "Was blieb Ihnen nach dem Konzert in Erinnerung?",
+    ],
+    "Ein Sportereignis": [
+      "In welchem Moment wurde es besonders spannend?",
+      "Wie hat das Publikum das Ergebnis aufgenommen?",
+    ],
+    "Ein wichtiger Mensch": [
+      "Was haben Sie von dieser Person gelernt?", "Wie hilft Ihnen das heute?",
+    ],
+    "Eine Entscheidung": [
+      "Welche Alternative hatten Sie damals?", "Würden Sie sich heute genauso entscheiden?",
+    ],
+    "Autofreie Innenstadt": [
+      "Wie würden Sie die Bedenken des Einzelhandels berücksichtigen?",
+      "Wie könnte die Stadt den Erfolg messen?",
+    ],
+    "Ein Nachbarschaftsfest": [
+      "Wie teilen wir das Budget von 300 Euro auf?",
+      "Wer übernimmt die Organisation bei schlechtem Wetter?",
+    ],
+    "Ein Arbeitgeber": [
+      "Wie arbeiten die Abteilungen in diesem Betrieb zusammen?",
+      "Was erleichtert neuen Mitarbeitenden den Einstieg?",
+    ],
+    "Berufswahl": [
+      "Welches Erlebnis hat Ihre Entscheidung am stärksten beeinflusst?",
+      "Welchen Rat würden Sie Berufseinsteigern geben?",
+    ],
+    "Berufliches Vorbild": [
+      "Wie verhält sich Ihr Vorbild in schwierigen Situationen?",
+      "Wie wenden Sie das selbst bei der Arbeit an?",
+    ],
+    "Stellensuche": [
+      "Woran erkennen Sie ein passendes Stellenangebot?", "Was würden Sie bei einer Absage tun?",
+    ],
+    "Vorstellungsgespräch": [
+      "Wie würden Sie auf eine unerwartete Frage reagieren?",
+      "Was möchten Sie vom Arbeitgeber erfahren?",
+    ],
+    "Produkt oder Dienstleistung": [
+      "Welche Rückmeldung von Kunden wäre besonders nützlich?",
+      "Was würden Sie am Angebot verändern?",
+    ],
+    "Selbstständigkeit": [
+      "Wie gewinnen Sie Ihre ersten Kunden?", "Wie wollen Sie finanzielle Risiken begrenzen?",
+    ],
+    "Schichttausch": [
+      "Wer muss dem Tausch zustimmen?", "Wie würden Sie den Tausch im Team dokumentieren?",
+    ],
+    "Mittagspause": ["Wo könnten wir in der Pause hingehen?", "Wann treffen wir uns dafür?"],
+    "Beschädigte Ware": [
+      "Wie informieren wir die betroffenen Kunden?", "Was sollten wir beim Verpacken ändern?",
+    ],
+  ]
 
   // Reserve space for every turn, even after a long presentation.
   static func excerpt(_ text: String, limit: Int) -> String {
@@ -97,7 +285,7 @@ enum SpeakingCoach {
   static func transcript(_ round: SpeakingRound) -> String {
     zip(round.prompts, round.answers).enumerated().map { index, pair in
       let time = pair.1.seconds.map(SpeakingRound.clock) ?? "untimed"
-      let response = excerpt(pair.1.text, limit: index == 0 ? 1600 : 800)
+      let response = excerpt(pair.1.text, limit: index == 0 ? 1350 : 700)
       return "Prompt: \(pair.0)\nAnswer \(index+1) [\(time)]: \(response)"
     }.joined(separator: "\n")
   }

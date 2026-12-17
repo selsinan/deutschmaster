@@ -36,9 +36,10 @@ struct RecordedTurn {
   }
 }
 
-struct FollowUps: Equatable {
-  let first, second: String
+struct SpeakingReply: Equatable {
+  let response, question: String
   let generated: Bool
+  var spoken: String { response + " " + question }
 }
 
 struct SpeakingFeedback: Equatable {
@@ -49,17 +50,10 @@ struct SpeakingFeedback: Equatable {
 struct SpeakingRound {
   let topic: SpeakingTopic
   private(set) var answers: [SpokenAnswer] = []
-  private(set) var questions: FollowUps?
+  private(set) var replies: [SpeakingReply] = []
   var complete: Bool { answers.count == 3 }
-  var prompt: String? {
-    switch answers.count {
-    case 0: return topic.prompt
-    case 1: return questions?.first
-    case 2: return questions?.second
-    default: return nil
-    }
-  }
-  var prompts: [String] { [topic.prompt, questions?.first, questions?.second].compactMap { $0 } }
+  var prompt: String? { complete ? nil : (replies.last?.spoken ?? topic.prompt) }
+  var prompts: [String] { [topic.prompt] + replies.map(\.spoken) }
   var total: TimeInterval? {
     let durations = answers.compactMap(\.seconds)
     return durations.isEmpty ? nil : durations.reduce(0, +)
@@ -75,17 +69,17 @@ struct SpeakingRound {
     let s = Int(interval.rounded())
     return String(format: "%02d:%02d", s / 60, s % 60)
   }
-  mutating func submit(_ answer: SpokenAnswer, followUps: FollowUps? = nil) {
+  mutating func submit(_ answer: SpokenAnswer, reply: SpeakingReply? = nil) {
     guard !complete else { return }
-    if answers.isEmpty {
-      guard let followUps else { return }
-      questions = followUps
+    if answers.count < 2 {
+      guard let reply, !replies.contains(where: { $0.question == reply.question }) else { return }
+      replies.append(reply)
     }
     answers.append(answer)
   }
   mutating func undo() -> SpokenAnswer? {
-    let last = answers.popLast()
-    if answers.isEmpty { questions = nil }
+    guard let last = answers.popLast() else { return nil }
+    if replies.count > answers.count { replies.removeLast() }
     return last
   }
 }
@@ -108,5 +102,20 @@ enum SpeechBoundary {
       }
     }
     return best
+  }
+}
+
+enum GermanTranscript {
+  static func clean(_ raw: String) -> String? {
+    let text = raw.replacingOccurrences(
+      of: #"\[[^\]]+\]|\((?:Musik|Stille|Applaus|Lachen|Geräusche)\)"#, with: " ",
+      options: [.regularExpression, .caseInsensitive]
+    )
+    .split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    guard !text.lowercased().contains("untertitel der amara.org"),
+      !text.lowercased().contains("untertitel im auftrag"),
+      SpokenAnswer(text, seconds: nil) != nil
+    else { return nil }
+    return text
   }
 }
