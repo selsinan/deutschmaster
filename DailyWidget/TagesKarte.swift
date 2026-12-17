@@ -2,6 +2,8 @@ import AppIntents
 import SwiftUI
 import WidgetKit
 
+private let dailyArticleKind = "MitKarteDailyArticle"
+
 struct FlipArticle: AppIntent {
   static var title: LocalizedStringResource = "Kartı çevir"
   static var openAppWhenRun: Bool = false
@@ -12,7 +14,7 @@ struct FlipArticle: AppIntent {
   func perform() async throws -> some IntentResult {
     let defaults = UserDefaults.standard
     defaults.set(defaults.integer(forKey: "shown") == day ? -1 : day, forKey: "shown")
-    WidgetCenter.shared.reloadTimelines(ofKind: TagesKarte.kind)
+    WidgetCenter.shared.reloadTimelines(ofKind: dailyArticleKind)
     return .result()
   }
 }
@@ -83,9 +85,8 @@ struct ArticleFace: View {
 
 @main
 struct TagesKarte: Widget {
-  nonisolated static let kind = "MitKarteDailyArticle"
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: Self.kind, provider: DailyArticleProvider()) { entry in
+    StaticConfiguration(kind: dailyArticleKind, provider: DailyArticleProvider()) { entry in
       ArticleFace(entry: entry)
     }
     .configurationDisplayName("Tages-Karte")
