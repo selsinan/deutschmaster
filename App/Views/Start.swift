@@ -87,7 +87,7 @@ struct Decks: View {
             MissionView(mission: mission)
           } label: {
             HStack {
-              Label(mission.title, systemImage: mission.icon)
+              Label(topicTitle(mission.title), systemImage: mission.icon)
               if store.book.stamps?[mission.id] != nil {
                 Image(systemName: "checkmark.seal.fill").foregroundStyle(.teal)
               }
@@ -108,7 +108,7 @@ struct BasicExam: View {
       StudyText(text: "Wie heißen Sie? Wo wohnen Sie? Welche Sprachen sprechen Sie?")
       Text("Formular").font(.headline)
       ForEach(["Familienname", "Vorname", "Wohnort", "Geburtsdatum"], id: \.self) { key in
-        TextField(key, text: Binding(get: { values[key] ?? "" }, set: { values[key] = $0 }))
+        TextField(L(key), text: Binding(get: { values[key] ?? "" }, set: { values[key] = $0 }))
           .textFieldStyle(.roundedBorder)
       }
       Text("Bitten Sie um etwas.").font(.headline)

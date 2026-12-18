@@ -72,7 +72,7 @@ struct Morning: View {
           Text("LUMI").font(.caption2.weight(.heavy)).tracking(2).foregroundStyle(.indigo)
           Text(
             store.morningPace == nil
-              ? "Wie geht’s dir heute?" : L(expanded ? "Sohbete devam et" : "Lumi’ye yaz")
+              ? L("Bugün nasılsın?") : L(expanded ? "Sohbete devam et" : "Lumi’ye yaz")
           )
           .font(.system(expanded ? .title3 : .headline, design: .rounded, weight: .bold))
           .multilineTextAlignment(.leading).fixedSize(horizontal: false, vertical: true)
@@ -289,11 +289,11 @@ struct ProfileView: View {
       if let history = store.book.dialogues, !history.isEmpty {
         Section("Son diyaloglar") {
           ForEach(history.keys.sorted(), id: \.self) { name in
-            NavigationLink(name) {
+            NavigationLink(topicTitle(name)) {
               Page {
                 StudyText(text: history[name] ?? "")
                 ShareLink(item: history[name] ?? "")
-              }.navigationTitle(name)
+              }.navigationTitle(topicTitle(name))
             }
           }
         }

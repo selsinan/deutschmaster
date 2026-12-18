@@ -136,7 +136,9 @@ struct SprachTrainer: View {
   var body: some View {
     Page {
       Picker("Konu", selection: $index) {
-        ForEach(ClozeText.texts.indices, id: \.self) { i in Text(ClozeText.texts[i].title).tag(i) }
+        ForEach(ClozeText.texts.indices, id: \.self) { i in
+          Text(topicTitle(ClozeText.texts[i].title)).tag(i)
+        }
       }.onChange(of: index) { _, _ in reset() }
       Text(item.lines[0]).font(.headline)
       ForEach(item.ids.indices, id: \.self) { i in

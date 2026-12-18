@@ -30,7 +30,7 @@ struct SpeakingStudio: View {
               SpeakingPractice(track: track, topic: topic)
             } label: {
               HStack {
-                Text(topic.title).font(.body.weight(.medium))
+                Text(topicTitle(topic.title)).font(.body.weight(.medium))
                 Spacer()
                 Label(SpeakingRound.clock(Double(topic.seconds)), systemImage: "timer")
                   .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
@@ -38,7 +38,7 @@ struct SpeakingStudio: View {
             }
           }
         } header: {
-          Text(part).textCase(nil).font(.headline)
+          Text(topicTitle(part)).textCase(nil).font(.headline)
         }
       }
       Section("Günlük senaryolar") {
@@ -52,9 +52,9 @@ struct SpeakingStudio: View {
             SpeakingPractice(track: track, topic: topic)
           } label: {
             if i == store.book.lessonIndex {
-              Label(lesson.title, systemImage: "sun.max.fill")
+              Label(topicTitle(lesson.title), systemImage: "sun.max.fill")
             } else {
-              Text(lesson.title)
+              Text(topicTitle(lesson.title))
             }
           }
         }
@@ -105,9 +105,10 @@ private struct SpeakingPractice: View {
     ScrollViewReader { reader in
       Page {
         VStack(alignment: .leading, spacing: 8) {
-          Text(track.name + " · " + round.topic.part).font(.subheadline).foregroundStyle(.secondary)
+          Text(track.name + " · " + topicTitle(round.topic.part)).font(.subheadline)
+            .foregroundStyle(.secondary)
           HStack {
-            Text(round.topic.title).font(.title2.bold())
+            Text(topicTitle(round.topic.title)).font(.title2.bold())
             Spacer()
             Text("\(round.answers.count) / 3").font(.headline.monospacedDigit())
           }
@@ -224,7 +225,7 @@ private struct SpeakingPractice: View {
         Text(prompt).font(.title3).lineSpacing(4).fixedSize(horizontal: false, vertical: true)
       }
       if round.answers.isEmpty {
-        Label(round.topic.move.focus, systemImage: "scope").font(.subheadline)
+        Label(topicTitle(round.topic.move.focus), systemImage: "scope").font(.subheadline)
         Text(L("Hedef süre · {0}", SpeakingRound.clock(Double(round.topic.seconds))))
           .font(.subheadline.monospacedDigit())
       } else {

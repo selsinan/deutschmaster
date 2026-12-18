@@ -8,7 +8,7 @@ enum Mode: String, CaseIterable {
   case article = "Artikel"
   case match = "Kelime & Anlam"
   case chunks = "Karışık hece"
-  case synonym = "Synonyme & Deyimler"
+  case synonym = "Eş anlamlılar ve deyimler"
   case daily = "Günlük tekrar"
   case errors = "Yanlışlar"
   var symbol: String {
@@ -71,7 +71,7 @@ struct Completion: View {
     ScrollViewReader { proxy in
       Page {
         Picker("Konu", selection: $topic) {
-          ForEach(list.indices, id: \.self) { i in Text(list[i].title).tag(i) }
+          ForEach(list.indices, id: \.self) { i in Text(topicTitle(list[i].title)).tag(i) }
         }.id("topic").onChange(of: topic) { _, _ in reset() }
         ForEach(items) { item in slot(item) }
         Button(checked ? L("Yeniden dene") : L("Metni kontrol et")) {

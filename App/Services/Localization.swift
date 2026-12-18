@@ -15,3 +15,13 @@ func L(_ key: String, _ values: Any...) -> String {
     return String(describing: values[i]) + String(part[part.index(after: end)...])
   }.joined()
 }
+
+/// Only localize the display label. German titles still identify drafts, archives and daily items.
+func topicTitle(_ original: String) -> String {
+  let parts = original.components(separatedBy: " · ")
+  let numbered = parts.count == 2 && Int(parts[1]) != nil
+  let key = "topic." + (numbered ? parts[0] : original)
+  let title = L(key)
+  guard title != key else { return original }
+  return numbered ? title + " · " + parts[1] : title
+}

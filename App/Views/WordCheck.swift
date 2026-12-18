@@ -42,8 +42,10 @@ struct ManualCard: View {
   @State private var forms = ""
   @State private var fields = Array(repeating: "", count: 11)
   private let prompts = [
-    "Türkçe", "English", "Einfaches Deutsch", "Satz 1", "Türkçe 1", "English 1",
-    "Einfaches Deutsch 1", "Satz 2", "Türkçe 2", "English 2", "Einfaches Deutsch 2",
+    "field.Türkisch", "field.Englisch", "field.Einfaches Deutsch", "Satz 1", "field.Türkisch 1",
+    "field.Englisch 1",
+    "field.Einfaches Deutsch 1", "Satz 2", "field.Türkisch 2", "field.Englisch 2",
+    "field.Einfaches Deutsch 2",
   ]
   private var needsArticle: Bool { word.first?.isUppercase == true && !word.contains(" ") }
   private var complete: Bool {
@@ -56,7 +58,7 @@ struct ManualCard: View {
       VStack(alignment: .leading, spacing: 10) {
         Text("Yazım denetlendi. Anlamı ve grameri sen kontrol et.").font(.caption)
         if needsArticle {
-          Picker("Artikel", selection: $article) {
+          Picker("Tanımlık", selection: $article) {
             ForEach(["", "der", "die", "das"], id: \.self) { value in
               Text(value.isEmpty ? "–" : value).tag(value)
             }

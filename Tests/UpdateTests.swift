@@ -150,6 +150,34 @@ final class UpdateTests: XCTestCase {
     {
       XCTAssertNotNil(catalogue[key], key)
     }
+    let synonym = catalogue["Eş anlamlılar ve deyimler"]?.localizations
+    XCTAssertEqual(synonym?["tr"]?.stringUnit.value, "Eş anlamlılar ve deyimler")
+    XCTAssertEqual(synonym?["en"]?.stringUnit.value, "Synonyms and idioms")
+    XCTAssertEqual(synonym?["de"]?.stringUnit.value, "Synonyme und Redewendungen")
+    for exam in MockExam.allCases {
+      for key in exam.groups.map(\.title) + exam.stages.map(\.title) {
+        XCTAssertNotNil(catalogue[key], key)
+      }
+    }
+    var keys =
+      Mission.all.map(\.title) + (Gap.topics + Gap.letters).map(\.title)
+      + ClozeText.texts.map(\.title)
+    for level in Level.allCases {
+      for exam in level.exams {
+        let track = Track(level: level, exam: exam)
+        keys += Lesson.course(track).map(\.title)
+        keys += DailyCourse.subjects(track)
+        XCTAssertNotNil(catalogue[ListeningFormat(track: track).instruction])
+        keys += ListeningDialogue.course(track).map(\.title)
+        keys += SpeakingTopic.list(for: track).flatMap { [$0.part, $0.title, $0.move.focus] }
+      }
+    }
+    keys += ["Alltag", "Eine Bitte", "Termin"]
+    for title in Set(keys) {
+      XCTAssertEqual(
+        catalogue["topic." + title]?.localizations["de"]?.stringUnit.value, title, title)
+    }
+    XCTAssertEqual(topicTitle("Unknown · 7"), "Unknown · 7")
     XCTAssertEqual(L("Test {1} {0}", "{1}", 5), "Test 5 {1}")
   }
 }

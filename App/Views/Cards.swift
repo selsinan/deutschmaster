@@ -240,8 +240,8 @@ struct CardEditor: View {
               Text("Fiilden -ung ile türeyen isimlerin artikeli die olur.")
             }
             TextField("Türkçe anlam", text: meaning(card, \.tr)).textFieldStyle(.roundedBorder)
-            TextField("English", text: meaning(card, \.en)).textFieldStyle(.roundedBorder)
-            TextField("Deutsch", text: meaning(card, \.de)).textFieldStyle(.roundedBorder)
+            TextField("İngilizce anlam", text: meaning(card, \.en)).textFieldStyle(.roundedBorder)
+            TextField("Almanca açıklama", text: meaning(card, \.de)).textFieldStyle(.roundedBorder)
           }
         }
       }.navigationTitle("Kelime kartı").navigationBarTitleDisplayMode(.inline)

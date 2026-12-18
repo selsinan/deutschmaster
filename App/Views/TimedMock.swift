@@ -250,7 +250,7 @@ struct TimedMock: View {
       Text(L("Cevap kâğıdı · {0}/{1}", answered, part.numbers.count)).font(.headline)
       ForEach(exam.groups.filter { part.numbers.contains($0.id) }) { group in
         VStack(alignment: .leading, spacing: 8) {
-          Text(group.title).font(.headline)
+          Text(L(group.title)).font(.headline)
           LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))]) {
             ForEach(Array(group.range), id: \.self) { number in
               Menu {
@@ -323,7 +323,7 @@ struct TimedMock: View {
     ForEach(exam.groups) { group in
       let missed = group.range.filter { attempt.answers[$0] != exam.solution($0) }
       DisclosureGroup(
-        L("{0} · {1} puan", group.title, exam.score(attempt.answers, in: [group]).formatted())
+        L("{0} · {1} puan", L(group.title), exam.score(attempt.answers, in: [group]).formatted())
       ) {
         if missed.isEmpty { Text("Hepsi doğru.") }
         ForEach(missed, id: \.self) { n in

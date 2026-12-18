@@ -150,13 +150,13 @@ struct Dashboard: View {
       daily
       ? DailyCourse(track: track, number: DailyCourse.starterCount + day - 1).title
       : lessons[current].title
-    Text(verbatim: title).font(.largeTitle.bold())
+    Text(topicTitle(title)).font(.largeTitle.bold())
     Menu {
       if day > 0 {
         Button("Bugünün yeni alıştırması") { store.book.manualScenario = false }
       }
       ForEach(lessons.indices, id: \.self) { i in
-        Button(lessons[i].title) {
+        Button(topicTitle(lessons[i].title)) {
           store.book.manualScenario = true
           if i != current {
             store.book.lessonIndex = i
@@ -181,7 +181,9 @@ struct Dashboard: View {
         let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
           ?? Mission.all.first
       {
-        NavigationLink(L("Günün görevi · ") + first.title) { MissionView(mission: first) }
+        NavigationLink(L("Günün görevi · ") + topicTitle(first.title)) {
+          MissionView(mission: first)
+        }
       } else if goal == "grammar" {
         NavigationLink("Gramer kartları") { GrammarHome() }
       }

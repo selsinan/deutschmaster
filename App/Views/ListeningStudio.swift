@@ -44,7 +44,7 @@ struct ListeningStudio: View {
           )
           .font(.title3.bold())
         } else {
-          Text(verbatim: round.format.instruction).font(.headline)
+          Text(L(round.format.instruction)).font(.headline)
           Text(L("{0} / {1} yanıtlandı", round.answers.count, dialogue.questions.count))
             .font(.subheadline.monospacedDigit()).foregroundStyle(.secondary)
         }

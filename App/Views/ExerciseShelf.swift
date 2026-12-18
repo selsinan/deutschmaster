@@ -56,7 +56,7 @@ struct ExerciseShelf<Content: View>: View {
             Label("Bugünün yeni alıştırması", systemImage: "sparkles").foregroundStyle(.teal).font(
               .caption.bold())
           }
-          Text(verbatim: label).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+          Text(topicTitle(label)).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
           Text(verbatim: "\(track.name)  ·  \(pos + 1) / \(active.count)").font(.subheadline)
             .foregroundStyle(.secondary)
         }
@@ -112,7 +112,10 @@ struct ExerciseShelf<Content: View>: View {
           + rows.filter { $0 < originals.count + DailyCourse.starterCount }
         if rows.isEmpty { Text("Bu listede henüz alıştırma yok.").foregroundStyle(.secondary) }
         ForEach(
-          sorted.filter { query.isEmpty || labels[$0].localizedCaseInsensitiveContains(query) },
+          sorted.filter {
+            query.isEmpty || labels[$0].localizedCaseInsensitiveContains(query)
+              || topicTitle(labels[$0]).localizedCaseInsensitiveContains(query)
+          },
           id: \.self
         ) { i in
           let name = labels[i]
@@ -124,7 +127,7 @@ struct ExerciseShelf<Content: View>: View {
           } label: {
             HStack {
               VStack(alignment: .leading, spacing: 4) {
-                Text(verbatim: name).foregroundStyle(.primary)
+                Text(topicTitle(name)).foregroundStyle(.primary)
                 if i == labels.count - 1 && day > 0 {
                   Label("Bugünün yeni alıştırması", systemImage: "sparkles").font(.caption)
                 } else if tried {

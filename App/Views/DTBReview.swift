@@ -8,10 +8,10 @@ struct DTBReview: View {
     let result = DTBResult(attempt)
     VStack(alignment: .leading, spacing: 10) {
       Text("Beceri puanları").font(.headline)
-      Text("Lesen · \(result.reading.formatted()) / 60")
-      Text("Hören · \(result.listening.formatted()) / 60")
-      Text("Schreiben · \(result.written?.formatted() ?? "—") / 60")
-      Text("Sprechen · \(result.oral?.formatted() ?? "—") / 60")
+      Text(L("Lesen") + " · \(result.reading.formatted()) / 60")
+      Text(L("Hören") + " · \(result.listening.formatted()) / 60")
+      Text(L("Schreiben") + " · \(result.written?.formatted() ?? "—") / 60")
+      Text(L("Sprechen") + " · \(result.oral?.formatted() ?? "—") / 60")
       if let total = result.total, let meets = result.meetsTarget {
         Text(L("Tahmini toplam · {0} / 240", total.formatted())).font(.title3.bold())
         Text(meets ? L("Deneme hedefi karşılandı.") : L("Deneme hedefi henüz karşılanmadı."))

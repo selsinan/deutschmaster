@@ -64,7 +64,7 @@ struct MissionView: View {
             typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
       } else {
-        Stamp(title: mission.title)
+        Stamp(title: topicTitle(mission.title))
         ForEach(answers.indices, id: \.self) { i in
           VStack(alignment: .leading, spacing: 8) {
             Text(questions[i]).bold()
@@ -75,12 +75,12 @@ struct MissionView: View {
         }
         ShareLink(item: transcript) { Label("Diyaloğu paylaş", systemImage: "square.and.arrow.up") }
         if let image {
-          ShareLink(item: image, preview: SharePreview(mission.title, image: image)) {
+          ShareLink(item: image, preview: SharePreview(topicTitle(mission.title), image: image)) {
             Text("Damgayı paylaş")
           }
         }
       }
-    }.navigationTitle(mission.title)
+    }.navigationTitle(topicTitle(mission.title))
       .sensoryFeedback(.success, trigger: finished)
       .onDisappear {
         token = UUID()
@@ -112,7 +112,7 @@ struct MissionView: View {
       stamps[mission.id] = Date()
       book.stamps = stamps
       store.book = book
-      let view = Stamp(title: mission.title).frame(width: 320, height: 540).background(
+      let view = Stamp(title: topicTitle(mission.title)).frame(width: 320, height: 540).background(
         Color(uiColor: .systemBackground))
       let renderer = ImageRenderer(content: view)
       renderer.scale = 3
