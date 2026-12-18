@@ -39,32 +39,25 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] **Unified First-Launch Setup (Language → Level/Exam → Optional City)**
   - *Files:* `App/DeutschMaster.swift`, `App/Views/WeatherSettings.swift`, `App/Localizable.xcstrings`.
   - *Done:* Extracted reusable `CitySearchContent` and added an optional, skippable `03 / Şehir` step in `Selector` so language, level/exam, and city are configured up front for both `Lumi` weather outfits and `Nachrichten` region defaulting.
-- [ ] **Debounce Draft Persistence & Move `StudyArchive` Off `UserDefaults`**
-  - *Files:* `App/Views/Writing.swift`, `App/Views/TimedMock.swift`, `App/ViewModels/StudyStore.swift`, `App/Services/ProgressSync.swift`, `Tests/AccountSyncTests.swift`.
-  - *Done when:* Typing in `Writing` / `TimedMock` uses local view state + debounced persistence instead of encoding `ProgressBook` on every keystroke, and per-owner `ProgressBook` / `MockAttempt` blobs migrate transparently from `UserDefaults` to atomic JSON files in `Application Support` (preserving backward-compatible one-time read fallback).
-- [ ] **Session-Scoped Whisper Context Caching**
-  - *Files:* `SpeechRuntime/Sources/SpeechRuntime/GermanDecoder.swift`, `App/Views/SpeakingStudio.swift`.
-  - *Done when:* `GermanDecoder` reuses the loaded `whisper_context` across turns within `SpeakingStudio` (and `SpeechComparisonView`) and exposes an explicit `unload()` called before `FoundationModels` report generation, on view disappear, and on `UIApplication.didReceiveMemoryWarningNotification`.
-- [ ] **Exclude Imported PDFs/MP3s & WordLists from iCloud Backup**
-  - *Files:* `App/Views/ExamShelf.swift`, `App/Services/WordListFiles.swift`.
-  - *Done when:* `Documents/PracticePapers` and `Application Support/WordLists` directories set `URLResourceValues.isExcludedFromBackup = true`.
+- [x] Add 450 ms draft persistence delays and flush pending changes at lifecycle boundaries.
+- [x] Cache the Whisper decoder during speaking and comparison sessions and release it after inactivity.
+- [x] Exclude downloaded WordLists and existing PracticePapers folders from iCloud backup.
+- [x] Add favorites, private notes, library filters, same-day recall and shelf resumption, a seven-day exam plan, adaptive Lumi suggestions and daily review history.
+- [x] Add German contexts and usage notes for all 250 synonym pairs. Expand corrections on cloze errors and repeat missed cards.
+- [x] Split profile settings into subpages and simplify the listening and speaking controls.
+- [ ] Evaluate moving the main archive from UserDefaults to atomic files with a backward-compatible migration.
+- [ ] Measure repeated Whisper latency, memory pressure and draft recovery on device. Check same-day resume and chart selection with VoiceOver.
 
 ---
 
 ## P2 — App Store Readiness & Supabase Hardening
 
-- [ ] **Social Moderation: Block User & Report Card (Guideline 1.2)**
-  - *Files:* `Backend/setup.sql` (plus new idempotent `Backend/moderation.sql` & `Backend/policies.test.sql`), `App/Services/Cloud.swift`, `App/Views/Accounts.swift`.
-  - *Done when:* Users can block abusive senders (`blocked_users` table enforced in `friends` & `inbox` RLS), and report inappropriate shared cards.
-- [ ] **Harden `register_nick()`, Restrict Profile Enumeration & Add Indexes**
-  - *Files:* `Backend/setup.sql`, new idempotent migration in `Backend/`, `App/Services/Cloud.swift`, `App/Views/Accounts.swift`.
-  - *Done when:* Pre-signup nickname collision check exists, `register_nick()` handles race collisions without breaking email confirmation, `profiles` lookup goes through an exact-match RPC rather than open `USING (true)` table scan, and `friends(recipient)` + `inbox(recipient, sent desc)` are indexed.
-- [ ] **Complete `PrivacyInfo.xcprivacy` for App Store Submission**
-  - *Files:* `App/PrivacyInfo.xcprivacy`.
-  - *Done when:* Optional Supabase collected data types (`email`, `user ID`, `user content`) and any required-reason APIs used by `whisper.xcframework` / app code are declared and pass Xcode Organizer `Validate App`.
-- [ ] **Share Language & Daily Card with `DailyWidget` via App Group**
-  - *Files:* `DailyWidget/TagesKarte.swift`, `App/DeutschMaster.swift`, `App/ViewModels/StudyStore.swift`, entitlements.
-  - *Done when:* Widget respects in-app `translation` language and optionally surfaces cards from the active track.
+- [x] Implement block, unblock and card reporting, exact nickname lookup, confirmation collision handling and indexes. Test the migration locally.
+- [ ] Roll out compatible clients, then apply `Backend/account_privacy.sql` and test two accounts. Define review and deletion procedures for reports.
+- [x] Declare optional account and progress data in the privacy manifest.
+- [ ] Verify bundled SDK privacy requirements and run Organizer validation before release.
+- [x] Share only the UI language and built-in noun ID with the widget via a dedicated Keychain group.
+- [ ] Check the Home Screen widget after language, track, day and account changes on a signed device.
 
 ---
 

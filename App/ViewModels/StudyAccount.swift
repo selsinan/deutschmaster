@@ -97,6 +97,7 @@ extension StudyStore {
     guard person != nil, canImport, !syncing, !readingExam else { return }
     do {
       let guest = try StudyArchive.read("guest")
+      flushDraft()
       let local = try StudyArchive.read(owner)
       let combined = try Reconcile(policy: .local).combine(
         base: StudyArchive(), local: local, remote: guest)
@@ -135,6 +136,7 @@ extension StudyStore {
         let row = try await api.snapshot()
         guard generation == generationAtStart, !readingExam else { return }
         let remote = try row?.unpack() ?? StudyArchive()
+        flushDraft()
         let current = try StudyArchive.read(owner)
         try current.validate()
         var merged = try ledger.merged(current, remote: remote, policy: retry == 0 ? policy : .ask)

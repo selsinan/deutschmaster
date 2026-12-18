@@ -602,3 +602,30 @@ extension ProgressBook {
     (["daily"] + Skill.allCases.map(\.rawValue)).first { !tasks.contains($0) }
   }
 }
+
+struct PlanDay {
+  enum Focus: Equatable { case skill(Skill), mock, light, mistakes }
+  let offset: Int
+  let focus: Focus
+}
+
+extension ProgressBook {
+  func examPlan(remaining: Int) -> [PlanDay] {
+    guard remaining >= 0 else { return [] }
+    let skills = Skill.allCases.filter { !tasks.contains($0.rawValue) }
+      + Skill.allCases.filter { tasks.contains($0.rawValue) }
+    var next = 0
+    return (0...min(remaining, 6)).map { offset in
+      let left = remaining - offset
+      let focus: PlanDay.Focus
+      if left <= 1 { focus = .light }
+      else if offset == 0 && !missed.isEmpty { focus = .mistakes }
+      else if left == 2 || left % 7 == 0 { focus = .mock }
+      else {
+        focus = .skill(skills[next % skills.count])
+        next += 1
+      }
+      return PlanDay(offset: offset, focus: focus)
+    }
+  }
+}

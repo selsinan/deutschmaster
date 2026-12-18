@@ -101,6 +101,9 @@ struct RulePractice: View {
         Text(rule.sentence(current.variant)).font(.title2.bold())
         if let response = run.response {
           Text(response == rule.answer ? L("Doğru") : L("Tekrar listene eklendi."))
+          if !response.isEmpty && response != rule.answer {
+            Text(L("Yanıtın · ") + response).strikethrough().foregroundStyle(.secondary)
+          }
           XRay(rule: rule, variant: current.variant).panel()
           Button("Devam") {
             run.advance()
@@ -159,7 +162,11 @@ struct SprachTrainer: View {
                 rule.answer,
                 systemImage: entries[i] == rule.answer
                   ? "checkmark.circle.fill" : "arrow.uturn.backward")
-              DisclosureGroup("Röntgeni aç") { XRay(rule: rule, variant: index, input: line) }
+              if entries[i] != rule.answer {
+                XRay(rule: rule, variant: index, input: line)
+              } else {
+                DisclosureGroup("Röntgeni aç") { XRay(rule: rule, variant: index, input: line) }
+              }
             } else {
               LazyVGrid(columns: [typeSize.isAccessibilitySize ? GridItem(.flexible()) : GridItem(.adaptive(minimum: 90))]) {
                 ForEach(options[rule.id] ?? rule.options, id: \.self) { option in

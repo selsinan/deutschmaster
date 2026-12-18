@@ -6,6 +6,7 @@ import SpeechRuntime
 /// The only network request in this recognizer is the user-initiated model download.
 /// Neither the decoder nor the downloader sends audio or transcripts.
 enum OfflineGermanSpeech {
+  static func release() { Task { await GermanDecoder.shared.releaseModel() } }
   private static var model: URL {
     URL.applicationSupportDirectory.appendingPathComponent("Whisper/ggml-base.bin")
   }

@@ -9,6 +9,38 @@ struct Library: View {
   @State private var expandedID: String?
   @State private var query = ""
   @State private var filter = "Tümü"
+  @State private var kind = "Tümü"
+  @State private var level: Level?
+  @State private var article: String?
+  @State private var noteCard: Card?
+  private var filtered: Bool { kind != "Tümü" || level != nil || article != nil }
+  private var filters: some View {
+    Menu {
+      Picker("Kelime türü", selection: $kind) {
+        ForEach(["Tümü", "İsim", "Fiil", "Diğer"], id: \.self) { Text(L($0)).tag($0) }
+      }
+      Picker("Artikel", selection: $article) {
+        Text("Tümü").tag(String?.none)
+        ForEach(["der", "die", "das"], id: \.self) { Text($0).tag(Optional($0)) }
+      }
+      Picker("Seviye", selection: $level) {
+        Text("Tümü").tag(Level?.none)
+        ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag(Optional($0)) }
+      }
+      Button("Filtreleri temizle") {
+        kind = "Tümü"
+        level = nil
+        article = nil
+      }
+    } label: {
+      Label(
+        filtered
+          ? [kind == "Tümü" ? nil : L(kind), article, level?.rawValue].compactMap { $0 }.joined(
+            separator: " · ") : L("Filtreler"),
+        systemImage: filtered
+          ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
+    }.onChange(of: article) { _, value in if value != nil { kind = "İsim" } }
+  }
   private func move(_ card: Card, complete: Bool) {
     var book = store.book
     // A search may return a word above the current level. Keep it accessible.
@@ -17,11 +49,16 @@ struct Library: View {
     store.book = book
   }
   var visible: [Card] {
-    let pool = query.isEmpty ? store.cards : Lexicon.poolForSearch(store.cards)
+    let pool =
+      query.isEmpty && filter != "Favoriler" ? store.cards : Lexicon.poolForSearch(store.cards)
     return pool.filter { card in
+      if let level, card.level != level.rawValue { return false }
+      if let article, card.article != article { return false }
+      if kind != "Tümü" && card.libraryKind != kind { return false }
       let completed = store.book.learned.contains(card.id)
       let matches: Bool
       switch filter {
+      case "Favoriler": matches = store.book.favorites?.contains(card.id) == true
       case "Tamamlananlar": matches = completed
       case "Tekrar": matches = !completed && store.book.repeatIDs?.contains(card.id) == true
       case "Kendi":
@@ -41,14 +78,20 @@ struct Library: View {
       NavigationLink("Aktif tekrar") { RecallSession(daily: false) }
       NavigationLink("Eller serbest") { Commute() }
       Picker("Deste", selection: $filter) {
-        ForEach(["Tümü", "Kendi", "Tekrar", "Tamamlananlar"], id: \.self) { Text(L($0)).tag($0) }
+        ForEach(["Tümü", "Kendi", "Tekrar", "Tamamlananlar", "Favoriler"], id: \.self) {
+          Text(L($0)).tag($0)
+        }
       }.pickerStyle(.menu)
+      filters
       if filter != "Tamamlananlar" && !store.book.learned.isEmpty {
         Button {
           query = ""
           filter = "Tamamlananlar"
         } label: {
-          Label(L("Tamamlananlar ({0})", store.cards.filter { store.book.learned.contains($0.id) }.count),
+          Label(
+            L(
+              "Tamamlananlar ({0})", store.cards.filter { store.book.learned.contains($0.id) }.count
+            ),
             systemImage: "checkmark.circle")
         }.buttonStyle(.borderless)
       }
@@ -64,6 +107,10 @@ struct Library: View {
     }.studyList().navigationTitle("Kartlar").searchable(text: $query)
       .onChange(of: filter) { expandedID = nil }
       .onChange(of: query) { expandedID = nil }
+      .onChange(of: kind) { _, value in if value != "İsim" { article = nil } }
+      .sheet(item: $noteCard) { card in
+        CardNote(card: card, owner: store.owner, key: (store.track?.key ?? "") + "/" + card.id)
+      }
       .sheet(isPresented: $scan) { NotebookScanner() }
       .toolbar {
         Button {
@@ -82,21 +129,40 @@ struct Library: View {
   @ViewBuilder private func cardRow(_ card: Card) -> some View {
     let completed = store.book.learned.contains(card.id)
     let queued = store.book.repeatIDs?.contains(card.id) == true
-    DisclosureGroup(isExpanded: Binding(
-      get: { expandedID == card.id },
-      set: { open in
-        if open {
-          expandedID = card.id
-          if store.book.activity?[card.id]?.opened.map({ Calendar.current.isDateInToday($0) }) != true {
-            store.book.openCard(card.id)
+    DisclosureGroup(
+      isExpanded: Binding(
+        get: { expandedID == card.id },
+        set: { open in
+          if open {
+            expandedID = card.id
+            if store.book.activity?[card.id]?.opened.map({ Calendar.current.isDateInToday($0) })
+              != true
+            {
+              store.book.openCard(card.id)
+            }
+          } else if expandedID == card.id {
+            expandedID = nil
           }
-        } else if expandedID == card.id {
-          expandedID = nil
         }
-      }
-    )) {
+      )
+    ) {
       VStack(alignment: .leading, spacing: 12) {
         CardDetail(card: card, showsWord: false)
+        Button {
+          var ids = store.book.favorites ?? []
+          if !ids.insert(card.id).inserted { ids.remove(card.id) }
+          store.book.favorites = ids
+        } label: {
+          let saved = store.book.favorites?.contains(card.id) == true
+          Label(
+            saved ? L("Favorilerden çıkar") : L("Favorilere ekle"),
+            systemImage: saved ? "star.fill" : "star")
+        }.frame(minHeight: 44)
+        Button {
+          noteCard = card
+        } label: {
+          Label("Kişisel not", systemImage: "square.and.pencil")
+        }.frame(minHeight: 44)
         if !store.book.personal.contains(where: { $0.id == card.id }) {
           Button("Desteme ekle") { store.save(card) }.frame(minHeight: 44)
         }
@@ -127,12 +193,20 @@ struct Library: View {
       }.buttonStyle(.borderless).padding(.vertical, 8)
     } label: {
       VStack(alignment: .leading, spacing: 4) {
-        Text(card.word).font(.headline)
+        HStack {
+          Text(card.word).font(.headline)
+          if store.book.favorites?.contains(card.id) == true {
+            Image(systemName: "star.fill").foregroundStyle(.orange).accessibilityLabel("Favoriler")
+          }
+          Spacer()
+          Text(card.level).font(.caption).foregroundStyle(.secondary)
+        }
         if expandedID != card.id && !card.meaning(lang).isEmpty {
           Text(card.meaning(lang)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
         }
         if queued {
-          Label("Tekrar", systemImage: "arrow.clockwise").font(.caption.bold()).foregroundStyle(.indigo)
+          Label("Tekrar", systemImage: "arrow.clockwise").font(.caption.bold()).foregroundStyle(
+            .indigo)
         }
       }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
     }
@@ -490,6 +564,44 @@ private struct LocalGloss: View {
         !Task.isCancelled, !text.isEmpty, text.lowercased() != word.lowercased()
       else { return }
       await MainActor.run { apply(text) }
+    }
+  }
+}
+
+private struct CardNote: View {
+  let card: Card
+  let owner: String
+  let key: String
+  @State private var failed = false
+  @Environment(\.dismiss) private var dismiss
+  @State private var note = ""
+  var body: some View {
+    NavigationStack {
+      Form {
+        Section {
+          TextField("Kişisel not", text: $note, axis: .vertical).lineLimit(4...12)
+            .autocorrectionDisabled()
+        } header: {
+          Text(card.word)
+        } footer: {
+          Text("Yalnızca bu cihazda saklanır. Kartla paylaşılmaz.")
+        }
+      }.navigationTitle("Kişisel not")
+        .onAppear {
+          do { note = try LocalCardNotes.shared.read(owner)[key] ?? "" } catch { failed = true }
+        }
+        .alert("Not dosyasına erişilemedi.", isPresented: $failed) { Button("Tamam") {} }
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) { Button("Vazgeç") { dismiss() } }
+          ToolbarItem(placement: .confirmationAction) {
+            Button("Kaydet") {
+              do {
+                try LocalCardNotes.shared.save(note, owner: owner, key: key)
+                dismiss()
+              } catch { failed = true }
+            }
+          }
+        }
     }
   }
 }

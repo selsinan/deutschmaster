@@ -29,7 +29,8 @@ struct Practice: View {
   var body: some View {
     Page {
       if mode == .synonym {
-        let layout = typeSize >= .xxLarge
+        let layout =
+          typeSize >= .xxLarge
           ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 4))
         layout {
           tab("Deyimler ve kalıplar", .expressions)
@@ -99,8 +100,10 @@ struct Practice: View {
       Text(title).font(.subheadline).multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true).padding(.vertical, 5)
         .frame(maxWidth: .infinity, minHeight: 48)
-        .background(grouping == choice ? Color.indigo : Color.secondary.opacity(0.12),
-          in: RoundedRectangle(cornerRadius: 12))
+        .background(
+          grouping == choice ? Color.indigo : Color.secondary.opacity(0.12),
+          in: RoundedRectangle(cornerRadius: 12)
+        )
         .foregroundStyle(grouping == choice ? Color.white : Color.primary)
         .contentShape(Rectangle())
     }.buttonStyle(.plain).accessibilityAddTraits(grouping == choice ? .isSelected : [])
@@ -116,7 +119,8 @@ struct Practice: View {
       store.book.answer(card, correct: ok)
       store.feedback(ok)
     }
-    round.advance(repeatLater: !ok && mode == .deck)
+    round.advance(repeatLater: !ok && (mode == .deck || mode == .errors))
+    if !ok && mode == .errors { run = UUID() }
     reveal = false
     if round.queue.isEmpty && mode == .daily { store.book.tasks.insert("daily") }
   }
@@ -198,6 +202,10 @@ struct Quiz: View {
               XRay(rule: rule, variant: 0)
             }
           }
+        }
+        if mode == .synonym, let contrast = ExpressionDeck.contrast(card) {
+          Label("Kullanım farkı", systemImage: "text.bubble").font(.subheadline.bold())
+          Text(contrast).font(.callout).foregroundStyle(.secondary)
         }
         let examples = Array(card.usages.prefix(2))
         if examples.isEmpty {
@@ -346,12 +354,15 @@ private struct ExpressionLibrary: View {
           Button {
             store.say(card.word)
           } label: {
-            Image(systemName: "speaker.wave.2")
+            Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
           }
           .buttonStyle(.borderless).accessibilityLabel("Almanca dinle")
         }
         Text(card.de).foregroundStyle(.indigo)
         if language != "DE" { Text(card.meaning(language)).foregroundStyle(.secondary) }
+        if let contrast = ExpressionDeck.contrast(card) {
+          Text(contrast).font(.callout).foregroundStyle(.secondary)
+        }
         if !card.example.isEmpty {
           Button {
             store.say(card.example)

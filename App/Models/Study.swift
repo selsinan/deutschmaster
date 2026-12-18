@@ -243,6 +243,39 @@ struct ProgressBook: Codable, Equatable {
     }
   }
   var activity: [String: Activity]?
+  var favorites: Set<String>?
+  // Local calendar day -> distinct answered cards. Older books have no daily history.
+  var reviewDays: [String: Set<String>]?
+  var historyStart: Date?
+
+  static func dayID(_ date: Date, calendar: Calendar = .current) -> String {
+    var gregorian = Calendar(identifier: .gregorian)
+    gregorian.timeZone = calendar.timeZone
+    return String(
+      format: "%04d-%02d-%02d", gregorian.component(.year, from: date),
+      gregorian.component(.month, from: date), gregorian.component(.day, from: date))
+  }
+
+  mutating func beginHistory(at now: Date, calendar: Calendar = .current) {
+    if historyStart == nil { historyStart = calendar.startOfDay(for: now) }
+    if let cutoff = calendar.date(byAdding: .day, value: -29, to: now) {
+      let oldest = Self.dayID(cutoff, calendar: calendar)
+      reviewDays = reviewDays?.filter { $0.key >= oldest }
+    }
+  }
+
+  func history(days: Int, now: Date = Date(), calendar: Calendar = .current) -> [(
+    date: Date, count: Int
+  )] {
+    guard let start = historyStart else { return [] }
+    return (0..<max(0, min(30, days))).reversed().compactMap { offset in
+      guard
+        let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now)),
+        day >= calendar.startOfDay(for: start)
+      else { return nil }
+      return (day, reviewDays?[Self.dayID(day, calendar: calendar)]?.count ?? 0)
+    }
+  }
 
   mutating func openCard(_ id: String, now: Date = Date()) {
     if activity == nil { activity = [:] }
@@ -252,13 +285,18 @@ struct ProgressBook: Codable, Equatable {
   mutating func reviewCard(_ id: String, now: Date = Date()) {
     openCard(id, now: now)
     activity?[id]?.reviewed = now
+    let day = Self.dayID(now)
+    if reviewDays?[day] == nil { beginHistory(at: now) }
+    if reviewDays == nil { reviewDays = [:] }
+    reviewDays?[day, default: []].insert(id)
   }
 
   func counts(_ period: Calendar.Component, now: Date = Date(), calendar: Calendar = .current)
     -> (opened: Int, reviewed: Int, completed: Int)
   {
     guard let start = calendar.dateInterval(of: period, for: now)?.start,
-      let activity else { return (0, 0, 0) }
+      let activity
+    else { return (0, 0, 0) }
     func count(_ key: KeyPath<Activity, Date?>) -> Int {
       activity.values.compactMap { $0[keyPath: key] }.filter { start <= $0 && $0 <= now }.count
     }
@@ -393,3 +431,56 @@ extension ProgressBook {
     return Array((priority + due + active.filter { !ids.contains($0.id) }.shuffled()).prefix(50))
   }
 }
+
+extension Card {
+  private static let knownVerbs = Set(Lexicon.all.filter(\.isVerb).map(\.id))
+  var libraryKind: String {
+    if article != nil { return "İsim" }
+    if isVerb || Self.knownVerbs.contains(id) { return "Fiil" }
+    return "Diğer"
+  }
+}
+
+#if os(iOS)
+  import Security
+
+  // Share only a built-in noun ID and language. Never expose notes, credentials or custom cards.
+  struct DailySnapshot: Codable, Equatable {
+    let day: Int
+    let wordID: String?
+    let language: String
+
+    private static var query: [String: Any]? {
+      guard let group = Bundle.main.object(forInfoDictionaryKey: "DailyAccessGroup") as? String,
+        !group.isEmpty, !group.contains("$(")
+      else { return nil }
+      return [
+        kSecClass as String: kSecClassGenericPassword,
+        kSecAttrAccessGroup as String: group, kSecAttrService as String: "MitKarte.daily",
+        kSecAttrAccount as String: "today",
+      ]
+    }
+
+    static func read() -> DailySnapshot? {
+      guard var request = query else { return nil }
+      request[kSecReturnData as String] = true
+      var item: CFTypeRef?
+      guard SecItemCopyMatching(request as CFDictionary, &item) == errSecSuccess,
+        let data = item as? Data
+      else { return nil }
+      return try? JSONDecoder().decode(Self.self, from: data)
+    }
+
+    func publish() -> Bool {
+      guard var request = Self.query, Self.read() != self,
+        let data = try? JSONEncoder().encode(self)
+      else { return false }
+      let changes = [kSecValueData as String: data]
+      let status = SecItemUpdate(request as CFDictionary, changes as CFDictionary)
+      if status != errSecItemNotFound { return status == errSecSuccess }
+      request[kSecValueData as String] = data
+      request[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
+      return SecItemAdd(request as CFDictionary, nil) == errSecSuccess
+    }
+  }
+#endif

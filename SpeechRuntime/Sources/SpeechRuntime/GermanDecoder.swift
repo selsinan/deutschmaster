@@ -1,10 +1,22 @@
 import Foundation
 import whisper
 
-/// Keep inference off the UI thread. Release model memory before calling Foundation Models.
+/// Serialize inference and release the cached model when the session ends.
 public actor GermanDecoder {
   public static let shared = GermanDecoder()
   public enum Failure: Error { case invalidModel, decoding, empty }
+
+  private var cached: OpaquePointer?
+  private var source: URL?
+  private var idle: Task<Void, Never>?
+
+  public func releaseModel() {
+    idle?.cancel()
+    idle = nil
+    if let cached { whisper_free(cached) }
+    cached = nil
+    source = nil
+  }
 
   public func transcribe(model: URL, mono16k: [Float], hints: [String]) throws -> String {
     try Task.checkCancellation()
@@ -16,9 +28,19 @@ public actor GermanDecoder {
       options.use_gpu = false
       options.flash_attn = false
     #endif
-    guard let context = model.path.withCString({ whisper_init_from_file_with_params($0, options) })
-    else { throw Failure.invalidModel }
-    defer { whisper_free(context) }
+    if source != model {
+      releaseModel()
+      cached = model.path.withCString { whisper_init_from_file_with_params($0, options) }
+      if cached != nil { source = model }
+    }
+    guard let context = cached else { throw Failure.invalidModel }
+    idle?.cancel()
+    defer {
+      idle = Task { [weak self] in
+        do { try await Task.sleep(for: .seconds(90)) } catch { return }
+        await self?.releaseModel()
+      }
+    }
     try Task.checkCancellation()
     var params = whisper_full_default_params(WHISPER_SAMPLING_GREEDY)
     params.translate = false

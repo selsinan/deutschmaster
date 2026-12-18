@@ -13,7 +13,17 @@ struct WordListFiles {
     folder.appendingPathComponent(source.url.lastPathComponent)
   }
   func records(_ source: WordList) -> URL { pdf(source).appendingPathExtension("json") }
+  private func excludeFromBackup() {
+    #if os(iOS)
+      var directory = folder
+      var values = URLResourceValues()
+      values.isExcludedFromBackup = true
+      try? directory.setResourceValues(values)
+    #endif
+  }
+
   func read() -> WordCollection {
+    excludeFromBackup()
     var lists = [WordList: [WordEntry]]()
     for source in WordList.allCases {
       #if canImport(PDFKit)
@@ -37,6 +47,7 @@ struct WordListFiles {
   func save(_ entries: [WordEntry], source: WordList) throws {
     guard !entries.isEmpty else { throw CocoaError(.fileReadCorruptFile) }
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    excludeFromBackup()
     try JSONEncoder().encode(entries).write(to: records(source), options: .atomic)
   }
 

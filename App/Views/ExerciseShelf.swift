@@ -15,6 +15,9 @@ struct ExerciseShelf<Content: View>: View {
   @State private var query = ""
   @Environment(\.accessibilityReduceMotion) private var reduced
 
+  private var resumeKey: String {
+    store.owner + "/shelf/" + track.key + "/" + area.rawValue
+  }
   private var titles: [String] {
     originals
       + (0..<(DailyCourse.starterCount + store.book.publication)).map {
@@ -30,7 +33,8 @@ struct ExerciseShelf<Content: View>: View {
     let learned = indices.filter { store.book.archived(area, labels[$0]) }
     let proposed = store.book.recommendsNewExercise ? labels.count - 1 : store.book.lessonIndex
     let current =
-      [choice, proposed].compactMap { $0 }.first(where: active.contains) ?? active.first
+      [choice, resumedIndex(labels), proposed].compactMap { $0 }.first(where: active.contains)
+      ?? active.first
     VStack(alignment: .leading, spacing: 16) {
       HStack {
         Button {
@@ -152,8 +156,28 @@ struct ExerciseShelf<Content: View>: View {
     }
   }
 
+  private func resumedIndex(_ labels: [String]) -> Int? {
+    guard let saved = UserDefaults.standard.dictionary(forKey: resumeKey),
+      saved["day"] as? String == ProgressBook.dayID(Date()),
+      saved["scenario"] as? Int == store.book.lessonIndex,
+      saved["manual"] as? Bool == (store.book.manualScenario == true),
+      let label = saved["label"] as? String
+    else { return nil }
+    return labels.firstIndex(of: label)
+  }
+
   private func open(_ index: Int?) {
     store.stopSpeech()
+    let names = titles
+    if let index, names.indices.contains(index) {
+      UserDefaults.standard.set(
+        [
+          "day": ProgressBook.dayID(Date()), "label": names[index],
+          "scenario": store.book.lessonIndex, "manual": store.book.manualScenario == true,
+        ], forKey: resumeKey)
+    } else {
+      UserDefaults.standard.removeObject(forKey: resumeKey)
+    }
     choice = index
     run = UUID()
     withAnimation(reduced ? nil : .easeInOut(duration: 0.2)) {

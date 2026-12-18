@@ -24,12 +24,16 @@ struct DailyArticle: TimelineEntry {
   let day: Int
   let card: Card
   let revealed: Bool
+  let language: String?
   init(date: Date) {
     self.date = date
     let index = Calendar.current.ordinality(of: .day, in: .era, for: date) ?? 1
     day = index
     let words = Lexicon.all.filter { $0.article != nil && $0.bare.count <= 12 }
-    card = words.isEmpty ? Card(word: "die Karte", tr: "kart") : words[index % words.count]
+    let snapshot = DailySnapshot.read()
+    language = snapshot?.language
+    let selected = snapshot?.day == index ? words.first { $0.id == snapshot?.wordID } : nil
+    card = selected ?? (words.isEmpty ? Card(word: "die Karte", tr: "kart") : words[index % words.count])
     revealed = UserDefaults.standard.integer(forKey: "shown") == index
   }
 }
@@ -72,7 +76,7 @@ struct ArticleFace: View {
           .lineLimit(1).minimumScaleFactor(0.65)
         if entry.revealed {
           Text(entry.card.plural ?? "").font(.caption).lineLimit(1).minimumScaleFactor(0.7)
-          Text(entry.card.meaning(locale.language.languageCode?.identifier.uppercased() ?? "TR"))
+          Text(entry.card.meaning(entry.language ?? locale.language.languageCode?.identifier.uppercased() ?? "TR"))
             .font(.caption).lineLimit(1)
         } else {
           Label("der · die · das", systemImage: "arrow.triangle.2.circlepath").font(.caption)

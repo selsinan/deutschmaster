@@ -76,13 +76,14 @@ private struct WritingExercise: View {
         text: Binding(
           get: { store.book.drafts[item.0] ?? "" },
           set: {
-            store.book.drafts[item.0] = $0
+            store.editDraft(item.0, text: $0)
             finished = false
             feedback = ""
           }), axis: .vertical
       )
       .autocorrectionDisabled().lineLimit(6...35).panel()
-      Text(L("{0} kelime · Kaydedildi", draft.split(whereSeparator: \.isWhitespace).count)).font(
+      .onDisappear { store.flushDraft() }
+      Text(L(store.savingDraft ? "{0} kelime" : "{0} kelime · Kaydedildi", draft.split(whereSeparator: \.isWhitespace).count)).font(
         .caption)
       if let old = store.book.drafts[previous] {
         DisclosureGroup("Önceki taslak") {

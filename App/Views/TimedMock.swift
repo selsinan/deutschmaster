@@ -11,6 +11,7 @@ struct TimedMock: View {
   @State private var document: PDFDocument?
   @StateObject private var player = ExamAudio()
   @State private var attempt = MockAttempt()
+  @State private var pendingDraft: Task<Void, Never>?
   @State private var page = 1
   @State private var now = Date()
   @State private var answerSheet = false
@@ -137,15 +138,21 @@ struct TimedMock: View {
           updateTime()
           resumeSound()
         } else {
+          if pendingDraft != nil { save() }
           player.stop()
         }
       }
       .onDisappear {
+        if pendingDraft != nil && store.owner == owner { save() }
+        pendingDraft?.cancel()
         player.stop()
         store.endExam()
       }
   }
   func save() {
+    pendingDraft?.cancel()
+    pendingDraft = nil
+    guard store.owner == owner else { return }
     UserDefaults.standard.set(try? JSONEncoder().encode(attempt), forKey: key)
     store.scheduleCloud()
   }
@@ -286,7 +293,11 @@ struct TimedMock: View {
           set: { value in
             guard attempt.remaining(at: Date()) > 0 else { return }
             attempt.drafts[prompt] = value
-            save()
+            pendingDraft?.cancel()
+            pendingDraft = Task { @MainActor in
+              do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
+              save()
+            }
           }), axis: .vertical
       ).autocorrectionDisabled().lineLimit(5...30).panel()
       Text(

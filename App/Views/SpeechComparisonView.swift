@@ -65,7 +65,7 @@
         .font(.footnote).foregroundStyle(.secondary)
       }
       .navigationTitle("Ses tanıma testi").navigationBarTitleDisplayMode(.inline)
-      .onDisappear { cancel() }
+      .onDisappear { cancel(); OfflineGermanSpeech.release() }
       .onChange(of: phase) { _, value in if value == .background { cancel() } }
     }
 

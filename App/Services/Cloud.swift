@@ -35,6 +35,7 @@ struct Notice: LocalizedError {
 }
 
 struct Cloud {
+  private enum Compatibility: Error { case oldLookup }
   var token: String?
   var lease: SessionLease?
 
@@ -84,6 +85,8 @@ struct Cloud {
       let code = problem["code"] as? String
     {
       switch code {
+      case "PGRST202" where route == "rest/v1/rpc/find_profile": throw Compatibility.oldLookup
+      case "PGRST202", "PGRST205": throw Notice("Bu özellik için sunucu güncellemesi gerekiyor.")
       case "weak_password":
         throw Notice(
           "Sunucu parolayı kabul etmedi. Daha uzun ve farklı karakterler içeren bir parola dene.")
@@ -165,7 +168,12 @@ struct Cloud {
   }
   func find(_ name: String) async throws -> Person {
     guard Validation.nickname(name) else { throw Notice("Kullanıcı adını kontrol edin.") }
-    let data = try await call("rest/v1/profiles?nick=eq." + name)
+    let data: Data
+    do {
+      data = try await call("rest/v1/rpc/find_profile", "POST", ["handle": name])
+    } catch Compatibility.oldLookup {
+      data = try await call("rest/v1/profiles?nick=eq." + name)
+    }
     guard let person = try JSONDecoder().decode([Person].self, from: data).first else {
       throw Notice("Kullanıcı bulunamadı.")
     }

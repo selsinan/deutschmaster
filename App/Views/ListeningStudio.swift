@@ -114,10 +114,11 @@ struct ListeningStudio: View {
       } else {
         Text("Özgün alıştırma · İstediğin kadar dinle.").font(.footnote).foregroundStyle(.secondary)
       }
-      HStack(spacing: 10) {
-        speaker(0)
-        Image(systemName: "waveform").font(.title2).foregroundStyle(.indigo)
-        speaker(1)
+      DisclosureGroup("Konuşmacılar") {
+        ViewThatFits(in: .horizontal) {
+          HStack { speaker(0); speaker(1) }
+          VStack(alignment: .leading) { speaker(0); speaker(1) }
+        }
       }
       if let turn = player.currentTurn {
         ProgressView(value: Double(turn + 1), total: Double(dialogue.turns.count))

@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 
 @main
 struct DeutschMaster: App {
@@ -7,6 +8,14 @@ struct DeutschMaster: App {
   @StateObject private var weather = LocalWeather()
   @StateObject private var store = StudyStore()
   @Environment(\.scenePhase) private var phase
+  private var snapshot: DailySnapshot {
+    let ids = store.track == nil ? [] : store.book.drop.filter { !store.book.learned.contains($0) }
+    let nouns = Lexicon.all.filter { $0.article != nil && $0.bare.count <= 12 }
+    let selected = ids.first { id in nouns.contains { $0.id == id } }
+      ?? nouns.first { store.track?.level.includes($0.level) == true && !store.book.learned.contains($0.id) }?.id
+    return DailySnapshot(day: Calendar.current.ordinality(of: .day, in: .era, for: Date()) ?? 1,
+      wordID: selected, language: language)
+  }
   var body: some Scene {
     WindowGroup {
       Group {
@@ -23,8 +32,17 @@ struct DeutschMaster: App {
         }
       }
       .modifier(Reactions())
+      .onChange(of: snapshot, initial: true) { _, value in
+        if value.publish() { WidgetCenter.shared.reloadTimelines(ofKind: "MitKarteDailyArticle") }
+      }
       .environment(\.locale, Locale(identifier: language.lowercased()))
       .task {
+        var papers = URL.documentsDirectory.appendingPathComponent("PracticePapers")
+        if FileManager.default.fileExists(atPath: papers.path) {
+          var metadata = URLResourceValues()
+          metadata.isExcludedFromBackup = true
+          try? papers.setResourceValues(metadata)
+        }
         await store.loadVocabulary()
         store.restoreLogin()
         weather.refresh()
@@ -36,6 +54,7 @@ struct DeutschMaster: App {
       .task(id: language) { await DictionaryIndex.update(language: language) }
       .environmentObject(store).environmentObject(weather)
       .onChange(of: phase) { _, next in
+        if next != .active { store.flushDraft(); OfflineGermanSpeech.release() }
         if next == .active {
           store.refresh()
           store.scheduleCloud()
@@ -172,7 +191,6 @@ struct Page<Content: View>: View {
 struct Dashboard: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.locale) private var locale
-  @State private var run: GrammarRun?
   @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
@@ -248,29 +266,6 @@ struct Dashboard: View {
 
   var body: some View {
     Page {
-      Morning(track: track)
-      CountdownBanner(track: track)
-      if goal == "life",
-        let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
-          ?? Mission.all.first
-      {
-        NavigationLink(L("Günün görevi · ") + topicTitle(first.title)) {
-          MissionView(mission: first)
-        }
-      } else if goal == "grammar" {
-        NavigationLink {
-          LevelRuleCards(level: track.level)
-        } label: {
-          Label(
-            L("Gramer kartları") + " · " + track.level.rawValue, systemImage: "rectangle.stack.fill"
-          ).font(.headline).panel()
-        }
-      }
-      ForEach(store.book.dueRules) { rule in
-        Button(L("Bugünkü tekrar · ") + rule.answer) {
-          run = GrammarRun(start: rule.id, rules: store.book.dueRules, reviews: store.book.rules)
-        }
-      }
       let lessons = Lesson.course(track)
       let current = lessons.indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
       VStack(alignment: .leading, spacing: 14) {
@@ -301,6 +296,25 @@ struct Dashboard: View {
               Color(red: 0.1, green: 0.13, blue: 0.36), Color(red: 0.24, green: 0.18, blue: 0.66),
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
+      LumiPlan(track: track)
+      Morning(track: track)
+      CountdownBanner(track: track)
+      if goal == "life",
+        let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
+          ?? Mission.all.first
+      {
+        NavigationLink(L("Günün görevi · ") + topicTitle(first.title)) {
+          MissionView(mission: first)
+        }
+      } else if goal == "grammar" {
+        NavigationLink {
+          LevelRuleCards(level: track.level)
+        } label: {
+          Label(
+            L("Gramer kartları") + " · " + track.level.rawValue, systemImage: "rectangle.stack.fill"
+          ).font(.headline).panel()
+        }
+      }
       NavigationLink {
         ExamShelf(track: track)
       } label: {
@@ -354,7 +368,6 @@ struct Dashboard: View {
           }.panel()
         }.buttonStyle(.plain)
       }
-      let errors = store.book.missed.values.sorted { $0.id < $1.id }
       VStack(alignment: .leading, spacing: 10) {
         Text("Kart alıştırmaları").font(.headline)
         Picker("Dönem", selection: $period) {
@@ -370,13 +383,12 @@ struct Dashboard: View {
         }.monospacedDigit()
         Text("Her kart satır başına bir kez sayılır. Tekrar için kartı yanıtlaman gerekir.")
           .font(.footnote).foregroundStyle(.secondary)
-        if !errors.isEmpty {
-          NavigationLink(L("Yanlışları tekrarla ({0})", errors.count)) { Practice(mode: .errors) }
-        }
+        Divider()
+        ReviewHistory()
       }.panel()
     }.navigationTitle("MitKarte").navigationDestination(item: $selectedGoal) { key in
       destination(key)
-    }.navigationDestination(item: $run) { RulePractice(session: $0) }
+    }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) { QuietButton() }
         ToolbarItem(placement: .topBarTrailing) {

@@ -11,6 +11,23 @@ struct RecallSession: View {
   @State private var started = false
   @State private var length = 0
   @State private var variants: [String] = []
+  private var resumeKey: String {
+    store.owner + "/recall/" + (store.track?.key ?? "") + "/"
+      + (daily ? "daily" : selectedOnly ? "repeat" : "review")
+  }
+  private func checkpoint() {
+    guard started, store.track != nil else { return }
+    let defaults = UserDefaults.standard
+    guard !queue.isEmpty else {
+      defaults.removeObject(forKey: resumeKey)
+      return
+    }
+    defaults.set(
+      [
+        "day": ProgressBook.dayID(Date()), "ids": queue.map(\.id),
+        "step": step, "length": length,
+      ], forKey: resumeKey)
+  }
   var daily = true
   var selectedOnly = false
 
@@ -125,10 +142,32 @@ struct RecallSession: View {
           ? store.today
           : selectedOnly ? store.book.repeatDeck(store.cards) : store.book.reviewQueue(store.cards)
         length = queue.count
+        if let saved = UserDefaults.standard.dictionary(forKey: resumeKey),
+          saved["day"] as? String == ProgressBook.dayID(Date()),
+          let ids = saved["ids"] as? [String]
+        {
+          let available = daily ? store.today : selectedOnly ? queue : store.cards
+          let lookup = Dictionary(
+            available.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
+          let remaining = ids.compactMap { lookup[$0] }.filter {
+            !store.book.learned.contains($0.id)
+          }
+          if let first = remaining.first {
+            queue = remaining
+            length = max(queue.count, saved["length"] as? Int ?? queue.count)
+            if first.id == ids.first, let savedStep = saved["step"] as? Int,
+              (1...3).contains(savedStep)
+            {
+              step = savedStep
+              if step == 1 { prepare(first) }
+            }
+          }
+        }
         if daily && length == 0 { store.book.tasks.insert("daily") }
         started = true
+        checkpoint()
       }
-    }
+    }.onChange(of: step) { checkpoint() }
   }
   private func intervalLabel(_ card: Card, _ grade: Recall) -> String {
     switch (store.book.reviews[card.id] ?? Review()).preview(grade) {
@@ -203,6 +242,7 @@ struct RecallSession: View {
     if queue.isEmpty && daily { book.tasks.insert("daily") }
     store.book = book
     step = 0
+    checkpoint()
     input = ""
     evaluation = nil
   }

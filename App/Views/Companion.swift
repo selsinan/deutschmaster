@@ -273,22 +273,36 @@ struct ProfileView: View {
         }.badge(store.pending.count + store.mail.count)
         NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
       }
-      Section("Görünüm") {
-        Text("Uygulama dili").font(.subheadline)
-        LanguagePicker()
-        BackgroundPicker()
-      }
-      Section("Lumi") {
-        Picker("Konuşma tonu", selection: $tone) {
-          ForEach(CompanionTone.allCases, id: \.rawValue) { item in
-            Text(L(item.rawValue)).tag(item.rawValue)
-          }
+      Section("Ayarlar") {
+        NavigationLink {
+          List {
+            Section("Görünüm") {
+              Text("Uygulama dili").font(.subheadline)
+              LanguagePicker()
+              BackgroundPicker()
+            }
+            WeatherSettings()
+          }.studyList().navigationTitle("Görünüm")
+        } label: {
+          Label("Görünüm ve hava durumu", systemImage: "paintpalette")
         }
-        QuietButton()
-        Text(L(LumiAssistant.unavailable ?? "Apple Intelligence hazır")).font(.footnote)
+        NavigationLink {
+          List {
+            Section("Lumi") {
+              Picker("Konuşma tonu", selection: $tone) {
+                ForEach(CompanionTone.allCases, id: \.rawValue) { item in
+                  Text(L(item.rawValue)).tag(item.rawValue)
+                }
+              }
+              QuietButton()
+              Text(L(LumiAssistant.unavailable ?? "Apple Intelligence hazır")).font(.footnote)
+            }
+            VoiceSettings()
+          }.studyList().navigationTitle("Lumi ve ses")
+        } label: {
+          Label("Lumi ve ses", systemImage: "waveform")
+        }
       }
-      VoiceSettings()
-      WeatherSettings()
       if let history = store.book.dialogues, !history.isEmpty {
         Section("Son diyaloglar") {
           ForEach(history.keys.sorted(), id: \.self) { name in

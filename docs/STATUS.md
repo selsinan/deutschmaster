@@ -1,10 +1,23 @@
 # Project Status & Known Gaps (`docs/STATUS.md`)
 
-*Last updated: 2026-12-18 · Version: `0.2.0` (Build `2`) · Active branch: `codex/ios-test`*
+*Last updated: 2026-12-19 · Version: `0.2.0` (Build `2`) · Active branch: `codex/ios-test`*
 
 ## 1. What Exists Now
 
-- The six-step introduction shows progress and supports Back. Today starts with a collapsed Lumi composer. Expanding or closing it leaves the stored energy choice unchanged. The next exercise appears above a checklist that reflows with screen width and text size.
+### Learning update · 2026-12-19
+
+Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one skipped publisher-PDF integration test and six passing Python tests. The signed Debug build launched on iPhone 13 mini. Both processes ran and the app and widget signatures have separate private groups and one matching daily-card group. The signed iPhone 17e simulator build reached language selection twice without the unsigned build’s Keychain warning. The policy, progress and account privacy SQL suites passed in disposable PostgreSQL databases.
+
+- Today opens with the goal and next action. Lumi prioritizes missed words and due rules, then recommends active recall below 75% lifetime card accuracy or the next incomplete skill. A visible future exam date adds a rolling seven-day plan with mock exams, unfinished skills and light recall on the last two days.
+- The library filters by article, level and known word type. Favorites use the optional account sync. Personal card notes live in protected, backup-excluded files per owner, keyed by track and word. They never enter cards, the widget or the sync archive.
+- Each of the 250 synonym pairs has two German usage examples and a contrast note. Incorrect cloze answers open the corrected sentence and rule. Missed card drills requeue mistakes until answered correctly or the learner leaves.
+- The 7/30-day chart counts distinct answered cards per local day from the start of tracking. Existing period totals still use latest timestamps. Same-day recall resumes the queue and step, and exercise shelves remember the selected item within the same scenario. Audio, unfinished input and exam playback are not replayed.
+- Profile groups appearance/weather and Lumi/audio. Listening and speaking hide secondary details in disclosures. Writing and timed drafts defer disk writes for 450 ms and flush on exit or inactivity. Whisper retains the model for up to 90 seconds between turns and releases it on session exit or backgrounding.
+- The widget reads the selected language and a built-in noun from a separate shared Keychain group. It prefers a short daily noun, falls back to the active level, then uses its offline rotation. Personal content stays in the app.
+
+### Existing features
+
+- The six-step introduction shows progress and supports Back. The Lumi composer starts collapsed. Expanding or closing it leaves the stored energy choice unchanged. The next exercise appears above a checklist that reflows with screen width and text size.
 - The card library shows compact word and meaning rows. Expanding a row reveals pronunciation, examples and actions. Only expanding a row counts as opening a card in this list. Swiping remains available on collapsed rows.
 - Synonym practice stacks its mode buttons at larger text sizes. Sprachbausteine options have a 44-point minimum height and expose the selection to VoiceOver.
 
@@ -52,18 +65,12 @@ python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/
 ## 3. Known Gaps, Bugs & Technical Debt
 
 ### App Store & Platform Compliance Gaps
-- **Social moderation** requires the idempotent `Backend/friends.sql` rollout on existing installations for decline and unfriend actions. Local aliases, editing a received copy and discarding mail are available. Blocking and reporting remain open.
-- **Privacy Manifest (`App/PrivacyInfo.xcprivacy`):** Missing `NSPrivacyCollectedDataTypes` declarations for optional Supabase account/sync data and needs verification for `whisper.xcframework` C/C++ Required Reason APIs (e.g., `SystemBootTime`).
-- **iCloud Backup Exclusion (Guideline 2.23):** `Documents/PracticePapers` (up to 180 MB PDFs/MP3s in `ExamShelf.swift`) and `Application Support/WordLists` (`WordListFiles.swift`) do not set `isExcludedFromBackup = true`.
-- **Widget Sandbox Isolation:** `DailyWidget` uses `UserDefaults.standard` without an `App Group`, so in-app language changes and personal/daily cards are not shared with the widget.
-
-### Runtime Bugs & Performance Bottlenecks
-- **Keystroke-Level `UserDefaults` Serialization:** `Writing.swift` binds `TextField` directly to `store.book.drafts[...]`, triggering `StudyStore.book.didSet` → full `ProgressBook` JSON encoding + `UserDefaults` write + sync task rescheduling on **every keystroke**.
-- **Whisper Model Reload Churn:** `SpeechRuntime/.../GermanDecoder.swift` initializes and frees the 142 MiB Whisper context from disk on every single `transcribe()` call rather than caching across a 3-turn `Sprechen` session.
+- The privacy manifest declares email, user ID, content and app interactions. Verify the archive, third-party SDK requirements and App Store Connect declarations before release.
+- Verify widget refresh and display on a signed device. Check memory use on repeated audio turns, interruptions and permission denial.
 
 ### Backend & Testing Gaps
-- **`register_nick()` Confirmation Failure Risk:** In `Backend/setup.sql`, if two unconfirmed signups pick the same `nick`, the second user's email confirmation `UPDATE` on `auth.users` throws a `UNIQUE` violation in the trigger and blocks confirmation.
-- **Profile Enumeration & Missing Indexes:** `public.profiles` allows `SELECT ... USING (true)` for any authenticated user (enabling bulk scraping instead of exact-match lookup), and `friends(recipient)` / `inbox(recipient, sent desc)` lack secondary indexes.
+- Account protections require a staged rollout of `Backend/account_privacy.sql` after compatible clients ship. Local tests cover nickname collisions, profile visibility, blocking, reporting and sync. No production migration has been run. Establish report handling and retention before enabling moderation.
+- Confirm cloud sync and private note isolation with separate test accounts. The existing study archive still uses UserDefaults.
 - **No ViewModel Unit Tests or Automated CI:** `Package.swift` excludes `App/ViewModels/`, `DeutschMaster.xcodeproj` has no `XCTest` target, and there is no `.github/workflows` CI pipeline yet.
 
 ## Card and vocabulary changes at `f9f4e7b`

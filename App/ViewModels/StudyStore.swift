@@ -5,8 +5,28 @@ import SwiftUI
 final class StudyStore: ObservableObject {
   @Published var active = false
   @Published var person: Person?
-  @Published var track: Track?
-  @Published var book = ProgressBook() { didSet { persist() } }
+  @Published var track: Track? { willSet { flushDraft() } }
+  private var typing = false
+  private var pendingDraft: Task<Void, Never>?
+  var savingDraft: Bool { pendingDraft != nil }
+  @Published var book = ProgressBook() { didSet { if !typing { persist() } } }
+
+  func editDraft(_ title: String, text: String) {
+    pendingDraft?.cancel()
+    pendingDraft = Task { [weak self] in
+      do { try await Task.sleep(for: .milliseconds(450)) } catch { return }
+      self?.flushDraft()
+    }
+    typing = true
+    book.drafts[title] = text
+    typing = false
+  }
+
+  func flushDraft() {
+    guard pendingDraft != nil else { return }
+    objectWillChange.send()
+    persist()
+  }
   @Published var silentUntil: Date?
   var isSilent: Bool { (silentUntil ?? .distantPast) > Date() }
   func silentMode() {
@@ -95,6 +115,7 @@ final class StudyStore: ObservableObject {
     }
   }
   func enter(_ account: (Cloud, Person)? = nil) {
+    flushDraft()
     api = account?.0 ?? Cloud()
     person = account?.1
     UserDefaults.standard.set(true, forKey: "introFinished")
@@ -114,6 +135,7 @@ final class StudyStore: ObservableObject {
     react(.happy, L("Hoş geldin, {0}!", person?.nick ?? L("misafir")))
   }
   func deleteAccount() async {
+    flushDraft()
     guard let id = person?.id else { return }
     do {
       _ = try await api.call("rest/v1/rpc/delete_my_account", "POST", [:])
@@ -123,9 +145,11 @@ final class StudyStore: ObservableObject {
         defaults.removeObject(forKey: key)
       }
       if person?.id == id { logout() }
+      try LocalCardNotes.shared.remove(id.uuidString)
     } catch { react(.sleepy, error.localizedDescription) }
   }
   func logout() {
+    flushDraft()
     generation = UUID()
     scheduled?.cancel()
     cloudEnabled = false
@@ -165,6 +189,7 @@ final class StudyStore: ObservableObject {
   }
   func refresh() {
     guard let track else { return }
+    if book.historyStart == nil { book.beginHistory(at: Date()) }
     refreshMorning()
     let pool = cards
     if book.refresh(pool, now: Date(), lessonCount: Lesson.course(track).count, level: track.level)
@@ -173,6 +198,8 @@ final class StudyStore: ObservableObject {
     }
   }
   private func persist() {
+    pendingDraft?.cancel()
+    pendingDraft = nil
     if track != nil, let data = try? JSONEncoder().encode(book) {
       UserDefaults.standard.set(data, forKey: key)
       if !applying { scheduleCloud() }

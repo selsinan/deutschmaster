@@ -31,6 +31,8 @@ What `Scripts/check_ios.sh` executes:
    ```
    *(Validates SwiftUI views, ViewModels, `SpeechRuntime` `whisper.cpp` XCFramework linking, `DailyWidget` extension, and `.xcstrings` catalogs without touching running simulators or signing certificates.)*
 
+The unsigned build is a compile check. To exercise Keychain login or the daily widget, use the normal Xcode Run action with signing enabled. Both targets must retain their private access group first in `WidgetSharing.entitlements`.
+
 ### Manual Device / Simulator Pre-Release Checks
 - Verify UI across `TR`, `EN`, and `DE` languages, all 5 themes (`system`, `ocean`, `sage`, `lavender`, `sand`) in Light & Dark mode, small screens, large Dynamic Type, VoiceOver, and Reduce Motion.
 - Test microphone permission denial, airplane mode with Whisper installed, and background interruption during `Sprechen` recording.
@@ -42,6 +44,8 @@ SQL files live in `Backend/` and are applied manually via the Supabase SQL Edito
 | File | Role | Safe on Production? |
 | :--- | :--- | :--- |
 | `Backend/setup.sql` | Initial bootstrap: `profiles`, `register_nick()` auth trigger, `friends`, `inbox`, RLS policies, `delete_my_account()` RPC. | **Once only** on a brand-new project. |
+| `Backend/account_privacy.sql` | Apply after `setup.sql`, `friends.sql` and rollout of clients that use `find_profile`. Restricts profile reads, handles nickname collisions, enables blocking and reporting. | Stage first. Old clients cannot discover new contacts through direct profile search after rollout. |
+| `Backend/account_privacy.test.sql` | Synthetic RLS tests after the privacy migration. | **NEVER run on live Supabase.** |
 | `Backend/progress.sql` | Idempotent migration (`create table if not exists`, `drop policy if exists`, `create or replace function`): adds `study_progress` table and `save_progress` optimistic-concurrency RPC. | **Yes** (transactional `begin; ... commit;`). |
 | `Backend/confirm-signup.html` | Tricolor/trilingual OTP email template (`{{ .Token }}`) pasted into *Supabase → Authentication → Emails → Confirm sign up*. | Yes (Dashboard config). |
 | `Backend/check.sql` | Creates mock `auth` schema, roles (`anon`, `authenticated`), and JWT helper for local testing. | **NEVER run on live Supabase.** |
@@ -49,9 +53,11 @@ SQL files live in `Backend/` and are applied manually via the Supabase SQL Edito
 | `Backend/progress.test.sql` | Verifies `study_progress` RLS, revision conflict rejection, and 4 MiB payload bounds. | **NEVER run on live Supabase.** |
 
 ### Running SQL Tests Locally
-Use two **empty, disposable local PostgreSQL databases** (one connection each):
+Use three **empty, disposable local PostgreSQL databases** (one connection each):
 1. Social & Auth RLS suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/policies.test.sql`.
 2. Cloud Sync RPC suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/progress.sql` → `Backend/progress.test.sql`.
+
+3. Account privacy suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/friends.sql` → `Backend/account_privacy.sql` twice → `Backend/account_privacy.test.sql`. When sharing a temporary cluster, create the test roles only once.
 
 ### Migration & Rollback Rules
 - Write all new migrations idempotently inside `BEGIN; ... COMMIT;` blocks like `Backend/progress.sql`.

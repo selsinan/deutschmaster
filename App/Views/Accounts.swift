@@ -226,6 +226,9 @@ struct Inbox: View {
   @State private var name = ""
   @State private var editing: Message?
   @State private var deleting: Message?
+  @State private var blocking: Person?
+  @State private var reporting: Message?
+  @State private var blocked: [Person] = []
   @State private var removing: Friendship?
   @State private var renaming: Person?
   @State private var alias = ""
@@ -257,6 +260,7 @@ struct Inbox: View {
               }
               Spacer()
               Button("Reddet", role: .destructive) { removing = f }
+              Button("Engelle", role: .destructive) { blocking = f.author }
             }.buttonStyle(.borderless)
           }
         }
@@ -272,7 +276,21 @@ struct Inbox: View {
                   renaming = person
                 }
                 Button("Sil", role: .destructive) { removing = f }
+                Button("Engelle", role: .destructive) { blocking = person }
               }.buttonStyle(.bordered)
+            }
+          }
+        }
+        if !blocked.isEmpty {
+          Section("Engellenenler") {
+            ForEach(blocked) { person in
+              Button(L("Engeli kaldır · {0}", person.nick)) {
+                perform { api in
+                  _ = try await api.call(
+                    "rest/v1/blocks?target=eq." + person.id.uuidString, "DELETE")
+                  blocked.removeAll { $0.id == person.id }
+                }
+              }
             }
           }
         }
@@ -283,6 +301,10 @@ struct Inbox: View {
               Text(store.displayName(message.author)).font(.caption)
               Text(message.card.word).font(.headline)
               Text(message.card.meaning(language))
+              Menu("Güvenlik") {
+                Button("Kartı bildir") { reporting = message }
+                Button("Engelle", role: .destructive) { blocking = message.author }
+              }.buttonStyle(.borderless)
               let exists = store.book.personal.contains { $0.id == message.card.id }
               if exists {
                 Text("Bu kelime kartlarında var. Değişiklik yapmak için Kartlar’dan düzenle.").font(
@@ -298,7 +320,31 @@ struct Inbox: View {
           }
         }
       }
-    }.studyList().disabled(busy).refreshable { await store.sync() }.task { await store.sync() }
+    }.studyList().disabled(busy)
+      .refreshable { await refreshInbox() }
+      .task(id: store.owner) { await refreshInbox() }
+      .confirmationDialog(
+        "Arkadaşlık ve istek kaldırılır. Yeni istekler ve kartlar engellenir.",
+        isPresented: presented($blocking), titleVisibility: .visible, presenting: blocking
+      ) { person in
+        Button(L("Engelle · {0}", person.nick), role: .destructive) {
+          perform { api in
+            _ = try await api.call(
+              "rest/v1/rpc/block_person", "POST", ["other": person.id.uuidString])
+            if !blocked.contains(where: { $0.id == person.id }) { blocked.append(person) }
+          }
+        }
+      }
+      .confirmationDialog(
+        "Gelen kart ve gönderen bilgisi inceleme için iletilsin mi?",
+        isPresented: presented($reporting), titleVisibility: .visible, presenting: reporting
+      ) { item in
+        Button("Kartı bildir") {
+          perform { api in
+            _ = try await api.call("rest/v1/rpc/report_card", "POST", ["item": item.id.uuidString])
+          }
+        }
+      }
       .navigationTitle(
         "Gelenler"
       )
@@ -336,6 +382,20 @@ struct Inbox: View {
           }
         }
       }
+  }
+  private func refreshInbox() async {
+    struct Block: Decodable { let person: Person }
+    guard let id = store.person?.id else {
+      blocked = []
+      return
+    }
+    await store.sync()
+    guard store.person?.id == id,
+      let data = try? await store.api.call(
+        "rest/v1/blocks?select=person:profiles!blocks_target_fkey(id,nick)"),
+      let rows = try? JSONDecoder().decode([Block].self, from: data), store.person?.id == id
+    else { return }
+    blocked = rows.map(\.person)
   }
   private func presented<T>(_ value: Binding<T?>) -> Binding<Bool> {
     Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })

@@ -54,6 +54,14 @@ struct Reconcile {
       }
     }
     out.learned = tags(b.learned, l.learned, r.learned).subtracting(out.missed.keys)
+    if l.favorites != nil || r.favorites != nil || b.favorites != nil {
+      out.favorites = tags(b.favorites, l.favorites, r.favorites)
+    }
+    out.historyStart = [l.historyStart, r.historyStart].compactMap { $0 }.min()
+    if let remote = r.reviewDays {
+      let days = (l.reviewDays ?? [:]).merging(remote) { $0.union($1) }
+      out.reviewDays = Dictionary(uniqueKeysWithValues: days.keys.sorted().suffix(30).map { ($0, days[$0]!) })
+    }
     out.countdown = try field(b.countdown, l.countdown, r.countdown)
     if b.repeatIDs != nil || l.repeatIDs != nil || r.repeatIDs != nil {
       out.repeatIDs = tags(b.repeatIDs, l.repeatIDs, r.repeatIDs).subtracting(out.learned)

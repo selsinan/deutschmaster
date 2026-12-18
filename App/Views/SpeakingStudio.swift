@@ -131,7 +131,7 @@ private struct SpeakingPractice: View {
           Button("Yeniden çalış") { reset() }.primaryAction()
         } else if let prompt = round.prompt {
           if let previous = round.answers.last, busy == nil {
-            lastAnswer(previous.text)
+            DisclosureGroup("Son yanıt") { lastAnswer(previous.text) }
           }
           promptCard(prompt)
           if busy == nil {
@@ -173,7 +173,10 @@ private struct SpeakingPractice: View {
     }
     .navigationTitle("Sprechen").navigationBarTitleDisplayMode(.inline)
     .toolbar { ToolbarItem(placement: .topBarTrailing) { QuietButton() } }
-    .onDisappear { cancelWork() }
+    .onDisappear { cancelWork(); OfflineGermanSpeech.release() }
+    .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
+      OfflineGermanSpeech.release()
+    }
     .onChange(of: phase) { _, next in
       if next == .background {
         let wasRecording = mic.recording
@@ -487,6 +490,7 @@ private struct SpeakingPractice: View {
     }
     if next.complete {
       busy = "Yanıtların değerlendiriliyor…"
+      OfflineGermanSpeech.release()
       let result = await SpeakingCoach.report(next, track: track, language: language)
       guard !Task.isCancelled else { return }
       feedback = result
