@@ -149,7 +149,7 @@ private struct WordListDetail: View {
         }
       }
     }.searchable(text: $query).navigationTitle(source.title)
-      .sheet(item: $draft) { CardEditor(draft: $0) }
+      .sheet(item: $draft) { CardEditor(draft: $0, editing: store.book.personal.contains($0)) }
   }
 }
 

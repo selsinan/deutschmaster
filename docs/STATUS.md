@@ -8,6 +8,7 @@
 - **Vocabulary & Spaced Repetition:**
   - 97 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
   - On-device PDF downloader & coordinate-aware parser for 10 official telc / VHS / Goethe DTZ word lists (`WordListFiles`).
+  - Typed, selected and scanned words require final spelling confirmation. Local lookups include expressions, imported glosses and matching offline example sentences. On supported devices Lumi fills missing data and estimates the word level. Unknown words can still be entered manually.
   - Camera / photo `NotebookScanner` with Vision face/human rejection and mandatory spelling confirmation.
   - Searchable Phrasebook (`Kalıp cümleler`) and 58+ illustrated `Lumi` idioms & synonyms.
 - **Four Exam Skills & Daily Unlocks:**

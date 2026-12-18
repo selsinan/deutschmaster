@@ -31,6 +31,8 @@ struct RegionalNews: View {
         Picker("Bölge", selection: $storedRegion) {
           if weather.place != nil {
             Text(L("Şehrim · {0}", weatherRegion)).tag("")
+          } else {
+            Text("Otomatik · Almanya geneli").tag("")
           }
           ForEach(GermanFeed.regions, id: \.self) { name in
             Text(name == "Deutschland" ? L("Almanya geneli") : name).tag(name)
@@ -40,9 +42,9 @@ struct RegionalNews: View {
           reset()
         }
         Text(
-          "Yalnızca RSS başlıklarından telifsiz tek sayfa özet hazırlanır. Haber metinleri saklanmaz."
+          "Özet yalnızca RSS başlıklarına dayanır. Haber metinleri saklanmaz."
         ).font(.footnote).foregroundStyle(.secondary)
-        if weather.place == nil {
+        if weather.place == nil && storedRegion.isEmpty {
           Text("Hava durumunda şehir seçtiğinde bölgen otomatik ayarlanır.")
             .font(.caption).foregroundStyle(.secondary)
         }

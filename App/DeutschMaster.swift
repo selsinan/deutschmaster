@@ -93,7 +93,7 @@ struct Selector: View {
             Button("Sınavı değiştir") { self.pendingTrack = nil }
           } footer: {
             Text(
-              "İsteğe bağlı. Lumi’nin kıyafeti ve Nachrichten bölgesi için kullanılır. GPS kullanılmaz."
+              "İsteğe bağlı. Şehir adı ve şehir merkezi hava durumu için Open-Meteo’ya gönderilir. Şehir, Lumi’nin kıyafetini ve haber bölgeni belirler. GPS kullanılmaz."
             )
           }
         } else {

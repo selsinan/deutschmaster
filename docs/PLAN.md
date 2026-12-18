@@ -6,6 +6,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ## P0 — Working Tree Cleanup & Fast Bug Fixes (Completed)
 
+- [x] **Review spelling before saving personal cards**
+  - Typed and selected words follow the same confirmation flow as scans. Changing the word clears the review and prior fields. Verify Vision, German keyboard suggestions and on-device generation on iPhone.
 - [x] **Clean & Normalize `.xcstrings` and Project Diffs**
   - *Files:* `App/InfoPlist.xcstrings`, `App/Localizable.xcstrings`, `DeutschMaster.xcodeproj/project.pbxproj`, `.gitignore`.
   - *Done:* Added explicit `tr`/`en`/`de` translations for bundle names and 22 Xcode-extracted format/brand keys (satisfying `UpdateTests.testLanguageCatalog`), moved local `DEVELOPMENT_TEAM` to gitignored `Local.xcconfig`, and ignored Xcode workspace/scheme noise.

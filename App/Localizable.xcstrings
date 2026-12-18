@@ -27923,29 +27923,6 @@
         }
       }
     },
-    "Yalnızca RSS başlıklarından telifsiz tek sayfa özet hazırlanır. Haber metinleri saklanmaz.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yalnızca RSS başlıklarından telifsiz tek sayfa özet hazırlanır. Haber metinleri saklanmaz."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A copyright-safe single-page overview is built from RSS headlines only. Article text is never stored."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ein urheberrechtskonformer Ein-Seiten-Überblick entsteht nur aus RSS-Schlagzeilen. Artikeltexte werden nicht gespeichert."
-          }
-        }
-      }
-    },
     "Bugünün kelimeleri": {
       "extractionState": "manual",
       "localizations": {
@@ -28084,29 +28061,6 @@
         }
       }
     },
-    "İsteğe bağlı. Lumi’nin kıyafeti ve Nachrichten bölgesi için kullanılır. GPS kullanılmaz.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İsteğe bağlı. Lumi’nin kıyafeti ve Nachrichten bölgesi için kullanılır. GPS kullanılmaz."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional. Used for Lumi’s outfit and your Nachrichten region. GPS is not used."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Optional. Wird für Lumis Outfit und deine Nachrichten-Region verwendet. Kein GPS."
-          }
-        }
-      }
-    },
     "03   /   Şehir": {
       "extractionState": "manual",
       "localizations": {
@@ -28126,6 +28080,144 @@
           "stringUnit": {
             "state": "translated",
             "value": "03   /   Stadt"
+          }
+        }
+      }
+    },
+    "Kart bilgileri hazırlanıyor…": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kart bilgileri hazırlanıyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing card details…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartendaten werden vorbereitet…"
+          }
+        }
+      }
+    },
+    "Lumi’nin önerdiği bilgileri kontrol et. Seviye yaklaşık olabilir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lumi’nin önerdiği bilgileri kontrol et. Seviye yaklaşık olabilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Check Lumi’s suggestions. The level may be approximate."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfe Lumis Vorschläge. Das Niveau kann eine Schätzung sein."
+          }
+        }
+      }
+    },
+    "Otomatik · Almanya geneli": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Otomatik · Almanya geneli"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatic · Germany"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Automatisch · Deutschland"
+          }
+        }
+      }
+    },
+    "Özet yalnızca RSS başlıklarına dayanır. Haber metinleri saklanmaz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Özet yalnızca RSS başlıklarına dayanır. Haber metinleri saklanmaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The overview uses only RSS headlines. Article text is not stored."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Überblick basiert nur auf RSS-Schlagzeilen. Artikeltexte werden nicht gespeichert."
+          }
+        }
+      }
+    },
+    "İsteğe bağlı. Şehir adı ve şehir merkezi hava durumu için Open-Meteo’ya gönderilir. Şehir, Lumi’nin kıyafetini ve haber bölgeni belirler. GPS kullanılmaz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlı. Şehir adı ve şehir merkezi hava durumu için Open-Meteo’ya gönderilir. Şehir, Lumi’nin kıyafetini ve haber bölgeni belirler. GPS kullanılmaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. The city name and city center are sent to Open-Meteo for weather. The city determines Lumi’s outfit and your news region. No GPS is used."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Stadtname und Stadtzentrum werden für das Wetter an Open-Meteo gesendet. Die Stadt bestimmt Lumis Kleidung und deine Nachrichtenregion. GPS wird nicht verwendet."
+          }
+        }
+      }
+    },
+    "Bu kelime kartlarında var. Değişiklik yapmak için Kartlar’dan düzenle.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu kelime kartlarında var. Değişiklik yapmak için Kartlar’dan düzenle."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You already have this word. Edit it under Cards."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du hast dieses Wort schon. Bearbeite es unter Karten."
           }
         }
       }

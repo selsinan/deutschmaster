@@ -88,3 +88,47 @@ extension PersonalCardTests {
     XCTAssertEqual(unknown.cardToSave(meaning: "gökdelen", example: "")?.tr, "gökdelen")
   }
 }
+
+extension PersonalCardTests {
+  func testReviewRequiresFinalSpellingAndResetsAfterCorrection() throws {
+    var review = ScanReview(original: "Hofnung")
+    let lookup = CardLookup("Hoffnung")
+    XCTAssertNil(lookup.reviewedCard(review, meaning: "", example: ""))
+    review.confirm("Hofnung")
+    XCTAssertNil(lookup.reviewedCard(review, meaning: "", example: ""))
+    review.confirm("die Hoffnung")
+    let card = try XCTUnwrap(lookup.reviewedCard(review, meaning: "", example: ""))
+    XCTAssertEqual(card.level, "B1")
+    XCTAssertEqual(card.usages.count, 2)
+    XCTAssertNil(CardLookup("Apfel").reviewedCard(review, meaning: "", example: ""))
+    review.reset()
+    XCTAssertNil(lookup.reviewedCard(review, meaning: "", example: ""))
+  }
+
+  func testOfflineExamplesAndExpressionLookup() throws {
+    let list = WordCollection([.a22: [.init(word: "das Brot", forms: "", gloss: "ekmek", page: 1)]])
+    let bread = try XCTUnwrap(CardLookup("Brot", vocabulary: list).ready)
+    XCTAssertEqual(bread.level, "A2")
+    XCTAssertEqual(bread.tr, "ekmek")
+    XCTAssertEqual(bread.usages.count, 2)
+    XCTAssertTrue(bread.usages.allSatisfy { $0.de.contains("Brot") && !$0.tr.isEmpty })
+    let phrase = try XCTUnwrap(CardLookup("Bescheid sagen").ready)
+    XCTAssertEqual(phrase.level, "A2")
+    XCTAssertFalse(phrase.example.isEmpty)
+  }
+
+  func testGeneratedLevelAndImportedMeaning() throws {
+    let row =
+      "der Regenbogen|gökkuşağı|rainbow|farbiger Bogen|des Regenbogens · die Regenbögen|Der Regenbogen ist schön.|Gökkuşağı güzel.|The rainbow is beautiful.|Er ist schön.|Ich sehe einen Regenbogen.|Gökkuşağı görüyorum.|I see a rainbow.|Ich sehe viele Farben."
+    let result = try LumiAssistant.parseCard(row + "|B1")
+    XCTAssertEqual(result.assignedLevel, .B1)
+    XCTAssertThrowsError(try LumiAssistant.parseCard(row + "|A3"))
+    let imported = Card(word: result.word, tr: "gökkuşağı (notum)", assignedLevel: .A2)
+    let merged = try XCTUnwrap(CardLookup(result.word, approved: imported, generated: result).ready)
+    XCTAssertEqual(merged.tr, imported.tr)
+    XCTAssertEqual(merged.en, "rainbow")
+    XCTAssertEqual(merged.level, "A2")
+    XCTAssertEqual(merged.usages.count, 2)
+    XCTAssertEqual(CardLookup("Wasser", generated: result).ready?.tr, "su")
+  }
+}

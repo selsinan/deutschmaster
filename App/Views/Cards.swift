@@ -76,7 +76,7 @@ struct Library: View {
           Label("Kart ekle", systemImage: "plus")
         }
       }
-      .sheet(item: $draft) { CardEditor(draft: $0) }
+      .sheet(item: $draft) { CardEditor(draft: $0, editing: store.book.personal.contains($0)) }
   }
 }
 
@@ -93,20 +93,28 @@ struct CardEditor: View {
   @State private var issue = ""
   @State private var selectedLevel: Level?
   let original: Card
-  @State private var scanReview: ScanReview?
+  @State private var review: ScanReview
+  @State private var retry = 0
+  private let scanned: String?
+  private let editing: Bool
 
   private let stage: ((Card) -> Void)?
-  init(draft: Card, scanned: String? = nil, stage: ((Card) -> Void)? = nil) {
+  init(draft: Card, editing: Bool = false, scanned: String? = nil, stage: ((Card) -> Void)? = nil) {
     self.stage = stage
-    _scanReview = State(initialValue: scanned.map { ScanReview(original: $0) })
+    self.scanned = scanned
+    self.editing = editing
+    _review = State(initialValue: ScanReview(original: scanned ?? draft.word))
     original = draft
     _input = State(initialValue: draft.word)
     let simple = draft.usages.isEmpty
-    _gloss = State(initialValue: simple ? draft.tr : "")
-    _example = State(initialValue: simple ? draft.example : "")
     _selectedLevel = State(initialValue: draft.assignedLevel)
     if (!simple || draft.context != nil || draft.sentences != nil) && !draft.tr.isEmpty {
+      _gloss = State(initialValue: "")
+      _example = State(initialValue: "")
       _approved = State(initialValue: draft)
+    } else {
+      _gloss = State(initialValue: draft.tr)
+      _example = State(initialValue: draft.example)
     }
   }
   private var clean: String { Lexicon.clean(input) }
@@ -115,26 +123,42 @@ struct CardEditor: View {
   }
   private var ready: Card? { lookupResult.ready }
 
+  private var duplicate: Bool {
+    guard stage == nil, let card = lookupResult.cardToSave(meaning: gloss, example: example),
+      !editing || card.id != original.id
+    else { return false }
+    return store.book.personal.contains { $0.id == card.id }
+  }
+
   private var savable: Card? {
-    guard let card = lookupResult.cardToSave(meaning: gloss, example: example),
-      scanReview == nil || scanReview?.confirmed == card.word
-    else { return nil }
-    return card
+    guard !duplicate else { return nil }
+    return lookupResult.reviewedCard(review, meaning: gloss, example: example)
+  }
+
+  private func replaceWord(_ text: String, accepting card: Card? = nil) {
+    input = text
+    review.reset()
+    selectedLevel = nil
+    approved = card
+    generated = nil
+    gloss = ""
+    example = ""
+    spelling = nil
+    issue = ""
+    busy = false
   }
 
   private func reviewControls(_ word: String, level: Level) -> some View {
     VStack(alignment: .leading) {
-      if scanReview != nil {
-        Toggle(
-          L("Yazımı kontrol ettim · {0}", word),
-          isOn: Binding(
-            get: { scanReview?.confirmed == word },
-            set: { on in
-              if on { scanReview?.confirm(word) } else { scanReview?.reset() }
-            }
-          )
-        ).tint(.indigo)
-      }
+      Toggle(
+        L("Yazımı kontrol ettim · {0}", word),
+        isOn: Binding(
+          get: { review.confirmed == word },
+          set: { on in
+            if on { review.confirm(word) } else { review.reset() }
+          }
+        )
+      ).tint(.indigo)
       Picker(
         "Kart seviyesi",
         selection: Binding(
@@ -161,14 +185,13 @@ struct CardEditor: View {
         case .accepted:
           Label("Yazım denetlendi.", systemImage: "checkmark.circle").font(.footnote)
           ManualCard(word: clean) { card in
-            approved = card
-            input = card.word
+            replaceWord(card.word, accepting: card)
           }.id(clean)
         case .lemma(let base):
-          Button(L("Mastar veya kök · ") + base) { input = base }
+          Button(L("Mastar veya kök · ") + base) { replaceWord(base) }
         case .rejected(let proposed):
           if let proposed {
-            Button(L("Bunu mu demek istedin? ") + proposed) { input = proposed }
+            Button(L("Bunu mu demek istedin? ") + proposed) { replaceWord(proposed) }
           } else {
             Text("Yazımı kontrol et.").foregroundStyle(.secondary)
           }
@@ -178,8 +201,8 @@ struct CardEditor: View {
       } else {
         Button("iPhone sözlüğünde denetle") { spelling = WordCheck.inspect(clean) }
       }
-      if LumiAssistant.unavailable == nil && gloss.isEmpty && example.isEmpty {
-        Button("Lumi ile doğrula ve örnekleri hazırla") { lookup() }.disabled(busy)
+      if LumiAssistant.unavailable == nil && gloss.isEmpty && example.isEmpty && !issue.isEmpty {
+        Button("Lumi ile doğrula ve örnekleri hazırla") { retry += 1 }.disabled(busy)
       }
     }
   }
@@ -188,42 +211,46 @@ struct CardEditor: View {
     NavigationStack {
       Page {
         LanguagePicker()
-        if let review = scanReview {
-          Label(L("Defterde okunan · {0}", review.original), systemImage: "doc.text.viewfinder")
+        if let scanned {
+          Label(L("Defterde okunan · {0}", scanned), systemImage: "doc.text.viewfinder")
           Text("El yazısı yanlış okunabilir. Önce yazımı düzelt, sonra kartın son halini onayla.")
             .font(.footnote)
         }
-        TextField("Almanca kelime", text: $input).autocorrectionDisabled()
+        TextField("Almanca kelime", text: Binding(get: { input }, set: { replaceWord($0) }))
+          .autocorrectionDisabled()
           .textInputAutocapitalization(.never).textFieldStyle(.roundedBorder)
-          .onChange(of: input) { _, _ in
-            scanReview?.reset()
-            if clean.isEmpty {
-              selectedLevel = nil
-              gloss = ""
-              example = ""
-              approved = nil
-            }
-            generated = nil
-            spelling = nil
-            issue = ""
-          }
-          .task(id: clean) {
+          .task(id: "\(retry):\(input)") {
             let word = clean
-            guard ScanReview.valid(word), ready == nil else { return }
-            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
-            guard !Task.isCancelled, clean == word, spelling == nil, ready == nil else { return }
-            spelling = WordCheck.inspect(word)
+            guard ScanReview.valid(word) else { return }
+            do { try await Task.sleep(for: .milliseconds(650)) } catch { return }
+            guard !Task.isCancelled, clean == word else { return }
+            if ready == nil && spelling == nil { spelling = WordCheck.inspect(word) }
+            guard LumiAssistant.unavailable == nil, !editing || clean != original.word,
+              generated == nil,
+              lookupResult.suggestion == nil, review.confirmed == nil,
+              gloss.isEmpty, example.isEmpty
+            else { return }
+            if let card = ready,
+              (!card.example.isEmpty || !card.usages.isEmpty) && !card.en.isEmpty
+                && !card.de.isEmpty
+            {
+              return
+            }
+            await lookup()
           }
         if let suggestion = lookupResult.suggestion {
           Text("Bunu mu demek istedin?").font(.headline)
           Button(suggestion.word) {
-            approved = suggestion
-            input = suggestion.word
+            replaceWord(suggestion.word, accepting: suggestion)
           }.primaryAction()
           CardDetail(card: preview(suggestion)).panel()
         }
         if ready == nil && !clean.isEmpty { quickEntry }
-        if busy { ProgressView() }
+        if duplicate {
+          Text("Bu kelime kartlarında var. Değişiklik yapmak için Kartlar’dan düzenle.")
+            .foregroundStyle(.secondary)
+        }
+        if busy { ProgressView("Kart bilgileri hazırlanıyor…") }
         if !issue.isEmpty { Text(issue).foregroundStyle(.red) }
         if let card = ready {
           if clean != card.word {
@@ -233,6 +260,10 @@ struct CardEditor: View {
           Group {
             reviewControls(
               card.word, level: Level(rawValue: card.level) ?? store.track?.level ?? .A1)
+            if generated != nil {
+              Text("Lumi’nin önerdiği bilgileri kontrol et. Seviye yaklaşık olabilir.").font(
+                .caption)
+            }
             if card.level.isEmpty {
               Text("Sözlükte seviye yok. Çalıştığın seviyeyi değiştirebilirsin.").font(.caption)
             }
@@ -252,7 +283,9 @@ struct CardEditor: View {
               guard var card = savable else {
                 return
               }
-              if let context = original.context { card.context = context }
+              if let context = original.context, original.tr.isEmpty || original.id == card.id {
+                card.context = context
+              }
               if card.id == original.id && card.forms.isEmpty { card.forms = original.forms }
               if let selectedLevel { card.assignedLevel = selectedLevel }
               if let stage {
@@ -260,7 +293,7 @@ struct CardEditor: View {
                 dismiss()
                 return
               }
-              if !original.tr.isEmpty && card.id != original.id {
+              if editing && card.id != original.id {
                 store.book.personal.removeAll { $0.id == original.id }
               }
               store.save(card)
@@ -285,6 +318,7 @@ struct CardEditor: View {
         return card[keyPath: path]
       },
       set: { text in
+        generated = nil
         var copy = approved?.word == card.word ? approved ?? card : card
         if copy.context?.hasPrefix(WordList.a21.title) == true {
           if path == \.en && copy.en == copy.tr { copy.tr = text }
@@ -298,22 +332,34 @@ struct CardEditor: View {
         approved = copy
       })
   }
-  private func lookup() {
+  private func lookup() async {
     let source = clean
     busy = true
-    Task {
-      defer { busy = false }
-      do {
-        let card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
-        if clean == source && gloss.isEmpty && example.isEmpty {
-          if case .rejected(let proposal) = WordCheck.inspect(card.word) {
-            spelling = .rejected(proposal)
-            issue = L("Kelimenin yazımını doğrulayamadım.")
-          } else {
-            generated = card
+    issue = ""
+    let prior = approved
+    defer { if !Task.isCancelled { busy = false } }
+    do {
+      let card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
+      if !Task.isCancelled, clean == source, review.confirmed == nil, prior == approved,
+        gloss.isEmpty, example.isEmpty
+      {
+        if case .rejected(let proposal) = WordCheck.inspect(card.word), ready == nil {
+          spelling = .rejected(proposal)
+          issue = L("Kelimenin yazımını doğrulayamadım.")
+        } else {
+          if let existing = ready {
+            guard existing.id == card.id else { return }
+            approved =
+              CardLookup(source, approved: existing, generated: card, vocabulary: store.vocabulary)
+              .ready
           }
+          generated = card
         }
-      } catch { if clean == source { issue = error.localizedDescription } }
+      }
+    } catch {
+      if !Task.isCancelled && clean == source && ready == nil && review.confirmed == nil {
+        issue = error.localizedDescription
+      }
     }
   }
 }

@@ -58,7 +58,9 @@ struct CardDetail: View {
       ForEach(card.usages, id: \.de) { item in
         Divider()
         StudyText(text: item.de)
-        Text("(\(item.translation(lang)))").font(.subheadline).foregroundStyle(.secondary)
+        if !item.translation(lang).isEmpty {
+          Text("(\(item.translation(lang)))").font(.subheadline).foregroundStyle(.secondary)
+        }
       }
       if let context = card.context, !context.isEmpty {
         DisclosureGroup("Kaynak cümle") { Text(context) }

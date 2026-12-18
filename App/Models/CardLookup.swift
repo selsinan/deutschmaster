@@ -6,22 +6,83 @@ struct CardLookup {
   let ready: Card?
   private let generated: Card?
 
+  // The expressions library has its own level and glosses. Index only saveable entries.
+  private static let expressions: [String: Card] = {
+    var index = [String: Card]()
+    for var card in ExpressionDeck.synonyms + ExpressionDeck.allExpressions {
+      card.word = Lexicon.clean(card.word)
+      guard card.canSavePersonal else { continue }
+      index[card.id] = card
+      if card.article != nil, index[card.bare.lowercased()] == nil {
+        index[card.bare.lowercased()] = card
+      }
+    }
+    return index
+  }()
+
+  private static let examples: [String: [Usage]] = {
+    var index = [String: [Usage]]()
+    let phrases = Level.allCases.flatMap { Phrase.starter[$0] ?? [] }.map {
+      Usage(de: $0.german, tr: $0.turkish, en: $0.english, easy: "")
+    }
+    for usage in Lexicon.all.flatMap({ $0.usages }) + phrases {
+      for token in Set(ScanBatch.tokens(in: usage.de.lowercased())) {
+        if (index[token]?.count ?? 0) < 2, index[token]?.contains(usage) != true {
+          index[token, default: []].append(usage)
+        }
+      }
+    }
+    return index
+  }()
+
+  private static func supplement(_ card: Card, with generated: Card?) -> Card {
+    var result = card
+    if let generated, generated.id == card.id {
+      if result.en.isEmpty { result.en = generated.en }
+      if result.de.isEmpty { result.de = generated.de }
+      if result.tr == card.en || result.tr == card.de { result.tr = generated.tr }
+      if result.forms.isEmpty { result.forms = generated.forms }
+      if result.level.isEmpty { result.assignedLevel = generated.assignedLevel }
+      if result.usages.isEmpty && result.example.isEmpty {
+        result.sentences = generated.sentences
+        result.example = generated.example
+      }
+    }
+    if result.usages.isEmpty && result.example.isEmpty,
+      let matches = examples[result.bare.lowercased()]
+    {
+      result.sentences = matches
+      result.example = matches[0].de
+    }
+    return result
+  }
+
   init(
     _ word: String, approved: Card? = nil, generated: Card? = nil, vocabulary: WordCollection? = nil
   ) {
     input = Lexicon.clean(word)
     self.generated = generated
-    let canonical = Lexicon.canonical(input) ?? vocabulary?.lookup(input)
+    let canonical =
+      Lexicon.canonical(input) ?? vocabulary?.lookup(input) ?? Self.expressions[input.lowercased()]
     if let approved, approved.word == input || approved.id == canonical?.id {
-      ready = approved
+      ready = Self.supplement(approved, with: generated)
     } else {
-      ready = canonical ?? (generated?.word == input ? generated : nil)
+      ready =
+        canonical.map { Self.supplement($0, with: generated) }
+        ?? (generated?.word == input ? generated : nil)
     }
   }
 
   var suggestion: Card? {
     guard ready == nil else { return nil }
     return generated ?? Lexicon.suggest(input)
+  }
+
+  func reviewedCard(_ review: ScanReview, meaning: String, example: String) -> Card? {
+    guard let card = cardToSave(meaning: meaning, example: example),
+      review.confirmed == card.word
+    else { return nil }
+    return card
   }
 
   func cardToSave(meaning: String, example: String) -> Card? {
