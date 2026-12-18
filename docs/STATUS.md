@@ -14,6 +14,7 @@
 - **Four Exam Skills & Daily Unlocks:**
   - Offline daily course generator (`DailyCourse`), `Lesen` evidence drills, `Hören` (70 base dialogues + exam-pace listen limits + 2-voice TTS `DialoguePlayer`), `Schreiben` (`WritingCheck` + optional `LumiAssistant` rubric), and `Sprechen` (142 MiB offline Whisper Base via `whisper.cpp` v1.8.7 + `SFSpeechRecognizer` fallback + `DEBUG` WER comparison tool).
 - **Grammar, News, Weather & System Integrations:**
+  - Lumi Academy in the grammar tab offers 15 topics per level from A1 through B2. Each has five German sentences practiced through choice, word ordering, gap entry and dictation, plus a transfer prompt. Topic progress and FSRS dates sync with the current study book. Free answers use limited pattern checks or optional on-device feedback. No free text or audio is stored by Academy.
   - `Röntgen` grammar cards with 1/3/7/14-day error queue and JSON backup/merge (`ReviewBackup`).
   - RSS-only single-page `Nachrichten` digest (`GermanFeed` with 15-min in-memory cache, weather-linked Bundesland defaulting, `Lexicon` headline keyword cards, and direct Safari source links).
   - Open-Meteo city weather (configurable during first-launch setup or in `Profil`) driving both `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`) and `Nachrichten`'s default region.

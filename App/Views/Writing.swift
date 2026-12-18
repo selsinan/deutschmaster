@@ -134,6 +134,7 @@ private struct WritingExercise: View {
           .footnote)
       }
       Button("Çalışmayı bitir") {
+        store.book.noteGrammar(in: draft)
         store.book.practiced(.writing, item.0)
         store.book.tasks.insert(Skill.write.rawValue)
         store.react(.happy, "Yazma çalışması kaydedildi.")

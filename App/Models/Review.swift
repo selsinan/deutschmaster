@@ -103,3 +103,12 @@ struct RuleReview: Codable, Equatable {
     }
   }
 }
+
+/// Only exercise identifiers and scheduling state are synced, never recordings or free answers.
+struct AcademyRecord: Codable, Equatable {
+  var solved = Set<Int>()
+  var attempts = 0
+  var mistakes = 0
+  var retry: Int?
+  var memory = Review()
+}

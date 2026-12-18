@@ -6,6 +6,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ## P0 — Working Tree Cleanup & Fast Bug Fixes (Completed)
 
+- [x] **Lumi Academy through B2**
+  - Includes a mixed daily session and limited rule detection on submitted speech, writing and check-ins. Check drag and drop, device dictation, voice playback and Dynamic Type on iPhone. The existing advanced rule cards remain available.
 - [x] **Review spelling before saving personal cards**
   - Typed and selected words follow the same confirmation flow as scans. Changing the word clears the review and prior fields. Verify Vision, German keyboard suggestions and on-device generation on iPhone.
 - [x] **Clean & Normalize `.xcstrings` and Project Diffs**

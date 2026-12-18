@@ -216,6 +216,7 @@ struct ProgressBook: Codable, Equatable {
   var triedExercises: Set<String>?
   var seen: Set<String>?
   var rules: [String: RuleReview]?
+  var academy: [String: AcademyRecord]?
   var stamps: [String: Date]?
   var dialogues: [String: String]?
   var checkInDay: Date?

@@ -153,7 +153,7 @@ struct GrammarRule: Identifiable {
           "Ich versuche, früher ___ kommen.", "Wir versuchen, weniger ___ zahlen.",
           "Sie versucht, ihn ___ erreichen.",
         ], options: ["für", "an", "zu"]),
-    ] + gapRules.filter { $0.id != "B1_AUF" } + additionalRules + exerciseRules
+    ] + gapRules.filter { $0.id != "B1_AUF" } + additionalRules + exerciseRules + AcademyTopic.extraRules
   private static let exerciseRules: [GrammarRule] = Gap.extras.keys.sorted().flatMap { key in
     (Gap.extras[key] ?? []).map { $0.0 }
   }

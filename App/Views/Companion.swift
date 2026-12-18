@@ -190,6 +190,7 @@ struct Morning: View {
       guard Calendar.current.isDateInToday(day) else { return }
       withAnimation(animation) {
         previewID = UUID()
+        store.book.noteGrammar(in: response)
         store.morningTurn = turn
         store.setPace(turn.pace)
         response = ""

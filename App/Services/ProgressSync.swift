@@ -44,6 +44,9 @@ struct Reconcile {
     out.missed = try map(b.missed, l.missed, r.missed)
     out.reviews = try map(b.reviews, l.reviews, r.reviews)
     out.rules = try map(b.rules ?? [:], l.rules ?? [:], r.rules ?? [:])
+    if b.academy != nil || l.academy != nil || r.academy != nil {
+      out.academy = try map(b.academy ?? [:], l.academy ?? [:], r.academy ?? [:])
+    }
     out.learned = tags(b.learned, l.learned, r.learned).subtracting(out.missed.keys)
     out.triedExercises = tags(b.triedExercises, l.triedExercises, r.triedExercises)
     out.masteredExercises = tags(b.masteredExercises, l.masteredExercises, r.masteredExercises)

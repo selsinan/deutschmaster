@@ -35,7 +35,10 @@ struct GrammarHome: View {
   @EnvironmentObject var store: StudyStore
   var body: some View {
     List {
-      LanguagePicker()
+      Picker("Seviye", selection: Binding(get: { level }, set: { chosen = $0 })) {
+        ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+      }
+      AcademyMap(level: level)
       NavigationLink("Sprachbausteine") { SprachTrainer() }
       Section("Hata defteri") {
         if store.book.rules?.isEmpty != false { Text("Yanlış yaptığın kurallar burada görünür.") }
@@ -48,6 +51,9 @@ struct GrammarHome: View {
             } label: {
               VStack(alignment: .leading) {
                 Text(rule.sentence(item.variant))
+                if let entry = store.book.academy?[rule.id], entry.mistakes > 0 {
+                  Text(L("{0} hata", entry.mistakes)).font(.caption).foregroundStyle(.orange)
+                }
                 Text(item.due, style: .date).font(.caption)
               }
             }
@@ -58,9 +64,6 @@ struct GrammarHome: View {
         }
       }
       Section("Gramer kartları") {
-        Picker("Seviye", selection: Binding(get: { level }, set: { chosen = $0 })) {
-          ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-        }
         let cards = GrammarRule.cards(for: level)
         ForEach(cards) { rule in
           VStack(alignment: .leading, spacing: 10) {

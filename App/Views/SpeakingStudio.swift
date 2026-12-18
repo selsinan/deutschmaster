@@ -479,6 +479,7 @@ private struct SpeakingPractice: View {
       let result = await SpeakingCoach.report(next, track: track, language: language)
       guard !Task.isCancelled else { return }
       feedback = result
+      for turn in next.answers { store.book.noteGrammar(in: turn.text) }
       store.book.tasks.insert(Skill.speak.rawValue)
     } else if let prompt = next.prompt, !store.isSilent {
       store.say(prompt)
