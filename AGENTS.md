@@ -2,6 +2,11 @@
 
 Keep context lean. Do **not** read every file in `docs/` up front—load only the document(s) matching your current task.
 
+## Parallel sessions
+
+- Use `codex/ios-app` for app engineering and `codex/learning-content` for learning materials. Verify your assigned branch before editing. Both open PRs against `codex/ios-test`.
+- Resume from the latest branch commit and open PR summary. Check overlapping files before editing. Leave a short handoff with tests and next step in the PR. See [parallel development](docs/PROCESS.md#parallel-development-for-mitkarte) for coordination.
+
 ## Context Routing Table
 
 | If the task is about… | Read |
