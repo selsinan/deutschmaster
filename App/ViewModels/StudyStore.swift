@@ -71,6 +71,16 @@ final class StudyStore: ObservableObject {
       available.first { $0.id == id && track?.level.includes($0.level) == true }
     }
   }
+  func displayName(_ friend: Person) -> String {
+    UserDefaults.standard.string(forKey: owner + "/alias/" + friend.id.uuidString) ?? friend.nick
+  }
+  func rename(_ friend: Person, to value: String) {
+    let name = String(value.trimmingCharacters(in: .whitespacesAndNewlines).prefix(40))
+    objectWillChange.send()
+    UserDefaults.standard.set(
+      name.isEmpty || name == friend.nick ? nil : name,
+      forKey: owner + "/alias/" + friend.id.uuidString)
+  }
   var contacts: [Person] {
     friends.filter(\.accepted).map { $0.sender == person?.id ? $0.target : $0.author }
   }

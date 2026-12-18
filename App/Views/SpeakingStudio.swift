@@ -23,6 +23,17 @@ struct SpeakingStudio: View {
           "Süre ilk yanıtın çalışma hedefidir. İki soru ek pratiktir. Bu tur resmî sınav puanı vermez."
         )
       }
+      Section("Günlük senaryolar") {
+        ForEach((0..<(DailyCourse.starterCount + store.book.publication)).reversed(), id: \.self) {
+          i in
+          let edition = DailyCourse(track: track, number: i)
+          NavigationLink {
+            SpeakingPractice(track: track, topic: edition.speaking)
+          } label: {
+            Text(verbatim: edition.title)
+          }
+        }
+      }
       ForEach(parts, id: \.self) { part in
         Section {
           ForEach(topics.filter { $0.part == part }) { topic in
@@ -41,7 +52,7 @@ struct SpeakingStudio: View {
           Text(topicTitle(part)).textCase(nil).font(.headline)
         }
       }
-      Section("Günlük senaryolar") {
+      Section("Sınav çalışması") {
         let options = Lesson.course(track)
         let easy = track.level == .A1 || track.level == .A2
         ForEach(options.indices, id: \.self) { i in

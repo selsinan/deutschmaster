@@ -1,28 +1,5 @@
 import SwiftUI
 
-enum Skill: String, CaseIterable {
-  case read = "Lesen"
-  case listen = "Hören"
-  case write = "Schreiben"
-  case speak = "Sprechen"
-  var icon: String {
-    switch self {
-    case .read: return "book.fill"
-    case .listen: return "headphones"
-    case .write: return "pencil.line"
-    case .speak: return "bubble.left.and.bubble.right.fill"
-    }
-  }
-  var info: String {
-    switch self {
-    case .read: return "Metinden kanıt bul"
-    case .listen: return "Diyalogları dinle ve soruları yanıtla"
-    case .write: return "Taslağını oluştur"
-    case .speak: return "Konuş, iki soruyu yanıtla ve geri bildirim al"
-    }
-  }
-}
-
 struct Passage: UIViewRepresentable {
   let text: String
   var size: CGFloat? = nil
@@ -179,7 +156,7 @@ private struct SingleExercise: View {
       Button {
         response = answer
         store.book.practiced(reading ? .reading : .shortAudio, lesson.title)
-        if answer == right { store.book.tasks.insert(skill.rawValue) }
+        store.book.tasks.insert(skill.rawValue)
         store.feedback(answer == right)
       } label: {
         HStack {
@@ -194,6 +171,38 @@ private struct SingleExercise: View {
     if !response.isEmpty {
       Text(response == right ? L("Doğru") : L("Doğru yanıt · ") + right).font(.headline)
       Text(reading ? L(lesson.clue) : lesson.audio)
+      NextSkill(after: skill)
+    }
+  }
+}
+
+/// Keep the destination stable while the next screen updates the shared checklist.
+struct NextSkill: View {
+  @EnvironmentObject private var store: StudyStore
+  var after: Skill? = nil
+  @State private var target: Skill?
+
+  var body: some View {
+    Group {
+      if let target, let track = store.track {
+        NavigationLink(L("Sıradaki · {0}", L(target.rawValue))) {
+          switch target {
+          case .read, .listen: TaskView(skill: target, track: track)
+          case .write: WritingStudio(track: track)
+          case .speak: SpeakingStudio(track: track)
+          }
+        }.primaryAction()
+      } else if store.book.nextGoal == nil {
+        Label("Günlük hedef tamamlandı", systemImage: "checkmark.seal.fill")
+      } else {
+        Color.clear.frame(height: 1)
+      }
+    }.onAppear {
+      let remaining = Skill.allCases.drop { skill in
+        if let after { return skill != after }
+        return false
+      }
+      target = remaining.first { $0 != after && !store.book.tasks.contains($0.rawValue) }
     }
   }
 }

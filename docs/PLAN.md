@@ -4,6 +4,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Add built-in timed mini tests across levels, retire booklet imports, add daily speaking and route the daily checklist to the next exercise.
+- [ ] Verify on device with installed and missing language packs, silent mode, RSS without Apple Intelligence and a second test account after applying `Backend/friends.sql`.
+
 ## P0 — Working Tree Cleanup & Fast Bug Fixes (Completed)
 
 - [x] **Lumi Academy through B2**
@@ -47,9 +50,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ## P2 — App Store Readiness & Supabase Hardening
 
-- [ ] **Social Moderation: Decline/Unfriend, Block User & Report Card (Guideline 1.2)**
+- [ ] **Social Moderation: Block User & Report Card (Guideline 1.2)**
   - *Files:* `Backend/setup.sql` (plus new idempotent `Backend/moderation.sql` & `Backend/policies.test.sql`), `App/Services/Cloud.swift`, `App/Views/Accounts.swift`.
-  - *Done when:* Users can decline/remove friendships (`DELETE` RLS on `friends`), block abusive senders (`blocked_users` table enforced in `friends` & `inbox` RLS), and report inappropriate shared cards.
+  - *Done when:* Users can block abusive senders (`blocked_users` table enforced in `friends` & `inbox` RLS), and report inappropriate shared cards.
 - [ ] **Harden `register_nick()`, Restrict Profile Enumeration & Add Indexes**
   - *Files:* `Backend/setup.sql`, new idempotent migration in `Backend/`, `App/Services/Cloud.swift`, `App/Views/Accounts.swift`.
   - *Done when:* Pre-signup nickname collision check exists, `register_nick()` handles race collisions without breaking email confirmation, `profiles` lookup goes through an exact-match RPC rather than open `USING (true)` table scan, and `friends(recipient)` + `inbox(recipient, sent desc)` are indexed.
@@ -72,4 +75,4 @@ Keep this backlog ordered by impact. When completing an item, move or update its
   - *Done when:* Built-in offline starter lexicon grows beyond 97 entries across A1–C2 so users have deeper out-of-the-box pools before downloading external PDFs, with editorial review of exam formats.
 - [ ] **Sign in with Apple & Universal iPad Layout**
   - *Files:* `App/Views/Accounts.swift`, `App/Services/Cloud.swift`, `DeutschMaster.xcodeproj` (`TARGETED_DEVICE_FAMILY = "1,2"`).
-  - *Done when:* Users can authenticate via Sign in with Apple against Supabase, and iPad split/sheet layouts are verified for PDF mock exams.
+  - *Done when:* Users can authenticate via Sign in with Apple against Supabase, and iPad split/sheet layouts are verified for built-in mock exams.

@@ -175,6 +175,20 @@ struct Dashboard: View {
   @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
+  @State private var selectedGoal: String?
+  @ViewBuilder private func destination(_ key: String) -> some View {
+    if let skill = Skill(rawValue: key) {
+      if skill == .write {
+        WritingStudio(track: track)
+      } else if skill == .speak {
+        SpeakingStudio(track: track)
+      } else {
+        TaskView(skill: skill, track: track)
+      }
+    } else {
+      RecallSession()
+    }
+  }
   private var goalChecklist: some View {
     let items: [(key: String, label: Text)] =
       [("daily", Text("Kartlar"))]
@@ -182,12 +196,18 @@ struct Dashboard: View {
     return HStack(spacing: 6) {
       ForEach(items, id: \.key) { item in
         let done = store.book.tasks.contains(item.key)
-        VStack(spacing: 3) {
-          Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.subheadline)
-          item.label.font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-        }.frame(maxWidth: .infinity).foregroundStyle(done ? Color.mint : Color.white.opacity(0.75))
+        Button {
+          selectedGoal = item.key
+        } label: {
+          VStack(spacing: 3) {
+            Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.subheadline)
+            item.label.font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+          }.frame(maxWidth: .infinity).foregroundStyle(
+            done ? Color.mint : Color.white.opacity(0.75)
+          )
           .accessibilityElement(children: .combine)
           .accessibilityAddTraits(done ? .isSelected : [])
+        }.buttonStyle(.plain)
       }
     }
   }
@@ -198,17 +218,16 @@ struct Dashboard: View {
       daily
       ? DailyCourse(track: track, number: DailyCourse.starterCount + day - 1).title
       : lessons[current].title
-    Text(topicTitle(title)).font(.largeTitle.bold())
+    Text(verbatim: title).font(.largeTitle.bold())
     Menu {
       if day > 0 {
         Button("Bugünün yeni alıştırması") { store.book.manualScenario = false }
       }
       ForEach(lessons.indices, id: \.self) { i in
-        Button(topicTitle(lessons[i].title)) {
+        Button(lessons[i].title) {
           store.book.manualScenario = true
           if i != current {
             store.book.lessonIndex = i
-            store.book.tasks = store.book.tasks.intersection(["daily"])
           }
         }
       }
@@ -250,11 +269,18 @@ struct Dashboard: View {
           L("Günlük hedef   ·   {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
         goalChecklist
-        NavigationLink {
-          RecallSession()
-        } label: {
-          Label(L("Günün kartları ({0})", store.today.count), systemImage: "play.fill")
-        }.primaryAction().tint(.white).foregroundStyle(Color.indigo)
+        if let key = store.book.nextGoal {
+          Button {
+            selectedGoal = key
+          } label: {
+            Label(
+              key == "daily"
+                ? L("Günün kartları ({0})", store.today.count) : L("Sıradaki · {0}", L(key)),
+              systemImage: "play.fill")
+          }.primaryAction().tint(.white).foregroundStyle(Color.indigo)
+        } else {
+          Label("Günlük hedef tamamlandı", systemImage: "checkmark.seal.fill").font(.headline)
+        }
       }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(
@@ -299,13 +325,7 @@ struct Dashboard: View {
       Text("Sınav çalışması").font(.title2.bold())
       ForEach(Skill.allCases, id: \.self) { skill in
         NavigationLink {
-          if skill == .write {
-            WritingStudio(track: track)
-          } else if skill == .speak {
-            SpeakingStudio(track: track)
-          } else {
-            TaskView(skill: skill, track: track)
-          }
+          destination(skill.rawValue)
         } label: {
           HStack(spacing: 16) {
             Image(systemName: skill.icon).font(.title2).foregroundStyle(.indigo).frame(
@@ -334,7 +354,9 @@ struct Dashboard: View {
           NavigationLink(L("Yanlışları tekrarla ({0})", errors.count)) { Practice(mode: .errors) }
         }
       }.panel()
-    }.navigationTitle("MitKarte").navigationDestination(item: $run) { RulePractice(session: $0) }
+    }.navigationTitle("MitKarte").navigationDestination(item: $selectedGoal) { key in
+      destination(key)
+    }.navigationDestination(item: $run) { RulePractice(session: $0) }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) { QuietButton() }
         ToolbarItem(placement: .topBarTrailing) {

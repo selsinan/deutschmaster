@@ -44,6 +44,10 @@ grant select on public.profiles, public.friends, public.inbox to authenticated;
 grant insert(recipient), update(accepted) on public.friends to authenticated;
 grant insert(recipient,card), delete on public.inbox to authenticated;
 create policy handles on public.profiles for select to authenticated using (true);
+grant delete on public.friends to authenticated;
+drop policy if exists remove_friend on public.friends;
+create policy remove_friend on public.friends for delete to authenticated
+  using (auth.uid() in (sender, recipient));
 create policy parties on public.friends for select to authenticated using (auth.uid() in (sender,recipient));
 create policy request on public.friends for insert to authenticated with check(sender=auth.uid() and not accepted);
 create policy accept on public.friends for update to authenticated using(recipient=auth.uid()) with check(accepted);

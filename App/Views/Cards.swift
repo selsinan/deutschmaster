@@ -1,4 +1,5 @@
 import SwiftUI
+import Translation
 
 struct Library: View {
   @EnvironmentObject var store: StudyStore
@@ -22,7 +23,6 @@ struct Library: View {
   }
   var body: some View {
     List {
-      LanguagePicker()
       NavigationLink("Kelime listeleri") { WordListLibrary() }
       NavigationLink("Aktif tekrar") { RecallSession(daily: false) }
       NavigationLink("Eller serbest") { Commute() }
@@ -47,7 +47,7 @@ struct Library: View {
               }
             }
             ForEach(store.contacts) { contact in
-              Button(L("{0} ile paylaş", contact.nick)) {
+              Button(L("{0} ile paylaş", store.displayName(contact))) {
                 Task {
                   do {
                     try await store.api.send(card, to: contact.id)
@@ -83,6 +83,7 @@ struct Library: View {
 struct CardEditor: View {
   @EnvironmentObject private var store: StudyStore
   @Environment(\.dismiss) private var dismiss
+  @AppStorage("translation") private var language = "TR"
   @State private var input: String
   @State private var gloss: String
   @State private var example: String
@@ -124,7 +125,7 @@ struct CardEditor: View {
   private var ready: Card? { lookupResult.ready }
 
   private var duplicate: Bool {
-    guard stage == nil, let card = lookupResult.cardToSave(meaning: gloss, example: example),
+    guard scanned == nil, let card = lookupResult.cardToSave(meaning: gloss, example: example),
       !editing || card.id != original.id
     else { return false }
     return store.book.personal.contains { $0.id == card.id }
@@ -169,13 +170,30 @@ struct CardEditor: View {
     }
   }
 
+  private var canTranslate: Bool {
+    guard lookupResult.suggestion == nil, review.confirmed == nil else { return false }
+    switch spelling {
+    case .accepted?, .unavailable?, .lemma?: return true
+    default: return false
+    }
+  }
   @ViewBuilder private var quickEntry: some View {
     if !ScanReview.valid(clean) {
       Text("En fazla 70 karakter kullan. Harf, boşluk, tire ve kesme işareti girebilirsin.").font(
         .footnote)
     } else {
       VStack(alignment: .leading, spacing: 10) {
-        Text("Kaydetmek için bir anlam yaz.").font(.subheadline)
+        if gloss.isEmpty { Text("Kaydetmek için bir anlam yaz.").font(.subheadline) }
+        if #available(iOS 18.0, *), language != "DE", canTranslate, gloss.isEmpty, !busy {
+          let word = clean
+          let target = language
+          LocalGloss(word: word, target: target) { result in
+            guard word == clean, language == target, ready == nil, review.confirmed == nil,
+              gloss.isEmpty
+            else { return }
+            gloss = result
+          }.id(target + word)
+        }
         TextField("Anlam (istediğin dilde)", text: $gloss, axis: .vertical)
         TextField("Almanca örnek (isteğe bağlı)", text: $example, axis: .vertical)
         reviewControls(clean, level: store.track?.level ?? .A1)
@@ -210,7 +228,6 @@ struct CardEditor: View {
   var body: some View {
     NavigationStack {
       Page {
-        LanguagePicker()
         if let scanned {
           Label(L("Defterde okunan · {0}", scanned), systemImage: "doc.text.viewfinder")
           Text("El yazısı yanlış okunabilir. Önce yazımı düzelt, sonra kartın son halini onayla.")
@@ -225,6 +242,16 @@ struct CardEditor: View {
             do { try await Task.sleep(for: .milliseconds(650)) } catch { return }
             guard !Task.isCancelled, clean == word else { return }
             if ready == nil && spelling == nil { spelling = WordCheck.inspect(word) }
+            if ready == nil, lookupResult.suggestion == nil, review.confirmed == nil,
+              LumiAssistant.unavailable != nil || !gloss.isEmpty
+            {
+              let match = await Task.detached { CardLookup.firstExample(word) }.value
+              if !Task.isCancelled, clean == word, example.isEmpty, review.confirmed == nil,
+                let match
+              {
+                example = match
+              }
+            }
             guard LumiAssistant.unavailable == nil, !editing || clean != original.word,
               generated == nil,
               lookupResult.suggestion == nil, review.confirmed == nil,
@@ -360,6 +387,25 @@ struct CardEditor: View {
       if !Task.isCancelled && clean == source && ready == nil && review.confirmed == nil {
         issue = error.localizedDescription
       }
+    }
+  }
+}
+
+/// Use installed language packs only. Typing a word must not start a download.
+@available(iOS 18.0, *)
+private struct LocalGloss: View {
+  let word: String
+  let target: String
+  let apply: (String) -> Void
+  var body: some View {
+    let source = Locale.Language(identifier: "de")
+    let language = Locale.Language(identifier: target.lowercased())
+    Color.clear.frame(height: 0).translationTask(source: source, target: language) { session in
+      guard case .installed = await LanguageAvailability().status(from: source, to: language),
+        !Task.isCancelled, let text = try? await session.translate(word).targetText,
+        !Task.isCancelled, !text.isEmpty, text.lowercased() != word.lowercased()
+      else { return }
+      await MainActor.run { apply(text) }
     }
   }
 }

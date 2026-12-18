@@ -185,6 +185,7 @@ struct ListeningStudio: View {
 
   @ViewBuilder private var actions: some View {
     if round.submitted {
+      NextSkill(after: .listen)
       Button("Konuşma metni") {
         showText = true
         go(.top)
@@ -202,9 +203,7 @@ struct ListeningStudio: View {
         guard round.submit(usingText: textVisible) else { return }
         player.stop()
         store.book.practiced(.dialogue, dialogue.title)
-        if round.score == dialogue.questions.count {
-          store.book.tasks.insert(Skill.listen.rawValue)
-        }
+        store.book.tasks.insert(Skill.listen.rawValue)
         go(.questions)
       }.primaryAction().disabled(!round.canSubmit(usingText: textVisible))
     }

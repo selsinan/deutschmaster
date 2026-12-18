@@ -4,6 +4,7 @@
 
 ## 1. What Exists Now
 
+- Language is selected once and editable in Profile. The daily checklist opens each skill, suggests the next incomplete step and counts submitted practice independently of scores. A daily speaking prompt accompanies reading, listening and writing. Cards use local examples and installed German translation packs on iOS 18+ when available.
 - **Onboarding & Trilingual UI:** First-launch language selector (`TR`, `EN`, `DE`), 6-step interactive card/grammar/speaking intro, guest mode, and CEFR `A1–C2` exam track selector (`~18.6k` lines of Swift across `App/`, `SpeechRuntime/`, `DailyWidget/`, and `Tests/`).
 - **Vocabulary & Spaced Repetition:**
   - 97 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
@@ -16,10 +17,10 @@
 - **Grammar, News, Weather & System Integrations:**
   - Lumi Academy in the grammar tab offers 15 topics per level from A1 through B2. Each has five German sentences practiced through choice, word ordering, gap entry and dictation, plus a transfer prompt. Topic progress and FSRS dates sync with the current study book. Free answers use limited pattern checks or optional on-device feedback. No free text or audio is stored by Academy.
   - `Röntgen` grammar cards with 1/3/7/14-day error queue and JSON backup/merge (`ReviewBackup`).
-  - RSS-only single-page `Nachrichten` digest (`GermanFeed` with 15-min in-memory cache, weather-linked Bundesland defaulting, `Lexicon` headline keyword cards, and direct Safari source links).
+  - RSS news opens on a compact list of up to six linked headlines. Compatible devices can rephrase each item locally. Only feed metadata is fetched.
   - Open-Meteo city weather (configurable during first-launch setup or in `Profil`) driving both `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`) and `Nachrichten`'s default region.
   - `Tages-Karte` Home/Lock Screen widget, `Almanca artikel bul` AppIntent/Shortcut, and CoreSpotlight noun indexing.
-- **Mock Exams:** 8-minute built-in B2 mini-mocks + user-imported PDF/MP3 timed reader (`telc Deutsch B2`, `DTB B2`, `telc Deutsch B2+ Beruf` SHA-256 auto-scoring & phone-width text reflow) + `Scripts/import_telc.py` simulator helper.
+- **Mock exams** use five 8-minute original sets per track, plus the existing B2 telc and professional drills. Reading and listening use answer keys and evidence. Writing is self-assessed. File import and browsing are disabled, preserving existing local files.
 - **Supabase Auth, Sync & Social:** Email/password + OTP/PKCE verification, Keychain `SessionLease` rotation, opt-in 3-way `ProgressSync` (4 MiB limit), guest-to-account import, friend requests, card inbox sharing, and account deletion.
 
 ## 2. How to Run & Verify
@@ -44,7 +45,7 @@ python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/
 ## 3. Known Gaps, Bugs & Technical Debt
 
 ### App Store & Platform Compliance Gaps
-- **UGC Moderation & Friend Removal (App Store Guideline 1.2):** `Backend/setup.sql` has no `DELETE` grant/policy on `public.friends` (cannot decline friend requests or unfriend), and there is no user **Block** or shared-card **Report** flow.
+- **Social moderation** requires the idempotent `Backend/friends.sql` rollout on existing installations for decline and unfriend actions. Local aliases, editing a received copy and discarding mail are available. Blocking and reporting remain open.
 - **Privacy Manifest (`App/PrivacyInfo.xcprivacy`):** Missing `NSPrivacyCollectedDataTypes` declarations for optional Supabase account/sync data and needs verification for `whisper.xcframework` C/C++ Required Reason APIs (e.g., `SystemBootTime`).
 - **iCloud Backup Exclusion (Guideline 2.23):** `Documents/PracticePapers` (up to 180 MB PDFs/MP3s in `ExamShelf.swift`) and `Application Support/WordLists` (`WordListFiles.swift`) do not set `isExcludedFromBackup = true`.
 - **Widget Sandbox Isolation:** `DailyWidget` uses `UserDefaults.standard` without an `App Group`, so in-app language changes and personal/daily cards are not shared with the widget.

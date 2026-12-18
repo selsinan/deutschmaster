@@ -18,7 +18,6 @@ struct PhraseLibrary: View {
           Text("Tümü").tag("")
           ForEach(scenes.sorted(), id: \.self) { value in Text(L(value)).tag(value) }
         }
-        LanguagePicker()
       }
       Section(L("Bugünün kalıpları · {0}", track.level.rawValue)) { rows(today) }
       Section("Başlangıç kalıpları") { rows(day == 0 ? Array(initial.dropFirst(2)) : initial) }

@@ -224,6 +224,11 @@ struct Inbox: View {
   @AppStorage("translation") private var language = "TR"
   @EnvironmentObject var store: StudyStore
   @State private var name = ""
+  @State private var editing: Message?
+  @State private var deleting: Message?
+  @State private var removing: Friendship?
+  @State private var renaming: Person?
+  @State private var alias = ""
   @State private var busy = false
   var body: some View {
     List {
@@ -243,27 +248,51 @@ struct Inbox: View {
             }
           }
           ForEach(store.pending) { f in
-            Button(L("{0} · Kabul et", f.author.nick)) {
-              perform { api in
-                _ = try await api.call(
-                  "rest/v1/friends?sender=eq." + f.sender.uuidString, "PATCH", ["accepted": true])
+            HStack {
+              Button(L("{0} · Kabul et", f.author.nick)) {
+                perform { api in
+                  _ = try await api.call(
+                    "rest/v1/friends?sender=eq." + f.sender.uuidString, "PATCH", ["accepted": true])
+                }
               }
+              Spacer()
+              Button("Reddet", role: .destructive) { removing = f }
+            }.buttonStyle(.borderless)
+          }
+        }
+        Section("Arkadaşlar") {
+          ForEach(store.friends.filter(\.accepted)) { f in
+            let person = f.sender == store.person?.id ? f.target : f.author
+            VStack(alignment: .leading, spacing: 8) {
+              Text(store.displayName(person)).font(.headline)
+              if store.displayName(person) != person.nick { Text("@" + person.nick).font(.caption) }
+              HStack {
+                Button("Düzenle") {
+                  alias = store.displayName(person)
+                  renaming = person
+                }
+                Button("Sil", role: .destructive) { removing = f }
+              }.buttonStyle(.bordered)
             }
           }
         }
-        Section("Arkadaşlar") { ForEach(store.contacts) { Text($0.nick) } }
         Section("Paylaşılan kartlar") {
           if store.mail.isEmpty { Text("Henüz kart yok.").foregroundStyle(.secondary) }
           ForEach(store.mail) { message in
             VStack(alignment: .leading, spacing: 8) {
-              Text(message.author.nick).font(.caption)
+              Text(store.displayName(message.author)).font(.caption)
               Text(message.card.word).font(.headline)
               Text(message.card.meaning(language))
-              Button("Desteme ekle") {
-                store.save(message.card)
-                perform { api in
-                  _ = try await api.call("rest/v1/inbox?id=eq." + message.id.uuidString, "DELETE")
-                }
+              let exists = store.book.personal.contains { $0.id == message.card.id }
+              if exists {
+                Text("Bu kelime kartlarında var. Değişiklik yapmak için Kartlar’dan düzenle.").font(
+                  .caption)
+              }
+              HStack {
+                Button("Desteme ekle") { accept(message, card: message.card) }.disabled(
+                  exists || !message.card.canSavePersonal)
+                Button("Düzenle ve ekle") { editing = message }
+                Button("Sil", role: .destructive) { deleting = message }
               }.buttonStyle(.bordered)
             }
           }
@@ -271,7 +300,57 @@ struct Inbox: View {
       }
     }.studyList().disabled(busy).refreshable { await store.sync() }.task { await store.sync() }
       .navigationTitle(
-        "Gelenler")
+        "Gelenler"
+      )
+      .sheet(item: $editing) { message in
+        CardEditor(draft: message.card) { card in accept(message, card: card) }
+      }
+      .alert("Bu cihazdaki görünen ad", isPresented: presented($renaming), presenting: renaming) {
+        person in
+        TextField(person.nick, text: $alias)
+        Button("Kaydet") { store.rename(person, to: alias) }
+        Button("İptal", role: .cancel) {}
+      }
+      .confirmationDialog(
+        "Gelen kart silinsin mi?", isPresented: presented($deleting), titleVisibility: .visible,
+        presenting: deleting
+      ) { message in
+        Button("Sil", role: .destructive) { discard(message) }
+      }
+      .confirmationDialog(
+        "Arkadaşlık veya istek kaldırılsın mı?", isPresented: presented($removing),
+        titleVisibility: .visible, presenting: removing
+      ) { link in
+        Button("Sil", role: .destructive) {
+          perform { api in
+            let route =
+              "rest/v1/friends?sender=eq." + link.sender.uuidString + "&recipient=eq."
+              + link.recipient.uuidString + "&accepted=eq." + String(link.accepted)
+            let data = try await api.call(route, "DELETE")
+            guard let rows = try JSONSerialization.jsonObject(with: data) as? [[String: Any]],
+              rows.count == 1
+            else {
+              throw Notice("Arkadaşlık kaldırılamadı.")
+            }
+            store.rename(link.sender == store.person?.id ? link.target : link.author, to: "")
+          }
+        }
+      }
+  }
+  private func presented<T>(_ value: Binding<T?>) -> Binding<Bool> {
+    Binding(get: { value.wrappedValue != nil }, set: { if !$0 { value.wrappedValue = nil } })
+  }
+  private func accept(_ message: Message, card: Card) {
+    guard card.canSavePersonal, !store.book.personal.contains(where: { $0.id == card.id }) else {
+      return
+    }
+    store.save(card)
+    discard(message)
+  }
+  private func discard(_ message: Message) {
+    perform { api in
+      _ = try await api.call("rest/v1/inbox?id=eq." + message.id.uuidString, "DELETE")
+    }
   }
   func perform(_ action: @escaping (Cloud) async throws -> Void) {
     busy = true

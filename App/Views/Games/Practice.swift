@@ -52,7 +52,6 @@ struct Practice: View {
         if mode == .deck {
           VStack(alignment: .leading, spacing: 20) {
             if reveal {
-              LanguagePicker()
               CardDetail(card: card)
               Button("Öğrendim") {
                 store.book.learned.insert(card.id)

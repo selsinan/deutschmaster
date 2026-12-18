@@ -270,9 +270,10 @@ struct ProfileView: View {
         } label: {
           Label("Gelenler", systemImage: "tray")
         }.badge(store.pending.count + store.mail.count)
-        NavigationLink("Cihazdaki kitapçıklar") { ExamShelf(track: track) }
+        NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
       }
       Section("Görünüm") {
+        Text("Uygulama dili").font(.subheadline)
         LanguagePicker()
         BackgroundPicker()
       }

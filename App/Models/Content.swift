@@ -111,6 +111,10 @@ extension Lexicon {
     das Paket|paket|parcel|verpackte Sendung|Das Paket ist schwer.|des Pakets · die Pakete|Pa-ket|Paket ağır.|The parcel is heavy.|Die Sendung wiegt viel.|Ich hole das Paket ab.|Paketi alıyorum.|I pick up the parcel.|Ich nehme die Sendung mit.
     die Einladung|davet|invitation|Bitte zu kommen|Die Einladung ist für dich.|der Einladung · die Einladungen|Ein-la-dung|Davet senin için.|The invitation is for you.|Du bist eingeladen.|Danke für die Einladung.|Davet için teşekkürler.|Thank you for the invitation.|Danke, dass ich kommen darf.
     die Firma|şirket|company|Unternehmen|Die Firma ist in Köln.|der Firma · die Firmen|Fir-ma|Şirket Köln’de.|The company is in Cologne.|Das Unternehmen sitzt in Köln.|Ich arbeite bei einer Firma.|Bir şirkette çalışıyorum.|I work at a company.|Ich bin in einem Betrieb tätig.
+    A2
+    das Stück|parça, adet|piece|ein Teil von etwas|Ich möchte ein Stück Kuchen.|des Stücks · die Stücke|Stück|Bir dilim kek istiyorum.|I would like a piece of cake.|Ich hätte gern etwas Kuchen.|Sie teilt das Brot in vier Stücke.|Ekmeği dört parçaya bölüyor.|She divides the bread into four pieces.|Sie macht vier Teile aus dem Brot.
+    B1
+    die Überraschung|sürpriz|surprise|etwas Unerwartetes|Ich habe eine Überraschung für dich.|der Überraschung · die Überraschungen|Über-ra-schung|Senin için bir sürprizim var.|I have a surprise for you.|Ich möchte dich überraschen.|Der Besuch war eine schöne Überraschung.|Ziyaret güzel bir sürpriz oldu.|The visit was a lovely surprise.|Der Besuch kam unerwartet und hat mich gefreut.
     """
   static let groups: [String: [Card]] = {
     var result = [String: [Card]]()

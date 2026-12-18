@@ -55,6 +55,9 @@ struct Cloud {
     }
     var request = URLRequest(url: url)
     request.httpMethod = method
+    if method == "DELETE", route.hasPrefix("rest/v1/friends?") {
+      request.setValue("return=representation", forHTTPHeaderField: "Prefer")
+    }
     request.setValue(key, forHTTPHeaderField: "apikey")
     let bearer = try await lease?.validToken() ?? token
     if let token = bearer {

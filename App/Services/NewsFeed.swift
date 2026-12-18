@@ -132,57 +132,22 @@ enum GermanFeed {
     return Array(rows.prefix(6))
   }
 
-  // Keep the non-generative overview limited to observable headline topics and factual attribution.
-  static func subjects(_ title: String) -> [String] {
-    let topics = [
-      ("Politik", ["bundestag", "regierung", "wahl", "kanzler", "minister", "partei", "gesetz"]),
-      (
-        "Wirtschaft",
-        ["wirtschaft", "preise", "inflation", "arbeitsmarkt", "börse", "unternehmen", "tarif"]
-      ),
-      ("Verkehr", ["verkehr", "bahn", "flughafen", "autobahn", "zugausfall", "streik", "bus"]),
-      ("Wetter", ["wetter", "sturm", "hitze", "regen", "schnee", "unwetter", "frost"]),
-      ("Bildung", ["schule", "schüler", "unterricht", "universität", "ausbildung", "kita"]),
-      ("Gesundheit", ["krankenhaus", "gesundheit", "pflege", "klinik", "arzt", "medizin"]),
-      ("Sport", ["sport", "fußball", "bundesliga", "meisterschaft", "spiel", "verein"]),
-      ("Kultur", ["kultur", "museum", "theater", "konzert", "festival", "film"]),
-    ]
-    let lower = title.lowercased()
-    return topics.compactMap { topic, words in words.contains(where: lower.contains) ? topic : nil }
-  }
-
-  /// Copyright-safe single-page German brief synthesized strictly from RSS metadata without reprinting publisher text.
-  static func overview(_ items: [Headline], region: String, level: Level) -> String {
-    let count = items.count
-    let reports = count == 1 ? "eine Meldung" : "\(count) Meldungen"
-    let simple = level == .A1 || level == .A2
-    let intro =
-      simple
-      ? "Nachrichten für \(region). Heute gibt es \(reports) aus den letzten 24 Stunden."
-      : "Der Tagesüberblick für \(region) fasst \(reports) aus den letzten 24 Stunden zusammen."
-    let topics = Dictionary(grouping: items.flatMap { subjects($0.title) }, by: { $0 })
-    let sentences = topics.keys.sorted().prefix(4).map { topic -> String in
-      let n = topics[topic]?.count ?? 0
-      if simple {
-        return n == 1
-          ? "Eine Meldung ist zum Thema \(topic)." : "\(n) Meldungen sind zum Thema \(topic)."
+  /// Keep summaries tied to the publisher even if the model omits or reorders items.
+  static func summaries(_ result: String, for rows: [Headline]) -> [URL: String] {
+    var output = [URL: String]()
+    var repeated = Set<URL>()
+    for line in result.split(separator: "\n") {
+      let fields = line.split(separator: "|", maxSplits: 1)
+      guard fields.count == 2, let index = Int(fields[0]), rows.indices.contains(index) else {
+        continue
       }
-      return n == 1
-        ? "Laut Medienberichten betrifft eine Meldung das Thema \(topic)."
-        : "Laut Medienberichten betreffen \(n) Meldungen das Thema \(topic)."
+      let url = rows[index].url
+      let text = fields[1].trimmingCharacters(in: .whitespacesAndNewlines)
+      guard !text.isEmpty, text.count <= 160 else { continue }
+      if output[url] != nil { repeated.insert(url) }
+      output[url] = text
     }
-    var seenSources = Set<String>()
-    let sources = items.map(\.source).filter { seenSources.insert($0).inserted }.prefix(3)
-    var paragraphs = [([intro] + sentences).joined(separator: " ")]
-    if !sources.isEmpty {
-      let list = sources.joined(separator: ", ")
-      paragraphs.append(
-        simple
-          ? "Die Berichte kommen von \(list). Für den ganzen Text öffne bitte die Quelle."
-          : "Die Meldungen stammen unter anderem von \(list). Für vollständige Hintergründe und Zitate findest du unten die direkten Links zu den Quellen."
-      )
-    }
-    return paragraphs.joined(separator: "\n\n")
+    return output.filter { !repeated.contains($0.key) }
   }
 
   /// Extracts matching local dictionary cards from RSS headline tokens without copying publisher prose.

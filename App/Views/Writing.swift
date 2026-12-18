@@ -58,6 +58,7 @@ private struct WritingExercise: View {
   let item: (String, String, String)
   @EnvironmentObject private var store: StudyStore
   @AppStorage("translation") private var lang = "TR"
+  @State private var finished = false
   @State private var feedback = ""
   @State private var busy = false
   private var previous: String { item.0 + "|previous" }
@@ -76,6 +77,7 @@ private struct WritingExercise: View {
           get: { store.book.drafts[item.0] ?? "" },
           set: {
             store.book.drafts[item.0] = $0
+            finished = false
             feedback = ""
           }), axis: .vertical
       )
@@ -137,8 +139,10 @@ private struct WritingExercise: View {
         store.book.noteGrammar(in: draft)
         store.book.practiced(.writing, item.0)
         store.book.tasks.insert(Skill.write.rawValue)
+        finished = true
         store.react(.happy, "Yazma çalışması kaydedildi.")
       }.disabled(issue != nil || busy)
+      if finished { NextSkill(after: .write) }
     }
   }
 }

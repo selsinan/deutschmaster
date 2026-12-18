@@ -367,6 +367,66 @@ struct DailyCourse {
     return task[(number + cycle) % task.count]
   }
 
+  var speaking: SpeakingTopic {
+    let move: SpeakingTopic.Move
+    let task: String
+    switch level {
+    case .A1:
+      move = .request
+      task = "Sie möchten teilnehmen. Fragen Sie nach der Uhrzeit und dem Preis."
+    case .A2:
+      move = .plan
+      task =
+        "Laden Sie einen Freund ein. Schlagen Sie einen Treffpunkt vor und vereinbaren Sie eine Uhrzeit."
+    case .B1:
+      move = .narrate
+      task =
+        "Sie haben teilgenommen. Erzählen Sie von einer Erfahrung und erklären Sie, wem Sie den Kurs empfehlen."
+    case .B2 where track.job:
+      move = .negotiate
+      task =
+        "Die Fortbildung fällt in Ihre Schicht. Besprechen Sie mit der Teamleitung eine Vertretung und schlagen Sie eine Alternative vor."
+    case .B2:
+      move = .discuss
+      task =
+        "Soll die Stadt dieses Angebot finanzieren? Begründen Sie Ihren Standpunkt mit einem Beispiel und gehen Sie auf einen Einwand ein."
+    case .C1, .C2:
+      move = .present
+      task =
+        "Skizzieren Sie die gesellschaftliche Relevanz des Themas. Wägen Sie zwei Perspektiven ab und benennen Sie Grenzen Ihrer Argumentation."
+    }
+    let alternate: String
+    switch level {
+    case .A1: alternate = "Fragen Sie, wo der Kurs stattfindet und was Sie mitbringen sollen."
+    case .A2:
+      alternate =
+        "Sie müssen früher gehen. Vereinbaren Sie mit einer Freundin, wie Sie die verpassten Informationen bekommen."
+    case .B1:
+      alternate =
+        "Berichten Sie über ein Problem beim ersten Treffen. Wie haben Sie es gelöst und was würden Sie heute anders machen?"
+    case .B2 where track.job:
+      alternate =
+        "Eine Kollegin möchte online teilnehmen. Handeln Sie mit der Kursleitung eine praktikable Lösung für den Betrieb aus."
+    case .B2:
+      alternate =
+        "Sollten auch Jugendliche kostenlos teilnehmen dürfen? Nennen Sie Vorteile und mögliche Schwierigkeiten und schlagen Sie eine Regelung vor."
+    case .C1, .C2:
+      alternate =
+        "Erläutern Sie, wie eine Schlagzeile über diese Studie das öffentliche Urteil prägen könnte. Formulieren Sie eine differenzierte Alternative."
+    }
+    return SpeakingTopic(
+      "Sprechen", title, level == .A1 || level == .A2 ? 30 : 90, move,
+      intro + " " + ((number + cycle).isMultiple(of: 2) ? task : alternate))
+  }
+  var examTitle: String { topic }
+  var examWriting: String { assignment }
+  var examReading: [ListeningQuestion] {
+    parts.enumerated().map { $0.element.choice($0.offset + 1, number + $0.offset * 2) }
+  }
+  var examEvidence: [String] { parts.map(\.line) }
+  // Separate situations keep the reading passage from giving away the audio answers.
+  var examAudio: ListeningDialogue { DailyCourse(track: track, number: number + 7).dialogue }
+
   var lesson: Lesson {
     let facts = parts
     let reading = facts[(number + cycle) % facts.count]
@@ -426,8 +486,7 @@ struct DailyCourse {
       "Und wie geht es im nächsten Jahr weiter?",
       starts
         ? "Zwei weitere Termine sind bereits fest vereinbart. Eine Umfrage soll zeigen, ob es darüber hinaus Bedarf für eine Abendgruppe gibt."
-        : "Ob es weitergeht, steht noch nicht fest. Wir werten gerade eine Umfrage aus. Eine Abendgruppe wird es auf jeden Fall nicht geben."
-        ,
+        : "Ob es weitergeht, steht noch nicht fest. Wir werten gerade eine Umfrage aus. Eine Abendgruppe wird es auf jeden Fall nicht geben.",
     ]
     let items: [ListeningQuestion] = [
       .statement(2, free, "Der Vorschlag kam aus der Bevölkerung."),
@@ -512,5 +571,34 @@ struct DailyCourse {
         questions: facts.indices.map { facts[$0].choice(2 * ($0 + 1), number + $0 + cycle * $0) })
     }
     return ListeningFormat(track: track).exercise(recording)
+  }
+}
+
+enum Skill: String, CaseIterable {
+  case read = "Lesen"
+  case listen = "Hören"
+  case write = "Schreiben"
+  case speak = "Sprechen"
+  var icon: String {
+    switch self {
+    case .read: return "book.fill"
+    case .listen: return "headphones"
+    case .write: return "pencil.line"
+    case .speak: return "bubble.left.and.bubble.right.fill"
+    }
+  }
+  var info: String {
+    switch self {
+    case .read: return "Metinden kanıt bul"
+    case .listen: return "Diyalogları dinle ve soruları yanıtla"
+    case .write: return "Taslağını oluştur"
+    case .speak: return "Konuş, iki soruyu yanıtla ve geri bildirim al"
+    }
+  }
+}
+
+extension ProgressBook {
+  var nextGoal: String? {
+    (["daily"] + Skill.allCases.map(\.rawValue)).first { !tasks.contains($0) }
   }
 }

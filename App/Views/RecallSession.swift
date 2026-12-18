@@ -23,7 +23,6 @@ struct RecallSession: View {
         }
         ProgressView(value: Double(length - queue.count), total: Double(max(1, length)))
         if step == 0 {
-          LanguagePicker()
           CardDetail(card: card).cardStack()
           Button("Devam") {
             step = 1
@@ -115,12 +114,14 @@ struct RecallSession: View {
         } else {
           Stamp(title: daily ? L("Günün kartları") : L("Tekrar"))
         }
+        if daily { NextSkill() }
       }
     }.navigationTitle("Wort-Karte").onAppear {
       if !started {
         queue =
           daily ? store.today : store.book.reviewQueue(store.cards)
         length = queue.count
+        if daily && length == 0 { store.book.tasks.insert("daily") }
         started = true
       }
     }
@@ -208,7 +209,6 @@ struct Commute: View {
   var body: some View {
     Page {
       Text("Önce anlamı dinle. Üç saniye içinde Almancasını hatırla, sonra kelimeyi ve örneği duy.")
-      LanguagePicker()
       QuietButton()
       Button(playing ? L("Durdur") : L("Günün kartlarını dinle")) {
         playing.toggle()

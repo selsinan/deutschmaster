@@ -25,7 +25,20 @@ struct CardLookup {
     let phrases = Level.allCases.flatMap { Phrase.starter[$0] ?? [] }.map {
       Usage(de: $0.german, tr: $0.turkish, en: $0.english, easy: "")
     }
-    for usage in Lexicon.all.flatMap({ $0.usages }) + phrases {
+    let tracks =
+      Level.allCases.map { Track(level: $0, exam: "Goethe") } + [
+        Track(level: .B2, exam: Track.beruf)
+      ]
+    let passages = tracks.flatMap { track in
+      Lesson.course(track).flatMap { [$0.text, $0.audio] }
+        + ListeningDialogue.course(track).flatMap(\.turns)
+    }
+    let sentences = passages.flatMap { passage in
+      passage.components(separatedBy: ". ").map { line in
+        line.last?.isPunctuation == true ? line : line + "."
+      }
+    }.filter { (14...160).contains($0.count) }.map { Usage(de: $0, tr: "", en: "", easy: "") }
+    for usage in Lexicon.all.flatMap({ $0.usages }) + phrases + sentences {
       for token in Set(ScanBatch.tokens(in: usage.de.lowercased())) {
         if (index[token]?.count ?? 0) < 2, index[token]?.contains(usage) != true {
           index[token, default: []].append(usage)
@@ -34,6 +47,10 @@ struct CardLookup {
     }
     return index
   }()
+
+  static func firstExample(_ word: String) -> String? {
+    examples[word.lowercased()]?.first?.de
+  }
 
   private static func supplement(_ card: Card, with generated: Card?) -> Card {
     var result = card

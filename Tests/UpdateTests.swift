@@ -141,10 +141,15 @@ final class UpdateTests: XCTestCase {
     XCTAssertEqual(items.count, 1)
     XCTAssertEqual(items.first?.title, "Neue Bahn und Hoffnung in Berlin")
     XCTAssertEqual(items.first?.source, "Zeitung")
-    let digest = GermanFeed.overview(items, region: "Deutschland", level: .B2)
-    XCTAssertTrue(digest.contains("Verkehr"))
-    XCTAssertTrue(digest.contains("Zeitung"))
-    XCTAssertFalse(digest.contains("Ignored full text"))
+    let other = Headline(
+      title: "Wetter", source: "Radio",
+      url: try XCTUnwrap(URL(string: "https://example.org/weather")), date: now)
+    let rows = items + [other]
+    let summary = GermanFeed.summaries("1|Regen.\n0|Bahn in Berlin.\n3|Invalid", for: rows)
+    XCTAssertEqual(summary[items[0].url], "Bahn in Berlin.")
+    XCTAssertEqual(summary[other.url], "Regen.")
+    XCTAssertTrue(GermanFeed.summaries("0|One\n0|Two\ninvalid", for: rows).isEmpty)
+    XCTAssertFalse(items[0].title.contains("Ignored full text"))
     XCTAssertTrue(GermanFeed.studyCards(items).contains { $0.word == "die Hoffnung" })
     for source in [wrong, old, "<html></html>", "<!DOCTYPE rss><rss/>", "<rss>"] {
       XCTAssertThrowsError(try GermanFeed.parse(Data(source.utf8), now: now))

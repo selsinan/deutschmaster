@@ -1,15 +1,18 @@
 import Combine
 import SwiftUI
 
-/// Original drills for immediate offline practice while the user imports their booklet.
+/// Original drills for immediate offline practice.
 struct ShortMock: View {
   let track: Track
+  var edition: DailyCourse? = nil
+  @StateObject private var player = DialoguePlayer()
+  private var playsAllowed: Int { edition == nil ? 1 : ListeningFormat(track: track).repetitions }
   @EnvironmentObject var store: StudyStore
   @State private var deadline: Date?
   @State private var seconds = 480
   @State private var answers = [Int: Int]()
   @State private var done = false
-  @State private var played = false
+  @State private var plays = 0
   @State private var draft = ""
   @State private var confirm = false
 
@@ -27,7 +30,8 @@ struct ShortMock: View {
   }
 
   var passage: String {
-    track.job
+    if let edition { return edition.lesson.text }
+    return track.job
       ? "Ab Juni können Beschäftigte an zwei Tagen pro Woche mobil arbeiten. Voraussetzung ist, dass die Vertretung im Büro gesichert ist. An den monatlichen Inventurtagen gilt weiterhin Anwesenheitspflicht. Anträge sind spätestens am Donnerstag der Vorwoche einzureichen."
       : "Wegen Bauarbeiten bleibt der Lesesaal bis Ende Juli geschlossen. Bücher lassen sich weiterhin online vorbestellen und am Seiteneingang abholen. Wer seine Leihfrist verlängern möchte, muss dies vor Ablauf der Frist beantragen. Bereits reservierte Bücher sind davon ausgenommen."
   }
@@ -37,6 +41,17 @@ struct ShortMock: View {
       : "Hier ist die Stadtbibliothek. Ihre Bestellung liegt ab morgen zur Abholung bereit. Bitte bringen Sie neben Ihrem Ausweis die Benachrichtigung mit. Aufgrund des Umbaus schließen wir diese Woche um siebzehn statt um neunzehn Uhr."
   }
   var questions: [Question] {
+    if let edition {
+      let evidence = edition.examEvidence
+      let reading = edition.examReading.map {
+        Question($0.prompt, $0.options, $0.answer, evidence[$0.evidence - 1])
+      }
+      let dialogue = edition.examAudio
+      return reading
+        + dialogue.questions.map {
+          Question($0.prompt, $0.options, $0.answer, dialogue.evidence(for: $0))
+        }
+    }
     if track.job {
       return [
         Question(
@@ -82,30 +97,46 @@ struct ShortMock: View {
   var body: some View {
     Page {
       if deadline == nil {
-        Text(track.job ? "Mobiles Arbeiten" : "Umbau in der Bibliothek").font(.title2.bold())
+        Text(edition?.examTitle ?? (track.job ? "Mobiles Arbeiten" : "Umbau in der Bibliothek"))
+          .font(.title2.bold())
         Text(
-          "5 soru ve kısa yazma · Dinleme bir kez çalınır. Çıkarsan bu kısa deneme kapanır. Sonuç sınav puanı değildir."
-        )
+          L(
+            "{0} soru ve kısa yazma · Dinleme hakkı {1}. Çıkınca deneme kapanır. Sonuç resmî sınav puanı değildir.",
+            questions.count, playsAllowed))
         Button("8 dakikayı başlat") { deadline = Date().addingTimeInterval(480) }.primaryAction()
       } else {
+        let questions = self.questions
         if done {
           Text(
             L(
-              "Doğru · {0} / 5",
-              questions.indices.filter { answers[$0] == questions[$0].correct }.count)
+              "Doğru · {0} / {1}",
+              questions.indices.filter { answers[$0] == questions[$0].correct }.count,
+              questions.count)
           ).font(.title.bold())
         }
+        Text("Lesen").font(.headline)
         Text(passage).panel()
         ForEach(questions.indices, id: \.self) { i in
           let item = questions[i]
           if i == 3 {
+            Text("Hören").font(.headline)
+            if edition != nil { Text(ListeningFormat(track: track).instruction) }
             if done {
-              Text(audio).panel()
+              Text(edition?.examAudio.turns.joined(separator: "\n") ?? audio).panel()
             } else {
               Button("Kaydı dinle", systemImage: "waveform") {
-                store.say(audio)
-                played = true
-              }.disabled(played)
+                if store.isSilent {
+                  store.say(audio)
+                  return
+                }
+                if let edition {
+                  player.play(edition.examAudio) { plays += 1 }
+                } else {
+                  store.say(audio)
+                  plays += 1
+                }
+              }.disabled(player.playing || plays >= playsAllowed)
+              if player.missingVoice { Text("Almanca ses bulunamadı.") }
             }
           }
           VStack(alignment: .leading, spacing: 10) {
@@ -117,22 +148,24 @@ struct ShortMock: View {
                 Label(
                   item.options[n],
                   systemImage: answers[i] == n ? "largecircle.fill.circle" : "circle")
-              }.disabled(done || (i >= 3 && !played))
+              }.disabled(done || (i >= 3 && plays == 0))
             }
             if done {
               Label(
                 item.options[item.correct],
                 systemImage: answers[i] == item.correct ? "checkmark.circle" : "xmark.circle")
-              Text(L(item.note)).font(.subheadline)
+              Text(edition == nil ? L(item.note) : item.note).font(.subheadline)
             }
           }.panel()
         }
+        Text("Schreiben").font(.headline)
         Text(
-          track.job
-            ? "Schreiben Sie Frau Kurz. Nennen Sie den neuen Termin, kündigen Sie die Liste an und bitten Sie um Bestätigung."
-            : "Schreiben Sie der Bibliothek. Erklären Sie Ihr Problem und bitten Sie um eine alternative Abholzeit."
+          edition?.examWriting
+            ?? (track.job
+              ? "Schreiben Sie Frau Kurz. Nennen Sie den neuen Termin, kündigen Sie die Liste an und bitten Sie um Bestätigung."
+              : "Schreiben Sie der Bibliothek. Erklären Sie Ihr Problem und bitten Sie um eine alternative Abholzeit.")
         ).font(.headline)
-        TextField("Kısa e-posta", text: $draft, axis: .vertical).lineLimit(5...12).panel().disabled(
+        TextField("Yanıtın", text: $draft, axis: .vertical).lineLimit(5...12).panel().disabled(
           done)
         if done {
           Text(
@@ -141,7 +174,7 @@ struct ShortMock: View {
           Button("Tekrar dene") {
             answers = [:]
             draft = ""
-            played = false
+            plays = 0
             done = false
             seconds = 480
             deadline = nil
@@ -159,6 +192,7 @@ struct ShortMock: View {
       .confirmationDialog("Yanıtlar kilitlensin mi?", isPresented: $confirm) {
         Button("Teslim et") {
           done = true
+          player.stop()
           store.stopSpeech()
         }
       }
@@ -168,8 +202,12 @@ struct ShortMock: View {
         if seconds == 0 {
           confirm = false
           done = true
+          player.stop()
           store.stopSpeech()
         }
-      }.onDisappear { store.stopSpeech() }
+      }.onDisappear {
+        player.stop()
+        store.stopSpeech()
+      }
   }
 }
