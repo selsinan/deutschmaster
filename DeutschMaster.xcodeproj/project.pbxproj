@@ -1,95 +1,387 @@
 // !$*UTF8*$!
 {
- archiveVersion = 1;
- classes = {};
- objectVersion = 77;
- objects = {
-  AC0000000000000000000001 = {
-   isa = PBXProject;
-   attributes = { BuildIndependentTargetsInParallel = YES; LastUpgradeCheck = 1600; };
-   buildConfigurationList = AC0000000000000000000010;
-   developmentRegion = tr;
-   knownRegions = (tr, en, de, Base,);
-   mainGroup = AC0000000000000000000002;
-   preferredProjectObjectVersion = 77;
-   productRefGroup = AC0000000000000000000003;
-   packageReferences = (AC0000000000000000000053,);
-   projectDirPath = "";
-   projectRoot = "";
-   targets = (AC0000000000000000000004, AC0000000000000000000030,);
-  };
-  AC0000000000000000000002 = { isa = PBXGroup; children = (AC0000000000000000000005, AC0000000000000000000007, AC0000000000000000000008, AC0000000000000000000003, AC0000000000000000000031, AC0000000000000000000052,); sourceTree = "<group>"; };
-  AC0000000000000000000003 = { isa = PBXGroup; children = (AC0000000000000000000006, AC0000000000000000000032,); name = Products; sourceTree = "<group>"; };
-  AC0000000000000000000004 = {
-   isa = PBXNativeTarget;
-   buildConfigurationList = AC0000000000000000000011;
-   buildPhases = (AC0000000000000000000020, AC0000000000000000000021, AC0000000000000000000022, AC0000000000000000000033,);
-   buildRules = ();
-   dependencies = (AC0000000000000000000034,);
-   fileSystemSynchronizedGroups = (AC0000000000000000000005,);
-   name = DeutschMaster;
-   packageProductDependencies = (AC0000000000000000000054,);
-   productName = DeutschMaster;
-   productReference = AC0000000000000000000006;
-   productType = "com.apple.product-type.application";
-  };
-  AC0000000000000000000005 = { isa = PBXFileSystemSynchronizedRootGroup; path = App; sourceTree = "<group>"; };
-  AC0000000000000000000006 = { isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeutschMaster.app; sourceTree = BUILT_PRODUCTS_DIR; };
-  AC0000000000000000000007 = { isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
-  AC0000000000000000000008 = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
-  AC0000000000000000000010 = { isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000012, AC0000000000000000000013,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-  AC0000000000000000000011 = { isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000014, AC0000000000000000000015,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-  AC0000000000000000000012 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; SWIFT_OPTIMIZATION_LEVEL = "-Onone"; SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG; }; name = Debug; };
-  AC0000000000000000000013 = { isa = XCBuildConfiguration; buildSettings = { ALWAYS_SEARCH_USER_PATHS = NO; SDKROOT = iphoneos; IPHONEOS_DEPLOYMENT_TARGET = 17.0; SWIFT_VERSION = 5.0; SWIFT_COMPILATION_MODE = wholemodule; DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym"; }; name = Release; };
-  AC0000000000000000000014 = { isa = XCBuildConfiguration; baseConfigurationReference = AC0000000000000000000007; buildSettings = {
-   ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-   CODE_SIGN_STYLE = Automatic;
-   CURRENT_PROJECT_VERSION = 2;
-   MARKETING_VERSION = 0.2.0;
-   INFOPLIST_FILE = Info.plist;
-   LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-   PRODUCT_NAME = "$(TARGET_NAME)";
-   TARGETED_DEVICE_FAMILY = 1;
-  }; name = Debug; };
-  AC0000000000000000000015 = { isa = XCBuildConfiguration; baseConfigurationReference = AC0000000000000000000007; buildSettings = {
-   ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
-   CODE_SIGN_STYLE = Automatic;
-   CURRENT_PROJECT_VERSION = 2;
-   MARKETING_VERSION = 0.2.0;
-   INFOPLIST_FILE = Info.plist;
-   LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
-   PRODUCT_NAME = "$(TARGET_NAME)";
-   TARGETED_DEVICE_FAMILY = 1;
-  }; name = Release; };
-  AC0000000000000000000020 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000021 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (AC0000000000000000000055,); runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000022 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000030 = { isa = PBXNativeTarget; buildConfigurationList = AC0000000000000000000035; buildPhases = (AC0000000000000000000036, AC0000000000000000000037, AC0000000000000000000038,); buildRules = (); dependencies = (); fileSystemSynchronizedGroups = (AC0000000000000000000031,); name = TagesKarte; productName = TagesKarte; productReference = AC0000000000000000000032; productType = "com.apple.product-type.app-extension"; };
-  AC0000000000000000000031 = { isa = PBXFileSystemSynchronizedRootGroup; path = DailyWidget; sourceTree = "<group>"; };
-  AC0000000000000000000032 = { isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TagesKarte.appex; sourceTree = BUILT_PRODUCTS_DIR; };
-  AC0000000000000000000033 = { isa = PBXCopyFilesBuildPhase; buildActionMask = 2147483647; dstPath = ""; dstSubfolderSpec = 13; files = (AC0000000000000000000039,); name = "Embed App Extensions"; runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000034 = { isa = PBXTargetDependency; target = AC0000000000000000000030; targetProxy = AC0000000000000000000040; };
-  AC0000000000000000000035 = { isa = XCConfigurationList; buildConfigurations = (AC0000000000000000000041, AC0000000000000000000042,); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
-  AC0000000000000000000036 = { isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (AC0000000000000000000046, AC0000000000000000000047, AC0000000000000000000048,); runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000037 = { isa = PBXFrameworksBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000038 = { isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (AC0000000000000000000050,); runOnlyForDeploymentPostprocessing = 0; };
-  AC0000000000000000000039 = { isa = PBXBuildFile; fileRef = AC0000000000000000000032; settings = { ATTRIBUTES = (RemoveHeadersOnCopy,); }; };
-  AC0000000000000000000040 = { isa = PBXContainerItemProxy; containerPortal = AC0000000000000000000001; proxyType = 1; remoteGlobalIDString = AC0000000000000000000030; remoteInfo = TagesKarte; };
-  AC0000000000000000000041 = { isa = XCBuildConfiguration; baseConfigurationReference = AC0000000000000000000007; buildSettings = { APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 2; MARKETING_VERSION = 0.2.0; INFOPLIST_FILE = WidgetInfo.plist; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = "$(WIDGET_BUNDLE_IDENTIFIER)"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; }; name = Debug; };
-  AC0000000000000000000042 = { isa = XCBuildConfiguration; baseConfigurationReference = AC0000000000000000000007; buildSettings = { APPLICATION_EXTENSION_API_ONLY = YES; CODE_SIGN_STYLE = Automatic; CURRENT_PROJECT_VERSION = 2; MARKETING_VERSION = 0.2.0; INFOPLIST_FILE = WidgetInfo.plist; PRODUCT_NAME = "$(TARGET_NAME)"; PRODUCT_BUNDLE_IDENTIFIER = "$(WIDGET_BUNDLE_IDENTIFIER)"; SKIP_INSTALL = YES; TARGETED_DEVICE_FAMILY = 1; }; name = Release; };
-  AC0000000000000000000043 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Models/Study.swift; sourceTree = SOURCE_ROOT; };
-  AC0000000000000000000046 = { isa = PBXBuildFile; fileRef = AC0000000000000000000043; };
-  AC0000000000000000000044 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Models/Content.swift; sourceTree = SOURCE_ROOT; };
-  AC0000000000000000000047 = { isa = PBXBuildFile; fileRef = AC0000000000000000000044; };
-  AC0000000000000000000045 = { isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Models/Review.swift; sourceTree = SOURCE_ROOT; };
-  AC0000000000000000000048 = { isa = PBXBuildFile; fileRef = AC0000000000000000000045; };
-  AC0000000000000000000049 = { isa = PBXFileReference; lastKnownFileType = text.xml; path = App/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
-  AC0000000000000000000050 = { isa = PBXBuildFile; fileRef = AC0000000000000000000049; };
-  AC0000000000000000000051 = { isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = WidgetInfo.plist; sourceTree = SOURCE_ROOT; };
-  AC0000000000000000000052 = { isa = PBXGroup; children = (AC0000000000000000000043, AC0000000000000000000044, AC0000000000000000000045, AC0000000000000000000049, AC0000000000000000000051,); name = "Widget inputs"; sourceTree = "<group>"; };
-  AC0000000000000000000053 = { isa = XCLocalSwiftPackageReference; relativePath = SpeechRuntime; };
-  AC0000000000000000000054 = { isa = XCSwiftPackageProductDependency; package = AC0000000000000000000053; productName = SpeechRuntime; };
-  AC0000000000000000000055 = { isa = PBXBuildFile; productRef = AC0000000000000000000054; };
- };
- rootObject = AC0000000000000000000001;
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		AC0000000000000000000039 /* TagesKarte.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000032 /* TagesKarte.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		AC0000000000000000000046 /* App/Models/Study.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000043 /* App/Models/Study.swift */; };
+		AC0000000000000000000047 /* App/Models/Content.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000044 /* App/Models/Content.swift */; };
+		AC0000000000000000000048 /* App/Models/Review.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000045 /* App/Models/Review.swift */; };
+		AC0000000000000000000050 /* App/PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AC0000000000000000000049 /* App/PrivacyInfo.xcprivacy */; };
+		AC0000000000000000000055 /* SpeechRuntime in Frameworks */ = {isa = PBXBuildFile; productRef = AC0000000000000000000054 /* SpeechRuntime */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AC0000000000000000000040 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = AC0000000000000000000001 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = AC0000000000000000000030;
+			remoteInfo = TagesKarte;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		AC0000000000000000000033 /* Embed App Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				AC0000000000000000000039 /* TagesKarte.appex in Embed App Extensions */,
+			);
+			name = "Embed App Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		AC0000000000000000000006 /* DeutschMaster.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DeutschMaster.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC0000000000000000000007 /* Config.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Config.xcconfig; sourceTree = "<group>"; };
+		AC0000000000000000000008 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		AC0000000000000000000032 /* TagesKarte.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = TagesKarte.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		AC0000000000000000000043 /* App/Models/Study.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Models/Study.swift; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000044 /* App/Models/Content.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Models/Content.swift; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000045 /* App/Models/Review.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App/Models/Review.swift; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000049 /* App/PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = App/PrivacyInfo.xcprivacy; sourceTree = SOURCE_ROOT; };
+		AC0000000000000000000051 /* WidgetInfo.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = WidgetInfo.plist; sourceTree = SOURCE_ROOT; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		AC0000000000000000000005 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000031 /* DailyWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = DailyWidget;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		AC0000000000000000000021 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0000000000000000000055 /* SpeechRuntime in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC0000000000000000000037 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		AC0000000000000000000002 = {
+			isa = PBXGroup;
+			children = (
+				AC0000000000000000000005 /* App */,
+				AC0000000000000000000007 /* Config.xcconfig */,
+				AC0000000000000000000008 /* Info.plist */,
+				AC0000000000000000000003 /* Products */,
+				AC0000000000000000000031 /* DailyWidget */,
+				AC0000000000000000000052 /* Widget inputs */,
+			);
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000003 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				AC0000000000000000000006 /* DeutschMaster.app */,
+				AC0000000000000000000032 /* TagesKarte.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AC0000000000000000000052 /* Widget inputs */ = {
+			isa = PBXGroup;
+			children = (
+				AC0000000000000000000043 /* App/Models/Study.swift */,
+				AC0000000000000000000044 /* App/Models/Content.swift */,
+				AC0000000000000000000045 /* App/Models/Review.swift */,
+				AC0000000000000000000049 /* App/PrivacyInfo.xcprivacy */,
+				AC0000000000000000000051 /* WidgetInfo.plist */,
+			);
+			name = "Widget inputs";
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		AC0000000000000000000004 /* DeutschMaster */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC0000000000000000000011 /* Build configuration list for PBXNativeTarget "DeutschMaster" */;
+			buildPhases = (
+				AC0000000000000000000020 /* Sources */,
+				AC0000000000000000000021 /* Frameworks */,
+				AC0000000000000000000022 /* Resources */,
+				AC0000000000000000000033 /* Embed App Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				AC0000000000000000000034 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				AC0000000000000000000005 /* App */,
+			);
+			name = DeutschMaster;
+			packageProductDependencies = (
+				AC0000000000000000000054 /* SpeechRuntime */,
+			);
+			productName = DeutschMaster;
+			productReference = AC0000000000000000000006 /* DeutschMaster.app */;
+			productType = "com.apple.product-type.application";
+		};
+		AC0000000000000000000030 /* TagesKarte */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AC0000000000000000000035 /* Build configuration list for PBXNativeTarget "TagesKarte" */;
+			buildPhases = (
+				AC0000000000000000000036 /* Sources */,
+				AC0000000000000000000037 /* Frameworks */,
+				AC0000000000000000000038 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				AC0000000000000000000031 /* DailyWidget */,
+			);
+			name = TagesKarte;
+			productName = TagesKarte;
+			productReference = AC0000000000000000000032 /* TagesKarte.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		AC0000000000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = AC0000000000000000000010 /* Build configuration list for PBXProject "DeutschMaster" */;
+			developmentRegion = tr;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				tr,
+				en,
+				de,
+				Base,
+			);
+			mainGroup = AC0000000000000000000002;
+			packageReferences = (
+				AC0000000000000000000053 /* XCLocalSwiftPackageReference "SpeechRuntime" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = AC0000000000000000000003 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				AC0000000000000000000004 /* DeutschMaster */,
+				AC0000000000000000000030 /* TagesKarte */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		AC0000000000000000000022 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC0000000000000000000038 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0000000000000000000050 /* App/PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		AC0000000000000000000020 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		AC0000000000000000000036 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				AC0000000000000000000046 /* App/Models/Study.swift in Sources */,
+				AC0000000000000000000047 /* App/Models/Content.swift in Sources */,
+				AC0000000000000000000048 /* App/Models/Review.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		AC0000000000000000000034 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = AC0000000000000000000030 /* TagesKarte */;
+			targetProxy = AC0000000000000000000040 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		AC0000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		AC0000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		AC0000000000000000000014 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AC0000000000000000000007 /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AC0000000000000000000015 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AC0000000000000000000007 /* Config.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				INFOPLIST_FILE = Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		AC0000000000000000000041 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AC0000000000000000000007 /* Config.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				INFOPLIST_FILE = WidgetInfo.plist;
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(WIDGET_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		AC0000000000000000000042 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = AC0000000000000000000007 /* Config.xcconfig */;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 2;
+				INFOPLIST_FILE = WidgetInfo.plist;
+				MARKETING_VERSION = 0.2.0;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(WIDGET_BUNDLE_IDENTIFIER)";
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		AC0000000000000000000010 /* Build configuration list for PBXProject "DeutschMaster" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000012 /* Debug */,
+				AC0000000000000000000013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC0000000000000000000011 /* Build configuration list for PBXNativeTarget "DeutschMaster" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000014 /* Debug */,
+				AC0000000000000000000015 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		AC0000000000000000000035 /* Build configuration list for PBXNativeTarget "TagesKarte" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				AC0000000000000000000041 /* Debug */,
+				AC0000000000000000000042 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		AC0000000000000000000053 /* XCLocalSwiftPackageReference "SpeechRuntime" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = SpeechRuntime;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		AC0000000000000000000054 /* SpeechRuntime */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = AC0000000000000000000053 /* XCLocalSwiftPackageReference "SpeechRuntime" */;
+			productName = SpeechRuntime;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = AC0000000000000000000001 /* Project object */;
 }

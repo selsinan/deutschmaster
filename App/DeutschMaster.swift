@@ -175,6 +175,22 @@ struct Dashboard: View {
   @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
+  private var goalChecklist: some View {
+    let items: [(key: String, label: Text)] =
+      [("daily", Text("Kartlar"))]
+      + Skill.allCases.map { ($0.rawValue, Text(verbatim: $0.rawValue)) }
+    return HStack(spacing: 6) {
+      ForEach(items, id: \.key) { item in
+        let done = store.book.tasks.contains(item.key)
+        VStack(spacing: 3) {
+          Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.subheadline)
+          item.label.font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
+        }.frame(maxWidth: .infinity).foregroundStyle(done ? Color.mint : Color.white.opacity(0.75))
+          .accessibilityElement(children: .combine)
+          .accessibilityAddTraits(done ? .isSelected : [])
+      }
+    }
+  }
   @ViewBuilder private func scenarioMenu(_ lessons: [Lesson], current: Int) -> some View {
     let day = store.book.publication
     let daily = store.book.recommendsNewExercise
@@ -233,6 +249,7 @@ struct Dashboard: View {
         Text(
           L("Günlük hedef   ·   {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
+        goalChecklist
         NavigationLink {
           RecallSession()
         } label: {
@@ -267,12 +284,18 @@ struct Dashboard: View {
           Label("Nachrichten", systemImage: "newspaper").panel()
         }
       }
-      NavigationLink {
-        PhraseLibrary(track: track)
-      } label: {
-        Label("Kalıp cümleler", systemImage: "quote.bubble.fill").font(.headline)
+      HStack {
+        NavigationLink {
+          PhraseLibrary(track: track)
+        } label: {
+          Label("Kalıp cümleler", systemImage: "quote.bubble.fill").panel()
+        }
+        NavigationLink {
+          SprachTrainer()
+        } label: {
+          Label("Sprachbausteine", systemImage: "puzzlepiece.extension.fill").panel()
+        }
       }
-      NavigationLink("Sprachbausteine") { SprachTrainer() }
       Text("Sınav çalışması").font(.title2.bold())
       ForEach(Skill.allCases, id: \.self) { skill in
         NavigationLink {

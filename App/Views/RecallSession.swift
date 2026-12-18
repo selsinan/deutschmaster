@@ -36,6 +36,8 @@ struct RecallSession: View {
             ? (card.article == nil ? card.word : "___ " + card.bare)
             : step == 2 ? gap(card).text : card.meaning(lang)
           Text(prompt).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 28)
+            .contentShape(Rectangle())
             .gesture(
               DragGesture(minimumDistance: 38).onEnded { gesture in
                 guard step == 1, card.article != nil, evaluation == nil else { return }
@@ -68,8 +70,14 @@ struct RecallSession: View {
               Text("Hatırlamak nasıldı?")
               LazyVGrid(columns: [GridItem(.adaptive(minimum: 110))]) {
                 ForEach(Recall.allCases, id: \.rawValue) { grade in
-                  Button(LocalizedStringKey(grade.label)) { advance(card, grade) }.buttonStyle(
-                    .bordered)
+                  Button {
+                    advance(card, grade)
+                  } label: {
+                    VStack(spacing: 2) {
+                      Text(LocalizedStringKey(grade.label))
+                      Text(intervalLabel(card, grade)).font(.caption2).foregroundStyle(.secondary)
+                    }.frame(maxWidth: .infinity, minHeight: 44)
+                  }.buttonStyle(.bordered)
                 }
               }
             } else {
@@ -115,6 +123,12 @@ struct RecallSession: View {
         length = queue.count
         started = true
       }
+    }
+  }
+  private func intervalLabel(_ card: Card, _ grade: Recall) -> String {
+    switch (store.book.reviews[card.id] ?? Review()).preview(grade) {
+    case .minutes(let value): return L("{0} dk", value)
+    case .days(let value): return L("{0} gün", value)
     }
   }
   private func reflex(_ card: Card) -> String {

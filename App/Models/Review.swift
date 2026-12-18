@@ -69,6 +69,24 @@ struct Review: Codable, Equatable {
   }
 }
 
+extension Review {
+  enum Preview: Equatable { case minutes(Int), days(Int) }
+  /// The next interval a grade would schedule, without changing this review.
+  func preview(_ grade: Recall, now: Date = Date()) -> Preview {
+    var copy = self
+    copy.rate(grade, now: now)
+    if grade == .again {
+      return .minutes(max(1, Int((copy.due.timeIntervalSince(now) / 60).rounded())))
+    }
+    let calendar = Calendar.current
+    let days =
+      calendar.dateComponents(
+        [.day], from: calendar.startOfDay(for: now), to: calendar.startOfDay(for: copy.due)
+      ).day ?? 1
+    return .days(max(1, days))
+  }
+}
+
 struct RuleReview: Codable, Equatable {
   var index = 0
   var due: Date

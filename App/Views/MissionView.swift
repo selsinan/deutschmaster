@@ -24,8 +24,8 @@ struct MissionView: View {
             Button {
               store.say(phrase)
             } label: {
-              Image(systemName: "speaker.wave.2")
-            }
+              Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
+            }.accessibilityLabel("Dinle")
           }.panel()
         }
         ForEach(mission.goals, id: \.self) { Text("• " + L($0)) }

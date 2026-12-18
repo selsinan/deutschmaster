@@ -9,7 +9,7 @@ Keep context lean. Do **not** read every file in `docs/` up front—load only th
 | What the product does, roles, business rules | [`docs/SPEC.md`](docs/SPEC.md) |
 | Stack, infrastructure, env vars | [`docs/TECH_STACK.md`](docs/TECH_STACK.md) |
 | Branching, CI/CD, deploy, rollback, migrations, prod access | [`docs/PROCESS.md`](docs/PROCESS.md) |
-| UI, colors, fonts, components | [`docs/BRAND.md`](docs/BRAND.md) (+ [`docs/uiux.md`](docs/uiux.md)) |
+| UI, colors, fonts, components, UX audit | [`docs/BRAND.md`](docs/BRAND.md) (+ [`docs/uiux.md`](docs/uiux.md), [`docs/UX_DESIGN.md`](docs/UX_DESIGN.md)) |
 | What exists now, how to run it, known gaps | [`docs/STATUS.md`](docs/STATUS.md) |
 | What to do next, backlog | [`docs/PLAN.md`](docs/PLAN.md) |
 
