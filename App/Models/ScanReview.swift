@@ -60,10 +60,7 @@ struct ScanBatch {
   }
 
   mutating func approve(_ card: Card, for source: String) {
-    guard ScanReview.valid(card.word), card.usages.count == 2,
-      [card.tr, card.en, card.de].allSatisfy({
-        !$0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-      }),
+    guard card.canSavePersonal,
       let i = entries.firstIndex(where: { $0.id == source })
     else { return }
     entries[i].confirmed = card
@@ -85,5 +82,21 @@ struct ScanBatch {
     book.personal.insert(contentsOf: additions, at: 0)
     entries.removeAll { $0.confirmed != nil }
     return additions.count
+  }
+}
+
+extension Card {
+  var canSavePersonal: Bool {
+    ScanReview.valid(word) && !bare.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+      && !tr.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+  }
+
+  /// The original card schema uses tr as its default gloss in every language.
+  static func personal(_ input: String, meaning: String, example: String = "") -> Card? {
+    let card = Card(
+      word: Lexicon.clean(input),
+      tr: meaning.trimmingCharacters(in: .whitespacesAndNewlines),
+      example: example.trimmingCharacters(in: .whitespacesAndNewlines))
+    return card.canSavePersonal ? card : nil
   }
 }

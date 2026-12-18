@@ -54,7 +54,7 @@ struct CardDetail: View {
         Text(pattern).font(.subheadline.bold()).foregroundStyle(.indigo)
       }
       Text(card.meaning(lang)).font(.headline)
-      if card.usages.isEmpty { Text(card.example).italic() }
+      if card.usages.isEmpty, !card.example.isEmpty { Text(card.example).italic() }
       ForEach(card.usages, id: \.de) { item in
         Divider()
         StudyText(text: item.de)

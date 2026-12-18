@@ -17112,6 +17112,121 @@
           }
         }
       }
+    },
+    "Kaydetmek için bir anlam yaz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydetmek için bir anlam yaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter a meaning to save the card."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib eine Bedeutung ein, um die Karte zu speichern."
+          }
+        }
+      }
+    },
+    "Anlam (istediğin dilde)": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anlam (istediğin dilde)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meaning (any language)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bedeutung (beliebige Sprache)"
+          }
+        }
+      }
+    },
+    "Almanca örnek (isteğe bağlı)": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Almanca örnek (isteğe bağlı)"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "German example (optional)"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deutscher Beispielsatz (optional)"
+          }
+        }
+      }
+    },
+    "Yazım denetlendi.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazım denetlendi."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spelling checked."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rechtschreibung geprüft."
+          }
+        }
+      }
+    },
+    "En fazla 70 karakter kullan. Harf, boşluk, tire ve kesme işareti girebilirsin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "En fazla 70 karakter kullan. Harf, boşluk, tire ve kesme işareti girebilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Use up to 70 characters. Letters, spaces, hyphens and apostrophes are allowed."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verwende bis zu 70 Zeichen. Buchstaben, Leerzeichen, Bindestriche und Apostrophe sind erlaubt."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

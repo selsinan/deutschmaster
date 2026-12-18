@@ -83,6 +83,8 @@ struct CardEditor: View {
   @EnvironmentObject private var store: StudyStore
   @Environment(\.dismiss) private var dismiss
   @State private var input: String
+  @State private var gloss: String
+  @State private var example: String
   @State private var spelling: WordCheck.Result?
   @State private var generated: Card?
   @State private var approved: Card?
@@ -98,7 +100,11 @@ struct CardEditor: View {
     _scanReview = State(initialValue: scanned.map { ScanReview(original: $0) })
     original = draft
     _input = State(initialValue: draft.word)
-    if draft.usages.count == 2 && !draft.tr.isEmpty { _approved = State(initialValue: draft) }
+    let simple = draft.usages.isEmpty
+    _gloss = State(initialValue: simple ? draft.tr : "")
+    _example = State(initialValue: simple ? draft.example : "")
+    _selectedLevel = State(initialValue: draft.assignedLevel)
+    if !simple && !draft.tr.isEmpty { _approved = State(initialValue: draft) }
   }
   private var clean: String { Lexicon.clean(input) }
   private var candidate: Card? {
@@ -108,10 +114,78 @@ struct CardEditor: View {
   }
   private var suggestion: Card? { candidate ?? Lexicon.suggest(clean) }
   private var ready: Card? {
-    guard let candidate, candidate.word == clean || Lexicon.canonical(clean)?.id == candidate.id,
-      candidate.usages.count == 2
+    guard let candidate, candidate.word == clean || Lexicon.canonical(clean)?.id == candidate.id
     else { return nil }
     return candidate
+  }
+
+  private var savable: Card? {
+    guard let card = ready ?? Card.personal(clean, meaning: gloss, example: example),
+      card.canSavePersonal, scanReview == nil || scanReview?.confirmed == card.word
+    else { return nil }
+    return card
+  }
+
+  private func reviewControls(_ word: String, level: Level) -> some View {
+    VStack(alignment: .leading) {
+      if scanReview != nil {
+        Toggle(
+          L("Yazımı kontrol ettim · {0}", word),
+          isOn: Binding(
+            get: { scanReview?.confirmed == word },
+            set: { on in
+              if on { scanReview?.confirm(word) } else { scanReview?.reset() }
+            }
+          )
+        ).tint(.indigo)
+      }
+      Picker(
+        "Kart seviyesi",
+        selection: Binding(
+          get: { selectedLevel ?? level }, set: { selectedLevel = $0 })
+      ) {
+        ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+      }
+    }
+  }
+
+  @ViewBuilder private var quickEntry: some View {
+    if !ScanReview.valid(clean) {
+      Text("En fazla 70 karakter kullan. Harf, boşluk, tire ve kesme işareti girebilirsin.").font(
+        .footnote)
+    } else {
+      VStack(alignment: .leading, spacing: 10) {
+        Text("Kaydetmek için bir anlam yaz.").font(.subheadline)
+        TextField("Anlam (istediğin dilde)", text: $gloss, axis: .vertical)
+        TextField("Almanca örnek (isteğe bağlı)", text: $example, axis: .vertical)
+        reviewControls(clean, level: store.track?.level ?? .A1)
+      }.textFieldStyle(.roundedBorder)
+      if let spelling {
+        switch spelling {
+        case .accepted:
+          Label("Yazım denetlendi.", systemImage: "checkmark.circle").font(.footnote)
+          ManualCard(word: clean) { card in
+            approved = card
+            input = card.word
+          }.id(clean)
+        case .lemma(let base):
+          Button(L("Mastar veya kök · ") + base) { input = base }
+        case .rejected(let proposed):
+          if let proposed {
+            Button(L("Bunu mu demek istedin? ") + proposed) { input = proposed }
+          } else {
+            Text("Yazımı kontrol et.").foregroundStyle(.secondary)
+          }
+        case .unavailable:
+          Text("Almanca yazım denetimi için Almanca klavyeyi eklemeyi dene.").font(.caption)
+        }
+      } else {
+        Button("iPhone sözlüğünde denetle") { spelling = WordCheck.inspect(clean) }
+      }
+      if LumiAssistant.unavailable == nil && gloss.isEmpty && example.isEmpty {
+        Button("Lumi ile doğrula ve örnekleri hazırla") { lookup() }.disabled(busy)
+      }
+    }
   }
 
   var body: some View {
@@ -127,82 +201,50 @@ struct CardEditor: View {
           .textInputAutocapitalization(.never).textFieldStyle(.roundedBorder)
           .onChange(of: input) { _, _ in
             scanReview?.reset()
-            selectedLevel = nil
+            if clean.isEmpty {
+              selectedLevel = nil
+              gloss = ""
+              example = ""
+              approved = nil
+            }
             generated = nil
             spelling = nil
             issue = ""
           }
-        if let suggestion, ready == nil {
+          .task(id: clean) {
+            let word = clean
+            guard ScanReview.valid(word), ready == nil else { return }
+            do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
+            guard !Task.isCancelled, clean == word, spelling == nil, ready == nil else { return }
+            spelling = WordCheck.inspect(word)
+          }
+        if ready == nil, let suggestion {
           Text("Bunu mu demek istedin?").font(.headline)
           Button(suggestion.word) {
             approved = suggestion
             input = suggestion.word
           }.primaryAction()
         }
-        if candidate == nil && !clean.isEmpty && Lexicon.suggest(clean, fuzzy: false) == nil {
-          if let spelling {
-            switch spelling {
-            case .accepted:
-              ManualCard(word: clean) { card in
-                approved = card
-                input = card.word
-              }.id(clean)
-            case .lemma(let base):
-              Button(L("Mastar veya kök · ") + base) { input = base }
-            case .rejected(let proposed):
-              if let proposed {
-                Button(L("Bunu mu demek istedin? ") + proposed) { input = proposed }
-              } else {
-                Text("Yazımı kontrol et.").foregroundStyle(.secondary)
-              }
-            case .unavailable: Text("Almanca yazım denetimi için Almanca klavyeyi eklemeyi dene.")
-            }
-          } else {
-            Button("iPhone sözlüğünde denetle") { spelling = WordCheck.inspect(clean) }
-          }
-
-          if let reason = LumiAssistant.unavailable {
-            Text(L(reason)).foregroundStyle(.secondary)
-          } else {
-            Button("Lumi ile doğrula ve örnekleri hazırla") { lookup() }.disabled(
-              busy || clean.count > 70)
-          }
-        }
+        if ready == nil && !clean.isEmpty { quickEntry }
         if busy { ProgressView() }
         if !issue.isEmpty { Text(issue).foregroundStyle(.red) }
-        if let card = suggestion {
-          if ready != nil, clean != card.word {
+        if let card = ready {
+          if clean != card.word {
             Label(card.word, systemImage: "arrow.triangle.2.circlepath").font(.subheadline)
           }
           CardDetail(card: preview(card)).panel()
-          if let ready {
-            if scanReview != nil {
-              Toggle(
-                L("Yazımı kontrol ettim · {0}", ready.word),
-                isOn: Binding(
-                  get: { scanReview?.confirmed == ready.word },
-                  set: { on in
-                    if on { scanReview?.confirm(ready.word) } else { scanReview?.reset() }
-                  }
-                )
-              ).tint(.indigo)
-            }
-            let inferred = Level(rawValue: ready.level) ?? store.track?.level ?? .A1
-            Picker(
-              "Kart seviyesi",
-              selection: Binding(get: { selectedLevel ?? inferred }, set: { selectedLevel = $0 })
-            ) {
-              ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
-            }
-            if ready.level.isEmpty {
+          Group {
+            reviewControls(
+              card.word, level: Level(rawValue: card.level) ?? store.track?.level ?? .A1)
+            if card.level.isEmpty {
               Text("Sözlükte seviye yok. Çalıştığın seviyeyi değiştirebilirsin.").font(.caption)
             }
-            if let article = ready.article, ready.bare.hasSuffix("ung"), article == "die" {
+            if let article = card.article, card.bare.hasSuffix("ung"), article == "die" {
               Text("Fiilden -ung ile türeyen isimlerin artikeli die olur.")
             }
-            TextField("Türkçe anlam", text: meaning(ready, \.tr)).textFieldStyle(.roundedBorder)
-            TextField("English", text: meaning(ready, \.en)).textFieldStyle(.roundedBorder)
-            TextField("Deutsch", text: meaning(ready, \.de)).textFieldStyle(.roundedBorder)
+            TextField("Türkçe anlam", text: meaning(card, \.tr)).textFieldStyle(.roundedBorder)
+            TextField("English", text: meaning(card, \.en)).textFieldStyle(.roundedBorder)
+            TextField("Deutsch", text: meaning(card, \.de)).textFieldStyle(.roundedBorder)
           }
         }
       }.navigationTitle("Kelime kartı").navigationBarTitleDisplayMode(.inline)
@@ -210,7 +252,7 @@ struct CardEditor: View {
           ToolbarItem(placement: .cancellationAction) { Button("İptal") { dismiss() } }
           ToolbarItem(placement: .confirmationAction) {
             Button(stage == nil ? L("Kaydet") : L("Onayla")) {
-              guard var card = ready, scanReview == nil || scanReview?.confirmed == card.word else {
+              guard var card = savable else {
                 return
               }
               card.context = original.context
@@ -225,12 +267,7 @@ struct CardEditor: View {
               }
               store.save(card)
               dismiss()
-            }.disabled(
-              ready.map { card in
-                [card.tr, card.en, card.de].contains {
-                  $0.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-                } || (scanReview != nil && scanReview?.confirmed != card.word)
-              } ?? true)
+            }.disabled(savable == nil)
           }
         }
     }
@@ -256,7 +293,7 @@ struct CardEditor: View {
       defer { busy = false }
       do {
         let card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
-        if clean == source {
+        if clean == source && gloss.isEmpty && example.isEmpty {
           if case .rejected(let proposal) = WordCheck.inspect(card.word) {
             spelling = .rejected(proposal)
             issue = L("Kelimenin yazımını doğrulayamadım.")
