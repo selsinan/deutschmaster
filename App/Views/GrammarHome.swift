@@ -135,6 +135,7 @@ struct SprachTrainer: View {
   @State private var entries: [Int: String] = [:]
   @State private var checked = false
   @State private var options: [String: [String]] = [:]
+  @Environment(\.dynamicTypeSize) private var typeSize
   var item: ClozeText { ClozeText.texts[index] }
   var body: some View {
     Page {
@@ -160,10 +161,19 @@ struct SprachTrainer: View {
                   ? "checkmark.circle.fill" : "arrow.uturn.backward")
               DisclosureGroup("Röntgeni aç") { XRay(rule: rule, variant: index, input: line) }
             } else {
-              LazyVGrid(columns: [GridItem(.adaptive(minimum: 80))]) {
+              LazyVGrid(columns: [typeSize.isAccessibilitySize ? GridItem(.flexible()) : GridItem(.adaptive(minimum: 90))]) {
                 ForEach(options[rule.id] ?? rule.options, id: \.self) { option in
-                  Button(option) { entries[i] = option }.buttonStyle(.bordered).tint(
-                    entries[i] == option ? Color.indigo : Color.secondary)
+                  let selected = entries[i] == option
+                  Button {
+                    entries[i] = option
+                  } label: {
+                    Text(option).bold(selected).fixedSize(horizontal: false, vertical: true)
+                      .frame(maxWidth: .infinity, minHeight: 44)
+                      .foregroundStyle(selected ? Color.white : Color.primary)
+                      .background(selected ? Color.indigo : Color.secondary.opacity(0.12),
+                        in: RoundedRectangle(cornerRadius: 12))
+                      .contentShape(Rectangle())
+                  }.buttonStyle(.plain).accessibilityAddTraits(selected ? .isSelected : [])
                 }
               }
             }

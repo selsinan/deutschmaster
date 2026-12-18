@@ -13,6 +13,7 @@ struct LanguagePicker: View {
 
 struct CardDetail: View {
   let card: Card
+  var showsWord = true
   @AppStorage("translation") private var lang = "TR"
   @EnvironmentObject private var store: StudyStore
   private var accent: Color {
@@ -40,7 +41,7 @@ struct CardDetail: View {
           Image(systemName: "speaker.wave.2.fill").frame(width: 44, height: 44)
         }.accessibilityLabel("Dinle")
       }
-      Text(card.word).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
+      if showsWord { Text(card.word).font(.title2.bold()).fixedSize(horizontal: false, vertical: true) }
       if let plural = card.pluralLabel {
         HStack {
           Text("PL").font(.caption.bold()).padding(5).background(

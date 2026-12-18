@@ -2,6 +2,7 @@ import SwiftUI
 
 struct Practice: View {
   @EnvironmentObject var store: StudyStore
+  @Environment(\.dynamicTypeSize) private var typeSize
   let mode: Mode
   @State private var round = Round()
   @State private var reveal = false
@@ -28,7 +29,9 @@ struct Practice: View {
   var body: some View {
     Page {
       if mode == .synonym {
-        HStack(spacing: 4) {
+        let layout = typeSize >= .xxLarge
+          ? AnyLayout(VStackLayout(spacing: 6)) : AnyLayout(HStackLayout(spacing: 4))
+        layout {
           tab("Deyimler ve kalıplar", .expressions)
           tab("Eş anlamlılar", .synonyms)
           tab("Destem", .deck)
@@ -94,6 +97,7 @@ struct Practice: View {
       restart()
     } label: {
       Text(title).font(.subheadline).multilineTextAlignment(.center)
+        .fixedSize(horizontal: false, vertical: true).padding(.vertical, 5)
         .frame(maxWidth: .infinity, minHeight: 48)
         .background(grouping == choice ? Color.indigo : Color.secondary.opacity(0.12),
           in: RoundedRectangle(cornerRadius: 12))

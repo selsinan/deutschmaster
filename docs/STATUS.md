@@ -4,6 +4,10 @@
 
 ## 1. What Exists Now
 
+- The six-step introduction shows progress and supports Back. Today starts with a collapsed Lumi composer. Expanding or closing it leaves the stored energy choice unchanged. The next exercise appears above a checklist that reflows with screen width and text size.
+- The card library shows compact word and meaning rows. Expanding a row reveals pronunciation, examples and actions. Only expanding a row counts as opening a card in this list. Swiping remains available on collapsed rows.
+- Synonym practice stacks its mode buttons at larger text sizes. Sprachbausteine options have a 44-point minimum height and expose the selection to VoiceOver.
+
 - Optional exam dates belong to the current track. Profile edits, hides or removes the date. Today uses calendar days and hides past dates. Cloud sync includes the date and visibility.
 - Card list swipes and the card menu move words to Completed or Review. Restoring a completed word prioritizes it without resetting its review history. A successful review clears the manual queue entry. The grammar shortcut opens current-level rules with worked examples and a practice question.
 
@@ -62,6 +66,10 @@ python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/
 - **Profile Enumeration & Missing Indexes:** `public.profiles` allows `SELECT ... USING (true)` for any authenticated user (enabling bulk scraping instead of exact-match lookup), and `friends(recipient)` / `inbox(recipient, sent desc)` lack secondary indexes.
 - **No ViewModel Unit Tests or Automated CI:** `Package.swift` excludes `App/ViewModels/`, `DeutschMaster.xcodeproj` has no `XCTest` target, and there is no `.github/workflows` CI pipeline yet.
 
-## Card and vocabulary changes awaiting iOS verification
+## Card and vocabulary changes at `f9f4e7b`
+
+On 2026-12-18, `bash Scripts/check_ios.sh` passed with Xcode 27.3. The run included 127 passing Swift tests, all 6 Python tests and the unsigned simulator build of the app and widget. The optional `testPublisherFiles` integration test was skipped because `MITKARTE_PDFS` was unset.
+
+The signed Debug build passed signature verification and launched on an iPhone 13 mini running iOS 26.6.1. Both the app and widget processes were running after launch. An iPhone 17e simulator running iOS 27.3 reached the three-language selection screen. The interactive checks in PLAN.md remain open.
 
 The dashboard counts distinct cards opened, answered and completed in the current calendar day, week or month. The latest timestamp per action and card is retained. Restoring a completed card does not erase the action. Older saves have no activity timestamps. The deck links directly to completed cards. Practice uses separate buttons for synonyms, expressions and the personal deck. Sprachbausteine contains 20 texts with 80 questions. Reading lookup includes offline glosses for common connectors and shift vocabulary. Alphabetic A1 and B1 caches rebuild from local PDFs.

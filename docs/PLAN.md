@@ -82,6 +82,13 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ## Device checks for the card and vocabulary changes
 
+- [x] Add Back and progress to the introduction, collapse the initial Lumi composer, prioritize the next task and make card rows expandable.
+- [x] Adapt the daily checklist, synonym modes and grammar answer buttons for larger text. Verify the language selector launches in the iPhone 17e simulator.
+- [ ] Check the six-step tour, VoiceOver selections and large text on a small screen. Confirm that scrolling past a card leaves its opening count unchanged and expanding it counts once per day.
+- [x] Run Swift and Python tests for `f9f4e7b` and check the 20-text, 80-question grammar inventory.
+- [x] Build the simulator app and widget, verify the signed device build and launch on iPhone 13 mini.
+- [ ] Run `testPublisherFiles` with `MITKARTE_PDFS` pointing to the ten original PDFs.
+
 - Check switching between all three practice modes on a small iPhone, including B2.
 - Verify the original A1 and B1 PDFs against the rebuilt lists and check that lesson labels and clipped fragments are absent.
 - Test opening, answering, completing and restoring cards across calendar boundaries and syncing two devices. Check offline lookup of “Wegen” and all 20 grammar texts.

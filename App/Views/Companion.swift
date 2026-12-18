@@ -14,7 +14,7 @@ struct Morning: View {
   @State private var editing = false
   @State private var request: Task<Void, Never>?
   @FocusState private var typing: Bool
-  private var expanded: Bool { store.morningPace == nil || editing }
+  private var expanded: Bool { editing }
   private var showingTurn: Bool { expanded || previewID != nil }
   private var animation: Animation? { reduceMotion ? nil : .spring(duration: 0.38, bounce: 0.1) }
 
@@ -25,7 +25,7 @@ struct Morning: View {
         reply(to: turn)
       }
       if expanded { composer }
-      if let pace = store.morningPace { plan(for: pace) }
+      if expanded || store.morningPace != nil { plan(for: store.morningPace ?? .normal) }
       if !weather.city.isEmpty {
         HStack {
           WeatherStatus()
@@ -62,7 +62,7 @@ struct Morning: View {
     Button {
       withAnimation(animation) {
         previewID = nil
-        if store.morningPace == nil { store.setPace(.normal) } else { editing.toggle() }
+        editing.toggle()
         typing = editing
       }
     } label: {

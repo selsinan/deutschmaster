@@ -1,6 +1,29 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Adım {0} / {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adım {0} / {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Step {0} of {1}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schritt {0} von {1}"
+          }
+        }
+      }
+    },
     "Dönem": {
       "extractionState": "manual",
       "localizations": {

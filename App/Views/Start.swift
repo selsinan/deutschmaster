@@ -22,6 +22,16 @@ struct Start: View {
               Text("Mit Karte, bitte!").foregroundStyle(.secondary)
             }
           }
+          if step > 0 {
+            HStack(spacing: 16) {
+              Button { step -= 1 } label: {
+                Label("Geri", systemImage: "chevron.backward").frame(minHeight: 44)
+              }
+              ProgressView(value: Double(step), total: 6) {
+                Text(L("Adım {0} / {1}", step, 6)).font(.subheadline).monospacedDigit()
+              }.tint(.indigo)
+            }
+          }
           if step == 0 {
             Text("Neden Almanca?").font(.title2.bold())
             Picker("Hedef", selection: $goal) {

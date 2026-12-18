@@ -6,6 +6,7 @@ struct Library: View {
   @AppStorage("translation") private var lang = "TR"
   @State private var draft: Card?
   @State private var scan = false
+  @State private var expandedID: String?
   @State private var query = ""
   @State private var filter = "Tümü"
   private func move(_ card: Card, complete: Bool) {
@@ -61,6 +62,8 @@ struct Library: View {
       if rows.isEmpty { Text("Bu listede kart yok.").foregroundStyle(.secondary) }
       ForEach(rows) { card in cardRow(card) }
     }.studyList().navigationTitle("Kartlar").searchable(text: $query)
+      .onChange(of: filter) { expandedID = nil }
+      .onChange(of: query) { expandedID = nil }
       .sheet(isPresented: $scan) { NotebookScanner() }
       .toolbar {
         Button {
@@ -79,49 +82,60 @@ struct Library: View {
   @ViewBuilder private func cardRow(_ card: Card) -> some View {
     let completed = store.book.learned.contains(card.id)
     let queued = store.book.repeatIDs?.contains(card.id) == true
-    VStack(alignment: .leading, spacing: 8) {
-      if queued {
-        Label("Tekrar", systemImage: "arrow.clockwise").font(.caption.bold()).foregroundStyle(
-          .indigo)
-      }
-      CardDetail(card: card)
-        .onAppear {
-          if let date = store.book.activity?[card.id]?.opened, Calendar.current.isDateInToday(date) {
-            return
+    DisclosureGroup(isExpanded: Binding(
+      get: { expandedID == card.id },
+      set: { open in
+        if open {
+          expandedID = card.id
+          if store.book.activity?[card.id]?.opened.map({ Calendar.current.isDateInToday($0) }) != true {
+            store.book.openCard(card.id)
           }
-          store.book.openCard(card.id)
+        } else if expandedID == card.id {
+          expandedID = nil
         }
-      if !store.book.personal.contains(where: { $0.id == card.id }) {
-        Button("Desteme ekle") { store.save(card) }
       }
-      if let link = Support.mail(card: card, language: lang) {
-        Link("Kartta hata bildir", destination: link).font(.caption)
-      }
-      Menu("Kart işlemleri") {
-        Button("Düzenle") { draft = card }
-        if !completed { Button("Tamamla") { move(card, complete: true) } }
-        if queued {
-          Button("Tekrar destesinden çıkar") { store.book.repeatIDs?.remove(card.id) }
-        } else {
-          Button(completed ? L("Desteye geri al") : L("Tekrara al")) {
-            move(card, complete: false)
-          }
+    )) {
+      VStack(alignment: .leading, spacing: 12) {
+        CardDetail(card: card, showsWord: false)
+        if !store.book.personal.contains(where: { $0.id == card.id }) {
+          Button("Desteme ekle") { store.save(card) }.frame(minHeight: 44)
         }
-        ForEach(store.contacts) { contact in
-          Button(L("{0} ile paylaş", store.displayName(contact))) {
-            Task {
-              do {
-                try await store.api.send(card, to: contact.id)
-                store.react(.playful, "Kart gönderildi.")
-              } catch { store.react(.sleepy, error.localizedDescription) }
+        Menu("Kart işlemleri") {
+          Button("Düzenle") { draft = card }
+          if !completed { Button("Tamamla") { move(card, complete: true) } }
+          if queued {
+            Button("Tekrar destesinden çıkar") { store.book.repeatIDs?.remove(card.id) }
+          } else {
+            Button(completed ? L("Desteye geri al") : L("Tekrara al")) {
+              move(card, complete: false)
             }
           }
+          ForEach(store.contacts) { contact in
+            Button(L("{0} ile paylaş", store.displayName(contact))) {
+              Task {
+                do {
+                  try await store.api.send(card, to: contact.id)
+                  store.react(.playful, "Kart gönderildi.")
+                } catch { store.react(.sleepy, error.localizedDescription) }
+              }
+            }
+          }
+        }.frame(minHeight: 44)
+        if let link = Support.mail(card: card, language: lang) {
+          Link("Kartta hata bildir", destination: link).font(.footnote).frame(minHeight: 44)
         }
-      }
-    }.buttonStyle(.borderless).cardStack().listRowBackground(Color.clear).listRowSeparator(
-      .hidden
-    )
-    .listRowInsets(EdgeInsets(top: 8, leading: 1, bottom: 8, trailing: 1))
+      }.buttonStyle(.borderless).padding(.vertical, 8)
+    } label: {
+      VStack(alignment: .leading, spacing: 4) {
+        Text(card.word).font(.headline)
+        if expandedID != card.id && !card.meaning(lang).isEmpty {
+          Text(card.meaning(lang)).font(.subheadline).foregroundStyle(.secondary).lineLimit(2)
+        }
+        if queued {
+          Label("Tekrar", systemImage: "arrow.clockwise").font(.caption.bold()).foregroundStyle(.indigo)
+        }
+      }.frame(maxWidth: .infinity, minHeight: 44, alignment: .leading).contentShape(Rectangle())
+    }
     .swipeActions(edge: .leading) {
       if !completed {
         Button {

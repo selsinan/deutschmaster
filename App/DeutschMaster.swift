@@ -170,6 +170,7 @@ struct Page<Content: View>: View {
 }
 
 struct Dashboard: View {
+  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.locale) private var locale
   @State private var run: GrammarRun?
   @AppStorage("learningGoal") private var goal = "exam"
@@ -194,7 +195,10 @@ struct Dashboard: View {
     let items: [(key: String, label: Text)] =
       [("daily", Text("Kartlar"))]
       + Skill.allCases.map { ($0.rawValue, Text(verbatim: $0.rawValue)) }
-    return HStack(spacing: 6) {
+    let columns = typeSize.isAccessibilitySize
+      ? [GridItem(.flexible())]
+      : [GridItem(.adaptive(minimum: typeSize >= .xLarge ? 112 : 76), spacing: 6)]
+    return LazyVGrid(columns: columns) {
       ForEach(items, id: \.key) { item in
         let done = store.book.tasks.contains(item.key)
         Button {
@@ -202,8 +206,8 @@ struct Dashboard: View {
         } label: {
           VStack(spacing: 3) {
             Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.subheadline)
-            item.label.font(.caption2).lineLimit(1).minimumScaleFactor(0.7)
-          }.frame(maxWidth: .infinity).foregroundStyle(
+            item.label.font(.caption).fixedSize(horizontal: false, vertical: true)
+          }.frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()).foregroundStyle(
             done ? Color.mint : Color.white.opacity(0.75)
           )
           .accessibilityElement(children: .combine)
@@ -276,7 +280,6 @@ struct Dashboard: View {
         Text(
           L("Günlük hedef   ·   {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
-        goalChecklist
         if let key = store.book.nextGoal {
           Button {
             selectedGoal = key
@@ -289,6 +292,7 @@ struct Dashboard: View {
         } else {
           Label("Günlük hedef tamamlandı", systemImage: "checkmark.seal.fill").font(.headline)
         }
+        goalChecklist
       }.padding(22).frame(maxWidth: .infinity, alignment: .leading)
         .foregroundStyle(.white)
         .background(
