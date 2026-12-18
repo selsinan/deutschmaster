@@ -48,6 +48,10 @@ struct Reconcile {
       out.academy = try map(b.academy ?? [:], l.academy ?? [:], r.academy ?? [:])
     }
     out.learned = tags(b.learned, l.learned, r.learned).subtracting(out.missed.keys)
+    out.countdown = try field(b.countdown, l.countdown, r.countdown)
+    if b.repeatIDs != nil || l.repeatIDs != nil || r.repeatIDs != nil {
+      out.repeatIDs = tags(b.repeatIDs, l.repeatIDs, r.repeatIDs).subtracting(out.learned)
+    }
     out.triedExercises = tags(b.triedExercises, l.triedExercises, r.triedExercises)
     out.masteredExercises = tags(b.masteredExercises, l.masteredExercises, r.masteredExercises)
     out.seen = tags(b.seen, l.seen, r.seen)

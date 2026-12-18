@@ -7,6 +7,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] Add built-in timed mini tests across levels, retire booklet imports, add daily speaking and route the daily checklist to the next exercise.
 - [ ] Verify on device with installed and missing language packs, silent mode, RSS without Apple Intelligence and a second test account after applying `Backend/friends.sql`.
 
+- [x] Add per-track exam countdown, reversible card swipes, a focused repeat deck and same-level grammar cards.
+- [ ] Device checks for swipe actions near the back gesture, date picker, countdown visibility and VoiceOver card menus.
+
 ## P0 — Working Tree Cleanup & Fast Bug Fixes (Completed)
 
 - [x] **Lumi Academy through B2**

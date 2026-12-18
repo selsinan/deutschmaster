@@ -203,7 +203,52 @@ enum Lexicon {
   }
 }
 
+/// A local calendar day, independent of DST and the device's time zone.
+struct ExamCountdown: Codable, Equatable {
+  private let year, month, day: Int
+  var visible: Bool
+
+  init(_ date: Date, visible: Bool = true, zone: TimeZone = .current) {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    year = calendar.component(.year, from: date)
+    month = calendar.component(.month, from: date)
+    day = calendar.component(.day, from: date)
+    self.visible = visible
+  }
+  func date(in zone: TimeZone = .current) -> Date? {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    return calendar.date(from: DateComponents(year: year, month: month, day: day))
+  }
+  func remaining(at now: Date, zone: TimeZone = .current) -> Int? {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = zone
+    guard let target = date(in: zone) else { return nil }
+    return calendar.dateComponents([.day], from: calendar.startOfDay(for: now), to: target).day
+  }
+}
+
 struct ProgressBook: Codable, Equatable {
+  var countdown: ExamCountdown?
+  var repeatIDs: Set<String>?
+
+  mutating func completeCard(_ id: String) {
+    learned.insert(id)
+    missed[id] = nil
+    repeatIDs?.remove(id)
+  }
+
+  mutating func queueCard(_ id: String) {
+    learned.remove(id)
+    repeatIDs = (repeatIDs ?? []).union([id])
+  }
+
+  func repeatDeck(_ cards: [Card]) -> [Card] {
+    guard let repeatIDs, !repeatIDs.isEmpty else { return [] }
+    return cards.filter { repeatIDs.contains($0.id) && !learned.contains($0.id) }
+  }
+
   var personal: [Card] = []
   var missed: [String: Card] = [:]
   var reviews: [String: Review] = [:]
@@ -264,6 +309,7 @@ struct ProgressBook: Codable, Equatable {
       learned.remove(card.id)
       missed[card.id] = card
     } else {
+      repeatIDs?.remove(card.id)
       missed.removeValue(forKey: card.id)
     }
     attempts += 1
@@ -301,10 +347,11 @@ enum Wheel {
 
 extension ProgressBook {
   func reviewQueue(_ cards: [Card], now: Date = Date()) -> [Card] {
-    let active = cards.filter { !learned.contains($0.id) }
+    let priority = repeatDeck(cards)
+    let active = cards.filter { !learned.contains($0.id) && repeatIDs?.contains($0.id) != true }
     let due = active.filter { (reviews[$0.id]?.due ?? .distantFuture) <= now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
     let ids = Set(due.map(\.id))
-    return Array((due + active.filter { !ids.contains($0.id) }.shuffled()).prefix(50))
+    return Array((priority + due + active.filter { !ids.contains($0.id) }.shuffled()).prefix(50))
   }
 }

@@ -12,6 +12,7 @@ struct RecallSession: View {
   @State private var length = 0
   @State private var variants: [String] = []
   var daily = true
+  var selectedOnly = false
 
   var body: some View {
     Page {
@@ -119,7 +120,9 @@ struct RecallSession: View {
     }.navigationTitle("Wort-Karte").onAppear {
       if !started {
         queue =
-          daily ? store.today : store.book.reviewQueue(store.cards)
+          daily
+          ? store.today
+          : selectedOnly ? store.book.repeatDeck(store.cards) : store.book.reviewQueue(store.cards)
         length = queue.count
         if daily && length == 0 { store.book.tasks.insert("daily") }
         started = true
@@ -191,6 +194,7 @@ struct RecallSession: View {
       book.missed[card.id] = card
       queue.append(card)
     } else {
+      book.repeatIDs?.remove(card.id)
       book.hits += 1
       book.missed[card.id] = nil
     }

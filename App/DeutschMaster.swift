@@ -244,6 +244,7 @@ struct Dashboard: View {
   var body: some View {
     Page {
       Morning(track: track)
+      CountdownBanner(track: track)
       if goal == "life",
         let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
           ?? Mission.all.first
@@ -252,7 +253,13 @@ struct Dashboard: View {
           MissionView(mission: first)
         }
       } else if goal == "grammar" {
-        NavigationLink("Gramer kartları") { GrammarHome() }
+        NavigationLink {
+          LevelRuleCards(level: track.level)
+        } label: {
+          Label(
+            L("Gramer kartları") + " · " + track.level.rawValue, systemImage: "rectangle.stack.fill"
+          ).font(.headline).panel()
+        }
       }
       ForEach(store.book.dueRules) { rule in
         Button(L("Bugünkü tekrar · ") + rule.answer) {

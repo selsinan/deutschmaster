@@ -4,6 +4,9 @@
 
 ## 1. What Exists Now
 
+- Optional exam dates belong to the current track. Profile edits, hides or removes the date. Today uses calendar days and hides past dates. Cloud sync includes the date and visibility.
+- Card list swipes and the card menu move words to Completed or Review. Restoring a completed word prioritizes it without resetting its review history. A successful review clears the manual queue entry. The grammar shortcut opens current-level rules with worked examples and a practice question.
+
 - Language is selected once and editable in Profile. The daily checklist opens each skill, suggests the next incomplete step and counts submitted practice independently of scores. A daily speaking prompt accompanies reading, listening and writing. Cards use local examples and installed German translation packs on iOS 18+ when available.
 - **Onboarding & Trilingual UI:** First-launch language selector (`TR`, `EN`, `DE`), 6-step interactive card/grammar/speaking intro, guest mode, and CEFR `A1–C2` exam track selector (`~18.6k` lines of Swift across `App/`, `SpeechRuntime/`, `DailyWidget/`, and `Tests/`).
 - **Vocabulary & Spaced Repetition:**

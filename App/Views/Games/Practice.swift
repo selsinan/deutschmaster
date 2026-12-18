@@ -13,7 +13,7 @@ struct Practice: View {
   @State private var grouping = Grouping.expressions
   var pool: [Card] {
     switch mode {
-    case .deck: return store.cards.filter(\.isVerb)
+    case .deck: return store.cards.filter { $0.isVerb && !store.book.learned.contains($0.id) }
     case .daily: return store.today
     case .errors: return store.book.missed.values.sorted { $0.id < $1.id }
     case .article: return store.cards.filter { $0.article != nil }
@@ -54,7 +54,7 @@ struct Practice: View {
             if reveal {
               CardDetail(card: card)
               Button("Öğrendim") {
-                store.book.learned.insert(card.id)
+                store.book.completeCard(card.id)
                 finish(card, true)
               }.primaryAction()
               Button("Sonra tekrar") { finish(card, false) }.buttonStyle(.bordered)

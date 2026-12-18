@@ -153,7 +153,8 @@ struct GrammarRule: Identifiable {
           "Ich versuche, früher ___ kommen.", "Wir versuchen, weniger ___ zahlen.",
           "Sie versucht, ihn ___ erreichen.",
         ], options: ["für", "an", "zu"]),
-    ] + gapRules.filter { $0.id != "B1_AUF" } + additionalRules + exerciseRules + AcademyTopic.extraRules
+    ] + gapRules.filter { $0.id != "B1_AUF" } + additionalRules + exerciseRules
+    + AcademyTopic.extraRules
   private static let exerciseRules: [GrammarRule] = Gap.extras.keys.sorted().flatMap { key in
     (Gap.extras[key] ?? []).map { $0.0 }
   }
@@ -511,4 +512,26 @@ extension GrammarRule {
         "Das Problem besteht ___, beides zu vereinen.",
       ], options: ["darin", "davon", "daran"]),
   ]
+}
+
+extension GrammarRule {
+  var focus: String {
+    if let topic = AcademyTopic.all.first(where: { $0.id == id }) { return topic.title }
+    return Self.advancedFocus[id] ?? answer
+  }
+  private static let advancedFocus = [
+    "C1_REDE": "Indirekte Rede", "C1_GEWESEN": "Passiv im Perfekt",
+    "C1_OHNE": "ohne dass", "C1_REL": "Relativpronomen im Genitiv",
+    "C1_JE": "je … desto", "C1_ANSTATT": "statt … zu",
+    "C1_PART": "sein + zu + Infinitiv", "C1_MODAL": "Modalverben",
+    "C1_KONZ": "zwar … aber", "C1_BEZUG": "worauf",
+    "C2_IRREAL": "Irreale Vergangenheit", "C2_GESCHWEIGE": "geschweige denn",
+    "C2_KRAFT": "kraft + Genitiv", "C2_VERGLEICH": "Irrealer Vergleich",
+    "C2_GEDENKEN": "gedenken + Genitiv", "C2_NICHT": "nicht zuletzt",
+    "C2_UNGEACHTET": "ungeachtet + Genitiv", "C2_KAUM": "kaum … da",
+    "C2_PASSIV": "Zustandspassiv", "C2_KORRELAT": "darin, dass",
+  ]
+  var examplePrompts: [String] {
+    AcademyTopic.all.first(where: { $0.id == id })?.prompts ?? variants
+  }
 }

@@ -68,7 +68,8 @@ final class StudyStore: ObservableObject {
   var today: [Card] {
     let available = cards
     return book.drop.compactMap { id in
-      available.first { $0.id == id && track?.level.includes($0.level) == true }
+      guard !book.learned.contains(id) else { return nil }
+      return available.first { $0.id == id && track?.level.includes($0.level) == true }
     }
   }
   func displayName(_ friend: Person) -> String {

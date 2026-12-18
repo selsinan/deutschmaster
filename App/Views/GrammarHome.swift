@@ -197,3 +197,44 @@ struct SprachTrainer: View {
     checked = false
   }
 }
+
+struct LevelRuleCards: View {
+  let level: Level
+  @AppStorage("translation") private var language = "TR"
+  var body: some View {
+    List {
+      ForEach(GrammarRule.cards(for: level)) { rule in
+        VStack(alignment: .leading, spacing: 12) {
+          Text(verbatim: rule.focus).font(.title3.bold()).foregroundStyle(.indigo)
+          Text(rule.explanation(language))
+          ForEach(Array(rule.examplePrompts.prefix(2)), id: \.self) { prompt in
+            sample(prompt, rule)
+          }
+          if rule.examplePrompts.count > 2 {
+            DisclosureGroup("Diğer örnekler") {
+              ForEach(Array(rule.examplePrompts.dropFirst(2)), id: \.self) { prompt in
+                sample(prompt, rule).padding(.vertical, 4)
+              }
+            }
+          }
+          NavigationLink {
+            RulePractice(session: GrammarRun(start: rule.id, rules: [rule]))
+          } label: {
+            Label("Kuralı uygula", systemImage: "play.circle.fill")
+          }
+          .buttonStyle(.bordered)
+        }.padding(.vertical, 8)
+      }
+    }.studyList().navigationTitle(L("Gramer kartları") + " · " + level.rawValue)
+  }
+  private func sample(_ prompt: String, _ rule: GrammarRule) -> some View {
+    let parts = prompt.components(separatedBy: "___")
+    let first = parts.first ?? ""
+    let answer =
+      first.isEmpty ? rule.answer.prefix(1).uppercased() + rule.answer.dropFirst() : rule.answer
+    return
+      (Text(verbatim: first) + Text(verbatim: answer).bold().foregroundColor(.indigo)
+      + Text(verbatim: parts.last ?? ""))
+      .frame(maxWidth: .infinity, alignment: .leading)
+  }
+}

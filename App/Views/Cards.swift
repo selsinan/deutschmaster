@@ -8,13 +8,26 @@ struct Library: View {
   @State private var scan = false
   @State private var query = ""
   @State private var filter = "Tümü"
+  private func move(_ card: Card, complete: Bool) {
+    var book = store.book
+    // A search may return a word above the current level. Keep it accessible.
+    if !store.cards.contains(where: { $0.id == card.id }) { book.personal.append(card) }
+    if complete { book.completeCard(card.id) } else { book.queueCard(card.id) }
+    store.book = book
+  }
   var visible: [Card] {
     let pool = query.isEmpty ? store.cards : Lexicon.poolForSearch(store.cards)
     return pool.filter { card in
-      (filter == "Tümü"
-        || (filter == "Kendi"
-          ? store.book.personal.contains(where: { $0.id == card.id })
-          : store.book.learned.contains(card.id)))
+      let completed = store.book.learned.contains(card.id)
+      let matches: Bool
+      switch filter {
+      case "Tamamlananlar": matches = completed
+      case "Tekrar": matches = !completed && store.book.repeatIDs?.contains(card.id) == true
+      case "Kendi":
+        matches = !completed && store.book.personal.contains(where: { $0.id == card.id })
+      default: matches = !completed
+      }
+      return matches
         && (query.isEmpty || card.word.localizedCaseInsensitiveContains(query)
           || card.tr.localizedCaseInsensitiveContains(query)
           || card.en.localizedCaseInsensitiveContains(query)
@@ -27,41 +40,17 @@ struct Library: View {
       NavigationLink("Aktif tekrar") { RecallSession(daily: false) }
       NavigationLink("Eller serbest") { Commute() }
       Picker("Deste", selection: $filter) {
-        ForEach(["Tümü", "Kendi", "Öğrenilen"], id: \.self) { Text(L($0)).tag($0) }
-      }.pickerStyle(.segmented)
-      ForEach(visible) { card in
-        VStack(alignment: .leading, spacing: 8) {
-          CardDetail(card: card)
-          if !store.book.personal.contains(where: { $0.id == card.id }) {
-            Button("Desteme ekle") { store.save(card) }
-          }
-          if let link = Support.mail(card: card, language: lang) {
-            Link("Kartta hata bildir", destination: link).font(.caption)
-          }
-          Menu("Kart işlemleri") {
-            Button("Düzenle") { draft = card }
-            if store.book.learned.contains(card.id) {
-              Button("Tekrara al") {
-                store.book.learned.remove(card.id)
-                store.book.reviews[card.id] = nil
-              }
-            }
-            ForEach(store.contacts) { contact in
-              Button(L("{0} ile paylaş", store.displayName(contact))) {
-                Task {
-                  do {
-                    try await store.api.send(card, to: contact.id)
-                    store.react(.playful, "Kart gönderildi.")
-                  } catch { store.react(.sleepy, error.localizedDescription) }
-                }
-              }
-            }
-          }
-        }.buttonStyle(.borderless).cardStack().listRowBackground(Color.clear).listRowSeparator(
-          .hidden
-        )
-        .listRowInsets(EdgeInsets(top: 8, leading: 1, bottom: 8, trailing: 1))
+        ForEach(["Tümü", "Kendi", "Tekrar", "Tamamlananlar"], id: \.self) { Text(L($0)).tag($0) }
+      }.pickerStyle(.menu)
+      Text("Sağa kaydırarak tamamla, sola kaydırarak tekrara al. Kart menüsünü de kullanabilirsin.")
+        .font(.footnote).foregroundStyle(.secondary)
+      if filter == "Tekrar" {
+        NavigationLink("Tekrar destesini çalış") { RecallSession(daily: false, selectedOnly: true) }
+          .disabled(store.book.repeatDeck(store.cards).isEmpty)
       }
+      let rows = visible
+      if rows.isEmpty { Text("Bu listede kart yok.").foregroundStyle(.secondary) }
+      ForEach(rows) { card in cardRow(card) }
     }.studyList().navigationTitle("Kartlar").searchable(text: $query)
       .sheet(isPresented: $scan) { NotebookScanner() }
       .toolbar {
@@ -77,6 +66,65 @@ struct Library: View {
         }
       }
       .sheet(item: $draft) { CardEditor(draft: $0, editing: store.book.personal.contains($0)) }
+  }
+  @ViewBuilder private func cardRow(_ card: Card) -> some View {
+    let completed = store.book.learned.contains(card.id)
+    let queued = store.book.repeatIDs?.contains(card.id) == true
+    VStack(alignment: .leading, spacing: 8) {
+      if queued {
+        Label("Tekrar", systemImage: "arrow.clockwise").font(.caption.bold()).foregroundStyle(
+          .indigo)
+      }
+      CardDetail(card: card)
+      if !store.book.personal.contains(where: { $0.id == card.id }) {
+        Button("Desteme ekle") { store.save(card) }
+      }
+      if let link = Support.mail(card: card, language: lang) {
+        Link("Kartta hata bildir", destination: link).font(.caption)
+      }
+      Menu("Kart işlemleri") {
+        Button("Düzenle") { draft = card }
+        if !completed { Button("Tamamla") { move(card, complete: true) } }
+        if queued {
+          Button("Tekrar destesinden çıkar") { store.book.repeatIDs?.remove(card.id) }
+        } else {
+          Button(completed ? L("Desteye geri al") : L("Tekrara al")) {
+            move(card, complete: false)
+          }
+        }
+        ForEach(store.contacts) { contact in
+          Button(L("{0} ile paylaş", store.displayName(contact))) {
+            Task {
+              do {
+                try await store.api.send(card, to: contact.id)
+                store.react(.playful, "Kart gönderildi.")
+              } catch { store.react(.sleepy, error.localizedDescription) }
+            }
+          }
+        }
+      }
+    }.buttonStyle(.borderless).cardStack().listRowBackground(Color.clear).listRowSeparator(
+      .hidden
+    )
+    .listRowInsets(EdgeInsets(top: 8, leading: 1, bottom: 8, trailing: 1))
+    .swipeActions(edge: .leading) {
+      if !completed {
+        Button {
+          move(card, complete: true)
+        } label: {
+          Label("Tamamla", systemImage: "checkmark.circle.fill")
+        }.tint(.teal)
+      }
+    }
+    .swipeActions(edge: .trailing) {
+      Button {
+        move(card, complete: false)
+      } label: {
+        Label(
+          completed ? L("Desteye geri al") : L("Tekrara al"),
+          systemImage: "arrow.counterclockwise")
+      }.tint(.indigo)
+    }
   }
 }
 

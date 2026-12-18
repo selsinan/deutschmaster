@@ -255,6 +255,7 @@ struct ProfileView: View {
           Button("Giriş ve kayıt") { store.logout() }
         }
       }
+      ExamDateSettings()
       Section(track.name) {
         Text(L("{0} doğru / {1} yanıt", store.book.hits, store.book.attempts))
         Text(
@@ -336,5 +337,91 @@ enum Support {
         name: "subject", value: "MitKarte · " + (card?.id ?? L("Destek")) + " · " + language)
     ]
     return url?.url
+  }
+}
+
+struct ExamDateSettings: View {
+  @EnvironmentObject private var store: StudyStore
+  @State private var removing = false
+  var body: some View {
+    Section("Sınav tarihi") {
+      if let plan = store.book.countdown, let date = plan.date() {
+        DatePicker(
+          "Sınav günü",
+          selection: Binding(
+            get: { date },
+            set: {
+              store.book.countdown = ExamCountdown($0, visible: plan.visible)
+            }), in: min(date, Calendar.current.startOfDay(for: Date()))...,
+          displayedComponents: .date)
+        Toggle(
+          "Bugün ekranında göster",
+          isOn: Binding(get: { plan.visible }, set: { store.book.countdown?.visible = $0 }))
+        Button("Tarihi kaldır", role: .destructive) { removing = true }
+          .confirmationDialog(
+            "Sınav tarihi kaldırılsın mı?", isPresented: $removing, titleVisibility: .visible
+          ) {
+            Button("Tarihi kaldır", role: .destructive) { store.book.countdown = nil }
+          }
+      } else {
+        Button("Sınav tarihi ekle", systemImage: "calendar.badge.plus") {
+          candidate = Date()
+          adding = true
+        }
+      }
+    }.sheet(isPresented: $adding) {
+      NavigationStack {
+        DatePicker(
+          "Sınav günü", selection: $candidate, in: Calendar.current.startOfDay(for: Date())...,
+          displayedComponents: .date
+        )
+        .datePickerStyle(.graphical).padding().navigationTitle("Sınav tarihi")
+        .toolbar {
+          ToolbarItem(placement: .cancellationAction) { Button("İptal") { adding = false } }
+          ToolbarItem(placement: .confirmationAction) {
+            Button("Kaydet") {
+              store.book.countdown = ExamCountdown(candidate)
+              adding = false
+            }
+          }
+        }
+      }.presentationDetents([.large])
+    }
+  }
+  @State private var adding = false
+  @State private var candidate = Date()
+}
+
+struct CountdownBanner: View {
+  let track: Track
+  @EnvironmentObject private var store: StudyStore
+  @Environment(\.locale) private var locale
+  var body: some View {
+    if let plan = store.book.countdown, plan.visible, let date = plan.date() {
+      TimelineView(.everyMinute) { context in
+        if let days = plan.remaining(at: context.date), days >= 0 {
+          HStack(spacing: 12) {
+            Image(systemName: "calendar.badge.clock").font(.title2).foregroundStyle(.indigo)
+            VStack(alignment: .leading, spacing: 4) {
+              Text(
+                days == 0
+                  ? L("Sınavın bugün!")
+                  : days == 1 ? L("Sınavın yarın!") : L("Sınava {0} gün kaldı", days)
+              ).font(.headline)
+              Text(
+                track.name + " · "
+                  + date.formatted(.dateTime.day().month(.wide).year().locale(locale))
+              ).font(.caption).foregroundStyle(.secondary)
+            }
+            Spacer()
+            Button {
+              store.book.countdown?.visible = false
+            } label: {
+              Image(systemName: "eye.slash").frame(width: 44, height: 44)
+            }.accessibilityLabel("Geri sayımı gizle")
+          }.panel()
+        }
+      }
+    }
   }
 }
