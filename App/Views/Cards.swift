@@ -107,21 +107,14 @@ struct CardEditor: View {
     if !simple && !draft.tr.isEmpty { _approved = State(initialValue: draft) }
   }
   private var clean: String { Lexicon.clean(input) }
-  private var candidate: Card? {
-    let canonical = Lexicon.canonical(clean)
-    if let approved, approved.word == clean || approved.id == canonical?.id { return approved }
-    return canonical ?? generated
+  private var lookupResult: CardLookup {
+    CardLookup(input, approved: approved, generated: generated)
   }
-  private var suggestion: Card? { candidate ?? Lexicon.suggest(clean) }
-  private var ready: Card? {
-    guard let candidate, candidate.word == clean || Lexicon.canonical(clean)?.id == candidate.id
-    else { return nil }
-    return candidate
-  }
+  private var ready: Card? { lookupResult.ready }
 
   private var savable: Card? {
-    guard let card = ready ?? Card.personal(clean, meaning: gloss, example: example),
-      card.canSavePersonal, scanReview == nil || scanReview?.confirmed == card.word
+    guard let card = lookupResult.cardToSave(meaning: gloss, example: example),
+      scanReview == nil || scanReview?.confirmed == card.word
     else { return nil }
     return card
   }
@@ -218,12 +211,13 @@ struct CardEditor: View {
             guard !Task.isCancelled, clean == word, spelling == nil, ready == nil else { return }
             spelling = WordCheck.inspect(word)
           }
-        if ready == nil, let suggestion {
+        if let suggestion = lookupResult.suggestion {
           Text("Bunu mu demek istedin?").font(.headline)
           Button(suggestion.word) {
             approved = suggestion
             input = suggestion.word
           }.primaryAction()
+          CardDetail(card: preview(suggestion)).panel()
         }
         if ready == nil && !clean.isEmpty { quickEntry }
         if busy { ProgressView() }
