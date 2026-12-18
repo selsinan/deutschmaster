@@ -160,6 +160,35 @@ final class LearningLibraryTests: XCTestCase {
     }
   }
 
+  func testExpressionArtwork() throws {
+    let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+      .deletingLastPathComponent().appendingPathComponent("App/Assets.xcassets")
+    let plain = Set([
+      "Kein Problem!", "Das macht nichts.", "Gute Besserung!", "Mach's gut!", "Bis gleich!",
+    ])
+    let cards = ExpressionDeck.allExpressions
+    XCTAssertEqual(Set(cards.filter { IllustratedIdiom.find($0) == nil }.map(\.word)), plain)
+    let scenes = cards.compactMap(IllustratedIdiom.find)
+    XCTAssertEqual(scenes.count, 121)
+    XCTAssertEqual(Set(scenes.map { "\($0.asset):\($0.panel)" }).count, scenes.count)
+    let sheets = Dictionary(
+      grouping: scenes.filter { $0.asset.hasPrefix("LumiIdioms") }, by: \.asset)
+    XCTAssertEqual(sheets.count, 7)
+    for (name, items) in sheets {
+      XCTAssertEqual(Set(items.map(\.panel)), Set(0..<9))
+      let folder = root.appendingPathComponent(name + ".imageset")
+      let data = try Data(contentsOf: folder.appendingPathComponent("Contents.json"))
+      let catalog = try XCTUnwrap(JSONSerialization.jsonObject(with: data) as? [String: Any])
+      let images = try XCTUnwrap(catalog["images"] as? [[String: String]])
+      let file = try XCTUnwrap(images.first?["filename"])
+      XCTAssertTrue(
+        FileManager.default.fileExists(atPath: folder.appendingPathComponent(file).path))
+    }
+    let cat = try XCTUnwrap(cards.first { $0.word == "die Katze im Sack kaufen" })
+    XCTAssertEqual(IllustratedIdiom.find(cat)?.asset, "LumiIdioms6")
+    XCTAssertEqual(IllustratedIdiom.find(cat)?.panel, 3)
+  }
+
   func testWeatherAndIllustrations() throws {
     XCTAssertEqual(LumiOutfit(nil), .sweater)
     XCTAssertEqual(LumiOutfit(WeatherReading(temperature_2m: 1, weather_code: 71)), .scarf)

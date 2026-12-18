@@ -41,6 +41,7 @@ struct Illustration: View {
       case "IdiomsA2": ys = [0, 380, 771, 1254]
       case "IdiomsB1": ys = [0, 375, 788, 1254]
       case "IdiomsB2": ys = [0, 389, 819, 1254]
+      case "LumiIdioms5": ys = [0, 396, 793, 1254]
       case "IdiomsC1": ys = [0, 414, 828, 1254]
       default: ys = [0, 418, 836, 1254]
       }

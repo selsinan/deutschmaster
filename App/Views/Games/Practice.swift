@@ -314,6 +314,11 @@ private struct ExpressionLibrary: View {
     ) { card in
       VStack(alignment: .leading, spacing: 8) {
         HStack {
+          if let scene = IllustratedIdiom.find(card) {
+            Illustration(asset: scene.asset, panel: scene.panel)
+              .frame(width: 76, height: 76)
+              .clipShape(RoundedRectangle(cornerRadius: 12))
+          }
           Text(card.word).font(.headline)
           Spacer()
           Button {

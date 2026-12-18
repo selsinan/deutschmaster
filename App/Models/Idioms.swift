@@ -22,7 +22,79 @@ struct IllustratedIdiom {
         card: card, asset: p[1].hasPrefix("s") ? "IdiomScenes" : "Idioms" + p[0], panel: panel)
     }
   }()
-  static func find(_ card: Card) -> IllustratedIdiom? { all.first { $0.card.id == card.id } }
+  static func find(_ card: Card) -> IllustratedIdiom? {
+    if let location = extraScenes[card.id] {
+      return IllustratedIdiom(card: card, asset: location.asset, panel: location.panel)
+    }
+    return all.first { $0.card.id == card.id }
+  }
+
+  // Explicit positions keep artwork stable when levels or the study order change.
+  private static let extraScenes: [String: (asset: String, panel: Int)] = [
+    "ich habe keine ahnung.": ("LumiIdioms1", 0),
+    "das ist mir egal.": ("LumiIdioms1", 1),
+    "bescheid sagen": ("LumiIdioms1", 2),
+    "lust auf etwas haben": ("LumiIdioms1", 3),
+    "keine zeit haben": ("LumiIdioms1", 4),
+    "pech haben": ("LumiIdioms1", 5),
+    "einen bärenhunger haben": ("LumiIdioms1", 6),
+    "das ist nicht mein bier.": ("LumiIdioms1", 7),
+    "alles hat ein ende, nur die wurst hat zwei.": ("LumiIdioms1", 8),
+    "jemandem einen korb geben": ("LumiIdioms2", 0),
+    "zwei fliegen mit einer klappe schlagen": ("LumiIdioms2", 1),
+    "ins kalte wasser springen": ("LumiIdioms2", 2),
+    "etwas auf die lange bank schieben": ("LumiIdioms2", 3),
+    "däumchen drehen": ("LumiIdioms2", 4),
+    "das ist schnee von gestern.": ("LumiIdioms2", 5),
+    "die kirche im dorf lassen": ("LumiIdioms2", 6),
+    "sich den kopf zerbrechen": ("LumiIdioms2", 7),
+    "jemandem die kalte schulter zeigen": ("LumiIdioms2", 8),
+    "mit jemandem pferde stehlen können": ("LumiIdioms3", 0),
+    "auf eigenen beinen stehen": ("LumiIdioms3", 1),
+    "einen strich durch die rechnung machen": ("LumiIdioms3", 2),
+    "das kind beim namen nennen": ("LumiIdioms3", 3),
+    "nicht alle tassen im schrank haben": ("LumiIdioms3", 4),
+    "etwas in kauf nehmen": ("LumiIdioms3", 5),
+    "sich ins fäustchen lachen": ("LumiIdioms3", 6),
+    "den teufel an die wand malen": ("LumiIdioms3", 7),
+    "kalt erwischt werden": ("LumiIdioms3", 8),
+    "auf großem fuß leben": ("LumiIdioms4", 0),
+    "jemandem ein bein stellen": ("LumiIdioms4", 1),
+    "die zähne zusammenbeißen": ("LumiIdioms4", 2),
+    "unter vier augen sprechen": ("LumiIdioms4", 3),
+    "kein blatt vor den mund nehmen": ("LumiIdioms4", 4),
+    "jemandem sand in die augen streuen": ("LumiIdioms4", 5),
+    "einen bock schießen": ("LumiIdioms4", 6),
+    "das ruder herumreißen": ("LumiIdioms4", 7),
+    "aus dem nähkästchen plaudern": ("LumiIdioms4", 8),
+    "zwischen den zeilen lesen": ("LumiIdioms5", 0),
+    "das zünglein an der waage sein": ("LumiIdioms5", 1),
+    "den gürtel enger schnallen": ("LumiIdioms5", 2),
+    "über seinen eigenen schatten springen": ("LumiIdioms5", 3),
+    "das kind mit dem bade ausschütten": ("LumiIdioms5", 4),
+    "etwas in den wind schlagen": ("LumiIdioms5", 5),
+    "jemandem die stirn bieten": ("LumiIdioms5", 6),
+    "auf verlorenem posten stehen": ("LumiIdioms5", 7),
+    "hals- und beinbruch!": ("LumiIdioms5", 8),
+    "es regnet in strömen.": ("LumiIdioms6", 0),
+    "das ist mir wurst.": ("LumiIdioms6", 1),
+    "das ist ein katzensprung.": ("LumiIdioms6", 2),
+    "die katze im sack kaufen": ("LumiIdioms6", 3),
+    "jemandem einen bären aufbinden": ("LumiIdioms6", 4),
+    "da liegt der hund begraben.": ("LumiIdioms6", 5),
+    "ins gras beißen": ("LumiIdioms6", 6),
+    "ein tropfen auf den heißen stein": ("LumiIdioms6", 7),
+    "jemandem auf den zahn fühlen": ("LumiIdioms6", 8),
+    "jemanden über den tisch ziehen": ("LumiIdioms7", 0),
+    "das blaue vom himmel versprechen": ("LumiIdioms7", 1),
+    "jemandem ein dorn im auge sein": ("LumiIdioms7", 2),
+    "das geht auf keine kuhhaut!": ("LumiIdioms7", 3),
+    "die flinte ins korn werfen": ("LumiIdioms7", 4),
+    "einen narren an jemandem gefressen haben": ("LumiIdioms7", 5),
+    "wie die made im speck leben": ("LumiIdioms7", 6),
+    "das zeitliche segnen": ("LumiIdioms7", 7),
+    "jemandem die stange halten": ("LumiIdioms7", 8),
+  ]
 
   private static let source = """
     A1|0|von Herzen danken|içtenlikle teşekkür etmek|thank sincerely|sehr herzlich Danke sagen|Ich danke dir von Herzen für das Geschenk.
