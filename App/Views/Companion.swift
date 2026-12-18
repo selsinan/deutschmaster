@@ -246,6 +246,14 @@ struct ProfileView: View {
   @State private var confirmDelete = false
   var body: some View {
     List {
+      if store.person != nil {
+        CloudSettings()
+      } else {
+        Section("Bulut eşitlemesi") {
+          Label(L("misafir").capitalized, systemImage: "person.crop.circle")
+          Button("Giriş ve kayıt") { store.logout() }
+        }
+      }
       Section(track.name) {
         Text(L("{0} doğru / {1} yanıt", store.book.hits, store.book.attempts))
         Text(
@@ -290,7 +298,6 @@ struct ProfileView: View {
           }
         }
       }
-      if store.person != nil { CloudSettings() }
       ReviewBackupSection(track: track)
       Section("Destek") {
         Text("Test sürümü ücretsizdir. Otomatik ödeme yoktur.")
@@ -302,9 +309,9 @@ struct ProfileView: View {
           Link("Apple aboneliklerini yönet", destination: url)
         }
       }
-      Section {
-        Button(store.person == nil ? L("Giriş ve kayıt") : L("Çıkış")) { store.logout() }
-        if store.person != nil {
+      if store.person != nil {
+        Section {
+          Button("Çıkış") { store.logout() }
           Button("Hesabımı sil", role: .destructive) { confirmDelete = true }
         }
       }
