@@ -23,6 +23,7 @@ struct Library: View {
   var body: some View {
     List {
       LanguagePicker()
+      NavigationLink("Kelime listeleri") { WordListLibrary() }
       NavigationLink("Aktif tekrar") { RecallSession(daily: false) }
       NavigationLink("Eller serbest") { Commute() }
       Picker("Deste", selection: $filter) {
@@ -104,11 +105,13 @@ struct CardEditor: View {
     _gloss = State(initialValue: simple ? draft.tr : "")
     _example = State(initialValue: simple ? draft.example : "")
     _selectedLevel = State(initialValue: draft.assignedLevel)
-    if !simple && !draft.tr.isEmpty { _approved = State(initialValue: draft) }
+    if (!simple || draft.context != nil || draft.sentences != nil) && !draft.tr.isEmpty {
+      _approved = State(initialValue: draft)
+    }
   }
   private var clean: String { Lexicon.clean(input) }
   private var lookupResult: CardLookup {
-    CardLookup(input, approved: approved, generated: generated)
+    CardLookup(input, approved: approved, generated: generated, vocabulary: store.vocabulary)
   }
   private var ready: Card? { lookupResult.ready }
 
@@ -249,7 +252,8 @@ struct CardEditor: View {
               guard var card = savable else {
                 return
               }
-              card.context = original.context
+              if let context = original.context { card.context = context }
+              if card.id == original.id && card.forms.isEmpty { card.forms = original.forms }
               if let selectedLevel { card.assignedLevel = selectedLevel }
               if let stage {
                 stage(card)
@@ -273,9 +277,23 @@ struct CardEditor: View {
   }
   private func meaning(_ card: Card, _ path: WritableKeyPath<Card, String>) -> Binding<String> {
     Binding(
-      get: { card[keyPath: path] },
+      get: {
+        if path == \.tr && card.context?.hasPrefix(WordList.a21.title) == true && card.en == card.tr
+        {
+          return ""
+        }
+        return card[keyPath: path]
+      },
       set: { text in
         var copy = approved?.word == card.word ? approved ?? card : card
+        if copy.context?.hasPrefix(WordList.a21.title) == true {
+          if path == \.en && copy.en == copy.tr { copy.tr = text }
+          if path == \.tr && text.isEmpty {
+            copy.tr = copy.en
+            approved = copy
+            return
+          }
+        }
         copy[keyPath: path] = text
         approved = copy
       })

@@ -25,6 +25,7 @@ struct DeutschMaster: App {
       .modifier(Reactions())
       .environment(\.locale, Locale(identifier: language.lowercased()))
       .task {
+        await store.loadVocabulary()
         store.restoreLogin()
         weather.refresh()
       }

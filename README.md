@@ -16,6 +16,17 @@ Bu adımlar `codex/ios-test` dalı içindir. Git yerel proje değişiklikleri y�
 
 Xcode’da **DeutschMaster** şeması ve daha önce kullandığınız iPhone simülatörüyle ⌘R yapın. Ana ekranda **MitKarte** görünecek. Varsayılan uygulama kimliği, kitapçık dizini ve çalışma kayıtlarının anahtarları korunuyor. Başka bir Bundle ID, başka bir simülatör veya uygulamayı silip kurmak mevcut verilere erişimi değiştirir. Güncellemeden sonraki ilk açılışta **Türkçe**, **English** veya **Deutsch** seçip ilerleyin. Yeni kullanıcılar tanıtımı izleyebilir veya **Doğrudan seviyemi seç** ile geçebilir.
 
+## Kelime listeleri ve deyimler
+
+Hayat ve Sınav → Kartlar → Kelime listeleri üzerinden tek kaynak seçebilir veya **Tüm listeleri indir** ile on PDF’yi sırayla indirebilirsiniz. Bağlantı çalışmazsa **Dosyalar’dan PDF seç** ile özgün dosya adlarını koruyarak birden çok belge seçebilirsiniz. İçerik için ilk indirme gerekir. PDF’ler ve çıkarılan dizin bu cihazda saklanır. Hesaba kaydettiğiniz kartlar ve çalışma geçmişi normal eşitleme ayarlarını izler.
+
+- telc Einfach gut! A1 ve B1 alfabetik, A2.1 İngilizce, A2.2, B1.1 ve B1.2 Türkçe listeleri ayrı açılır. B2’de Einfach besser 400 ve 500, B1’de ayrıca VHS-Lernportal bulunur.
+- Goethe DTZ A2–B1 karma bir kaynaktır. Buradan seçtiğiniz kelimeyi kart düzenleyicide uygun seviyeye ekleyebilirsiniz.
+- Diğer kaynaklarda anlamı bulunan kartlar seçili seviye ve alt seviyelerde çalışma havuzuna katılır. Kişisel kartlara öncelik verilir. Günün mevcut beşlisi değişmez.
+- PDF düzeni değişirse sütunlar veya satırlar eksik ya da yanlış ayrılabilir. Liste içinde PDF’yi açıp kontrol edin. Almanca listelerde yerel sözlükte bulunmayan kelimelere kendiniz anlam ekleyebilirsiniz. İngilizce anlam, Türkçe karşılık yoksa varsayılan olarak gösterilir.
+
+Oyunlar → Synonyme & Deyimler içinde **Tümünü gör** ile seçili seviyedeki ifadeleri arayabilir, örnekleri dinleyebilirsiniz. Bu içerik uygulamayla birlikte gelir. Seviyeler öğrenme amaçlı yaklaşık gruplardır. Yakın anlamlar her bağlamda birbirinin yerine geçmez.
+
 ## İki kişi için başlangıç
 
 1. **B2 → telc Deutsch** yolunda kurs iptali, mahalle trafiği ve spor kulübü üyeliği çalışılır.
@@ -210,3 +221,9 @@ Metin cihazda, ilgili baskının sayfa düzeni ve PDF metin katmanından oluştu
 Her bölümü elle başlatın. Sayaç uygulamadan çıkıldığında da işler. Süre bitiminde o bölüm kilitlenir. MP3 ekliyse dinleme başladığında oynatılır. Dinleme sırasında uygulamayı ön planda tutun. Başka bir ekrana geçmek kaydın bir kısmını kaçırmanıza yol açabilir. Cevap kâğıdında numaraya dokunup şıkkı seçin. Tekrar aynı şıkkı seçmek yanıtı siler. Bütün bölümler teslim edilince hatalar ve boşlar gösterilir. Yazma ve konuşma için kitapçıktaki ölçütler gerekir. Uygulama resmî geçme sonucu vermez.
 
 Diğer sürümlerde serbest deneme, geçen süre, sayfa seçimi, notlar ve isteğe bağlı ses kaydı bulunur. DTB B2 ve telc Deutsch B2+ Beruf ayrı sınavlardır. PDF ve MP3’ler dağıtıma dahil değildir.
+
+### PDF içe aktarma kontrolü (macOS)
+
+Özgün adlarıyla on kaynak PDF’yi aynı klasöre kaydettikten sonra örneğin
+`MITKARTE_PDFS="$HOME/Downloads" swift test --filter WordListTests.testPublisherFiles`
+komutuyla PDFKit üzerinden her kaynağın satır ve çeviri sayısını denetleyebilirsiniz. Bu kontrol, kelime ve anlam eşleşmelerinin elle incelenmesinin yerini tutmaz.

@@ -6,10 +6,12 @@ struct CardLookup {
   let ready: Card?
   private let generated: Card?
 
-  init(_ word: String, approved: Card? = nil, generated: Card? = nil) {
+  init(
+    _ word: String, approved: Card? = nil, generated: Card? = nil, vocabulary: WordCollection? = nil
+  ) {
     input = Lexicon.clean(word)
     self.generated = generated
-    let canonical = Lexicon.canonical(input)
+    let canonical = Lexicon.canonical(input) ?? vocabulary?.lookup(input)
     if let approved, approved.word == input || approved.id == canonical?.id {
       ready = approved
     } else {

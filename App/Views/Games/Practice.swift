@@ -9,7 +9,8 @@ struct Practice: View {
   @State private var initialized = false
   @State private var customLevel: Level?
   private var level: Level { customLevel ?? store.track?.level ?? .A1 }
-  @State private var idiomsOnly = true
+  private enum Grouping { case expressions, synonyms, deck }
+  @State private var grouping = Grouping.expressions
   var pool: [Card] {
     switch mode {
     case .deck: return store.cards.filter(\.isVerb)
@@ -18,7 +19,8 @@ struct Practice: View {
     case .article: return store.cards.filter { $0.article != nil }
     case .chunks: return store.cards.filter { $0.chunks.contains("-") }
     case .synonym:
-      return idiomsOnly ? IllustratedIdiom.cards(for: level) : store.cards.filter { !$0.de.isEmpty }
+      if grouping == .deck { return store.cards.filter { !$0.de.isEmpty } }
+      return ExpressionDeck.cards(for: level, idioms: grouping == .expressions)
     default: return store.cards
     }
   }
@@ -26,14 +28,22 @@ struct Practice: View {
   var body: some View {
     Page {
       if mode == .synonym {
-        Picker("Çalışma türü", selection: $idiomsOnly) {
-          Text("Resimli deyimler").tag(true)
-          Text("Eş anlamlılar").tag(false)
-        }.pickerStyle(.segmented).onChange(of: idiomsOnly) { _, _ in restart() }
-        if idiomsOnly {
+        Picker("Çalışma türü", selection: $grouping) {
+          Text("Deyimler ve kalıplar").tag(Grouping.expressions)
+          Text("Eş anlamlılar").tag(Grouping.synonyms)
+          Text("Destem").tag(Grouping.deck)
+        }.pickerStyle(.segmented).onChange(of: grouping) { _, _ in restart() }
+        if grouping != .deck {
           Picker("Seviye", selection: Binding(get: { level }, set: { customLevel = $0 })) {
             ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
           }.pickerStyle(.segmented).onChange(of: level) { _, _ in restart() }
+          NavigationLink {
+            ExpressionLibrary(cards: pool)
+          } label: {
+            Label(L("Tümünü gör · {0}", pool.count), systemImage: "list.bullet")
+          }
+          Text("Seviyeler yaklaşık. Yakın anlamlar bağlama göre değişebilir.").font(.footnote)
+            .foregroundStyle(.secondary)
         }
       }
       if let card = round.queue.first {
@@ -55,7 +65,9 @@ struct Practice: View {
             }
           }.cardStack()
         } else {
-          Quiz(card: card, mode: mode, options: store.cards) { ok in finish(card, ok) }.id(
+          Quiz(card: card, mode: mode, options: mode == .synonym ? pool : store.cards) { ok in
+            finish(card, ok)
+          }.id(
             run.uuidString + card.id)
         }
       } else {
@@ -132,11 +144,7 @@ struct Quiz: View {
       }
       return
     }
-    let idiom = IllustratedIdiom.find(card)
-    let deck =
-      mode == .synonym && idiom != nil
-      ? IllustratedIdiom.cards(for: card.assignedLevel ?? .A1) : options
-    let candidates = deck.map { option in
+    let candidates = options.map { option in
       mode == .synonym
         ? option.de : (mode == .daily || mode == .errors ? option.word : option.meaning(lang))
     }
@@ -158,7 +166,7 @@ struct Quiz: View {
           systemImage: correct ? "checkmark.circle.fill" : "xmark.circle")
         Text(answer).font(.headline)
         if mode == .synonym && lang != "DE" { Text(card.meaning(lang)).foregroundStyle(.secondary) }
-        if !correct && IllustratedIdiom.find(card) == nil {
+        if !correct && mode != .synonym && IllustratedIdiom.find(card) == nil {
           DisclosureGroup("Röntgeni aç") {
             Text(card.word).bold()
             Text(card.forms)
@@ -181,7 +189,9 @@ struct Quiz: View {
           }
         }
         Button("Almanca dinle") { store.say(card.word) }
-        if IllustratedIdiom.find(card) != nil { Button("Örneği dinle") { store.say(card.example) } }
+        if mode == .synonym && !card.example.isEmpty {
+          Button("Örneği dinle") { store.say(card.example) }
+        }
         Button("Devam") { next(correct) }.primaryAction()
       } else if (mode == .daily || mode == .errors) && !showChoices {
         Text("Önce ipucu olmadan Almancasını hatırla. İsimlerde artikeli de yaz.").font(
@@ -284,5 +294,46 @@ struct Spinner: View {
     var seen = Set<String>()
     cards = Array(
       store.cards.shuffled().filter { seen.insert($0.bare.lowercased()).inserted }.prefix(8))
+  }
+}
+
+private struct ExpressionLibrary: View {
+  let cards: [Card]
+  @State private var query = ""
+  @AppStorage("translation") private var language = "TR"
+  @EnvironmentObject private var store: StudyStore
+
+  var body: some View {
+    List(
+      cards.filter { card in
+        query.isEmpty
+          || [card.word, card.de, card.tr, card.en, card.example].contains {
+            $0.localizedCaseInsensitiveContains(query)
+          }
+      }
+    ) { card in
+      VStack(alignment: .leading, spacing: 8) {
+        HStack {
+          Text(card.word).font(.headline)
+          Spacer()
+          Button {
+            store.say(card.word)
+          } label: {
+            Image(systemName: "speaker.wave.2")
+          }
+          .buttonStyle(.borderless).accessibilityLabel("Almanca dinle")
+        }
+        Text(card.de).foregroundStyle(.indigo)
+        if language != "DE" { Text(card.meaning(language)).foregroundStyle(.secondary) }
+        if !card.example.isEmpty {
+          Button {
+            store.say(card.example)
+          } label: {
+            Label(card.example, systemImage: "play.circle")
+          }
+          .buttonStyle(.borderless)
+        }
+      }.padding(.vertical, 6)
+    }.searchable(text: $query).navigationTitle("Deyimler ve eş anlamlılar")
   }
 }

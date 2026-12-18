@@ -17273,6 +17273,259 @@
           }
         }
       }
+    },
+    "Kelime listeleri": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelime listeleri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vocabulary lists"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wortschatzlisten"
+          }
+        }
+      }
+    },
+    "Tüm listeleri indir": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm listeleri indir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Download all lists"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Listen herunterladen"
+          }
+        }
+      }
+    },
+    "Dosyalar’dan PDF seç": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dosyalar’dan PDF seç"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select PDFs from Files"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDFs aus Dateien auswählen"
+          }
+        }
+      }
+    },
+    "PDF adını değiştirmeden seç.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "PDF adını değiştirmeden seç."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Select the PDF with its original filename."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wähle die PDF mit ihrem ursprünglichen Dateinamen aus."
+          }
+        }
+      }
+    },
+    "Listeler bu cihazda saklanır. Kaynak dilindeki anlamı olan kartlar seviyene göre desteye katılır. Eksik anlamları kendin ekleyebilirsin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Listeler bu cihazda saklanır. Kaynak dilindeki anlamı olan kartlar seviyene göre desteye katılır. Eksik anlamları kendin ekleyebilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lists stay on this device. Cards with meanings in the source language join your deck according to your level. You can fill in missing meanings."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Listen bleiben auf diesem Gerät. Karten mit einer Bedeutung in der Ausgangssprache kommen je nach Niveau in deinen Stapel. Fehlende Bedeutungen kannst du ergänzen."
+          }
+        }
+      }
+    },
+    "Aktarılamadı. Kaynak PDF’yi aç": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktarılamadı. Kaynak PDF’yi aç"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import failed. Open the source PDF"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import fehlgeschlagen. Original-PDF öffnen"
+          }
+        }
+      }
+    },
+    "Deyimler ve kalıplar": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deyimler ve kalıplar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expressions"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redewendungen"
+          }
+        }
+      }
+    },
+    "Destem": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Destem"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My deck"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mein Stapel"
+          }
+        }
+      }
+    },
+    "Tümünü gör · {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tümünü gör · {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "See all · {0}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle anzeigen · {0}"
+          }
+        }
+      }
+    },
+    "Seviyeler yaklaşık. Yakın anlamlar bağlama göre değişebilir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler yaklaşık. Yakın anlamlar bağlama göre değişebilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Levels are approximate. Similar meanings depend on context."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Niveaus sind Richtwerte. Ähnliche Bedeutungen hängen vom Kontext ab."
+          }
+        }
+      }
+    },
+    "Deyimler ve eş anlamlılar": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deyimler ve eş anlamlılar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Expressions and synonyms"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Redewendungen und Synonyme"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

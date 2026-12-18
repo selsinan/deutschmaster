@@ -56,7 +56,15 @@ final class StudyStore: ObservableObject {
       morningTurn = nil
     }
   }
-  var cards: [Card] { track.map { Lexicon.pool($0, personal: book.personal) } ?? [] }
+  @Published var vocabulary = WordCollection()
+  func loadVocabulary() async {
+    vocabulary = await Task.detached { WordListFiles.shared.read() }.value
+  }
+  var cards: [Card] {
+    guard let track else { return [] }
+    let base = Lexicon.pool(track, personal: book.personal)
+    return base + vocabulary.pool(for: track.level, excluding: base)
+  }
   var today: [Card] {
     let available = cards
     return book.drop.compactMap { id in
