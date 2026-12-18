@@ -20,8 +20,21 @@ final class StudyStore: ObservableObject {
   @Published var friends: [Friendship] = []
   @Published var mail: [Message] = []
   var api = Cloud()
+  @Published var starting = true
+  @Published var recoveryLink: Cloud?
+  @Published var linkBusy = false
+  @Published var cloudEnabled = false
+  @Published var syncing = false
+  @Published var conflict = false
+  @Published var syncNote = ""
+  @Published var canImport = false
+  var scheduled: Task<Void, Never>?
+  var syncingAgain = false
+  var applying = false
+  var readingExam = false
+  var generation = UUID()
   private let voice = AVSpeechSynthesizer()
-  private var owner: String { person?.id.uuidString ?? "guest" }
+  var owner: String { person?.id.uuidString ?? "guest" }
   private var key: String { owner + "/" + (track?.key ?? "") }
   @Published var morningTurn: DailyChat?
   @Published private(set) var morningPace: Energy?
@@ -68,6 +81,12 @@ final class StudyStore: ObservableObject {
     UserDefaults.standard.set(true, forKey: "introFinished")
     UserDefaults.standard.set(account == nil, forKey: "resumeGuest")
     active = true
+    if person != nil {
+      cloudEnabled = UserDefaults.standard.bool(forKey: owner + "/cloud")
+      canImport =
+        !UserDefaults.standard.bool(forKey: owner + "/imported")
+        && (try? StudyArchive.read("guest").empty) == false
+    }
     if let data = UserDefaults.standard.data(forKey: owner),
       let saved = try? JSONDecoder().decode(Track.self, from: data)
     {
@@ -88,8 +107,21 @@ final class StudyStore: ObservableObject {
     } catch { react(.sleepy, error.localizedDescription) }
   }
   func logout() {
-    let old = api
-    if old.token != nil { Task { _ = try? await old.call("auth/v1/logout", "POST") } }
+    generation = UUID()
+    scheduled?.cancel()
+    cloudEnabled = false
+    syncing = false
+    syncingAgain = false
+    conflict = false
+    syncNote = ""
+    readingExam = false
+    canImport = false
+    recoveryLink = nil
+    AccountVault.remove("login")
+    AccountVault.remove("email")
+    if let token = api.lease?.close() {
+      Task { _ = try? await Cloud(token: token).call("auth/v1/logout?scope=local", "POST") }
+    }
     voice.stopSpeaking(at: .immediate)
     UserDefaults.standard.set(false, forKey: "resumeGuest")
     morningPace = nil
@@ -124,6 +156,7 @@ final class StudyStore: ObservableObject {
   private func persist() {
     if track != nil, let data = try? JSONEncoder().encode(book) {
       UserDefaults.standard.set(data, forKey: key)
+      if !applying { scheduleCloud() }
     }
   }
   func save(_ source: Card) {

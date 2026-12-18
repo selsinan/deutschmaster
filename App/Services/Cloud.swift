@@ -21,6 +21,8 @@ struct Message: Decodable, Identifiable {
 }
 struct Session: Decodable {
   let access_token: String
+  let refresh_token: String?
+  let expires_in: Double?
   struct User: Decodable {
     let id: UUID
     let email_confirmed_at: String?
@@ -34,6 +36,13 @@ struct Notice: LocalizedError {
 
 struct Cloud {
   var token: String?
+  var lease: SessionLease?
+
+  static func rotate(_ refresh: String) async throws -> Session {
+    let data = try await Cloud().call(
+      "auth/v1/token?grant_type=refresh_token", "POST", ["refresh_token": refresh])
+    return try confirmedSession(data)
+  }
   func call(_ route: String, _ method: String = "GET", _ body: [String: Any]? = nil) async throws
     -> Data
   {
@@ -47,13 +56,26 @@ struct Cloud {
     var request = URLRequest(url: url)
     request.httpMethod = method
     request.setValue(key, forHTTPHeaderField: "apikey")
-    if let token { request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization") }
+    let bearer = try await lease?.validToken() ?? token
+    if let token = bearer {
+      request.setValue("Bearer " + token, forHTTPHeaderField: "Authorization")
+    }
     if let body {
       request.httpBody = try JSONSerialization.data(withJSONObject: body)
       request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     }
-    let (data, response) = try await URLSession.shared.data(for: request)
+    request.cachePolicy = .reloadIgnoringLocalCacheData
+    var (data, response) = try await URLSession.shared.data(for: request)
+    if (response as? HTTPURLResponse)?.statusCode == 401, let lease {
+      let renewed = try await lease.validToken(rejected: bearer)
+      request.setValue("Bearer " + renewed, forHTTPHeaderField: "Authorization")
+      (data, response) = try await URLSession.shared.data(for: request)
+    }
     guard let http = response as? HTTPURLResponse else { throw Notice("Sunucuya ulaşılamadı.") }
+    if route == "auth/v1/token?grant_type=refresh_token", [400, 401, 403].contains(http.statusCode)
+    {
+      throw SessionFailure.expired
+    }
     if http.statusCode >= 400,
       let problem = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
       let code = problem["code"] as? String
@@ -85,7 +107,7 @@ struct Cloud {
     guard Validation.email(email, confirm: email) else {
       throw Notice("Geçerli ve eşleşen bir e-posta adresi girin.")
     }
-    _ = try await call("auth/v1/recover", "POST", ["email": email])
+    try await EmailLink.request("auth/v1/recover", body: ["email": email], recovery: true)
   }
   func verifyRecovery(_ email: String, code: String) async throws -> Cloud {
     guard Validation.code(code) else { throw Notice("Altı haneli kodu girin.") }
@@ -101,8 +123,9 @@ struct Cloud {
   }
 
   func register(_ nick: String, _ email: String, _ password: String) async throws {
-    _ = try await call(
-      "auth/v1/signup", "POST", ["email": email, "password": password, "data": ["nick": nick]])
+    try await EmailLink.request(
+      "auth/v1/signup", body: ["email": email, "password": password, "data": ["nick": nick]],
+      recovery: false)
   }
   static func confirmedSession(_ data: Data) throws -> Session {
     let session = try JSONDecoder().decode(Session.self, from: data)
@@ -113,8 +136,8 @@ struct Cloud {
     }
     return session
   }
-  func authenticate(_ nick: String, _ email: String, _ password: String, code: String?) async throws
-    -> (Cloud, Person)
+  func authenticate(_ email: String, _ password: String, code: String?) async throws
+    -> (Session, Person)
   {
     let data: Data
     if let code {
@@ -125,11 +148,17 @@ struct Cloud {
       data = try await call(
         "auth/v1/token?grant_type=password", "POST", ["email": email, "password": password])
     }
-    let session = try Self.confirmedSession(data)
+    return try await Self.account(data)
+  }
+  static func account(_ data: Data) async throws -> (Session, Person) {
+    let session = try confirmedSession(data)
     let api = Cloud(token: session.access_token)
-    let person = try await api.find(nick)
-    guard person.id == session.user.id else { throw Notice("Kullanıcı adı eşleşmiyor.") }
-    return (api, person)
+    let rows = try await api.call(
+      "rest/v1/profiles?select=id,nick&id=eq." + session.user.id.uuidString)
+    guard let person = try JSONDecoder().decode([Person].self, from: rows).first,
+      person.id == session.user.id
+    else { throw Notice("Kullanıcı bulunamadı.") }
+    return (session, person)
   }
   func find(_ name: String) async throws -> Person {
     guard Validation.nickname(name) else { throw Notice("Kullanıcı adını kontrol edin.") }

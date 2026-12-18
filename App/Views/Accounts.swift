@@ -23,7 +23,9 @@ struct AccountView: View {
         VStack(alignment: .leading, spacing: 14) {
           if verifying {
             Text("E-postanı kontrol et").font(.title2.bold())
-            Text(L("{0} adresine gönderilen altı haneli kodu gir.", email))
+            Text(verbatim: email)
+            Text("E-postada bağlantı varsa bu telefonda aç. Kod geldiyse aşağıya gir.").font(
+              .footnote)
             TextField("Doğrulama kodu", text: $code).keyboardType(.numberPad).textContentType(
               .oneTimeCode)
             Button("Geri dön") {
@@ -35,25 +37,19 @@ struct AccountView: View {
               Text("Giriş").tag(false)
               Text("Kayıt").tag(true)
             }.pickerStyle(.segmented).onChange(of: signup) { _, _ in problem = "" }
-            TextField("Kullanıcı adı", text: $nick).textContentType(.username)
+            if signup { TextField("Kullanıcı adı", text: $nick).textContentType(.username) }
             TextField("E-posta", text: $email).keyboardType(.emailAddress).textContentType(
               .emailAddress)
             if signup { TextField("E-posta tekrar", text: $confirm).keyboardType(.emailAddress) }
             PasswordInput(password: $password, new: signup)
             if !signup {
               Button("Parolamı unuttum") { reset = true }
-                .sheet(isPresented: $reset) {
-                  PasswordReset(email: $email) {
-                    password = ""
-                    problem = ""
-                    store.react(.happy, "Parola yenilendi. Yeniden giriş yap.")
-                  }
-                }
+
             }
           }
           if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
           if busy { ProgressView() }
-          Button(verifying ? L("Doğrula") : signup ? L("Kod gönder") : L("Giriş yap")) {
+          Button(verifying ? L("Doğrula") : signup ? L("E-posta gönder") : L("Giriş yap")) {
             busy = true
             Task { await submit() }
           }.primaryAction()
@@ -62,7 +58,20 @@ struct AccountView: View {
         Button("Çevrimdışı çalış") { store.enter() }
         Text("Misafir çalışmaları bu cihazda saklanır. Arkadaşlarla paylaşım için hesap gerekir.")
           .font(.footnote).foregroundStyle(.secondary)
-      }.disabled(busy)
+      }.disabled(busy || store.linkBusy)
+    }
+    .onChange(of: store.recoveryLink != nil, initial: true) { _, present in
+      if present { reset = true }
+    }
+    .sheet(isPresented: $reset, onDismiss: { store.recoveryLink = nil }) {
+      PasswordReset(email: $email) {
+        verifying = false
+        signup = false
+        code = ""
+        password = ""
+        problem = ""
+        store.react(.happy, "Parola yenilendi. Yeniden giriş yap.")
+      }
     }
   }
   private func submit() async {
@@ -72,7 +81,7 @@ struct AccountView: View {
       nick = Validation.accountField(nick)
       email = Validation.accountField(email)
       confirm = Validation.accountField(confirm)
-      guard Validation.nickname(nick) else {
+      guard !signup || Validation.nickname(nick) else {
         throw Notice("3–24 karakter kullanın (a–z, 0–9 veya _).")
       }
       guard Validation.email(email, confirm: signup ? confirm : email) else {
@@ -86,8 +95,8 @@ struct AccountView: View {
         store.react(.playful, "E-posta kutunu kontrol et.")
       } else {
         let account = try await Cloud().authenticate(
-          nick, email, password, code: verifying ? code : nil)
-        store.enter(account)
+          email, password, code: verifying ? code : nil)
+        try store.signIn(account)
       }
     } catch {
       problem = error.localizedDescription
@@ -126,6 +135,7 @@ private struct PasswordInput: View {
 }
 
 private struct PasswordReset: View {
+  @EnvironmentObject private var store: StudyStore
   @Environment(\.dismiss) private var dismiss
   @Binding var email: String
   @State private var password = ""
@@ -138,17 +148,22 @@ private struct PasswordReset: View {
   var body: some View {
     NavigationStack {
       Form {
-        TextField("E-posta", text: $email).keyboardType(.emailAddress).textContentType(
-          .emailAddress
-        ).disabled(sent)
+        if store.recoveryLink == nil {
+          TextField("E-posta", text: $email).keyboardType(.emailAddress).textContentType(
+            .emailAddress
+          ).disabled(sent)
+        }
         if sent {
           if recovery == nil {
             Text("E-postanı kontrol et")
+            Text("E-postada bağlantı varsa bu telefonda aç. Kod geldiyse aşağıya gir.").font(
+              .footnote)
             TextField("Doğrulama kodu", text: $code).keyboardType(.numberPad).textContentType(
               .oneTimeCode)
           }
           PasswordInput(password: $password, new: true)
           Button("Geri dön") {
+            store.recoveryLink = nil
             sent = false
             recovery = nil
             errorText = ""
@@ -158,11 +173,18 @@ private struct PasswordReset: View {
         }
         if !errorText.isEmpty { Text(errorText).foregroundStyle(.red) }
         if busy { ProgressView() }
-        Button(sent ? L("Parolayı yenile") : L("Kod gönder")) {
+        Button(sent ? L("Parolayı yenile") : L("E-posta gönder")) {
           busy = true
           Task { await submit() }
         }
       }.disabled(busy).interactiveDismissDisabled(busy)
+        .onChange(of: store.recoveryLink != nil, initial: true) { _, present in
+          if present {
+            recovery = store.recoveryLink
+            sent = true
+            errorText = ""
+          }
+        }
         .autocorrectionDisabled().textInputAutocapitalization(.never)
         .navigationTitle("Parolamı unuttum")
         .toolbar { Button("İptal") { dismiss() }.disabled(busy) }
@@ -181,6 +203,7 @@ private struct PasswordReset: View {
         if recovery == nil { recovery = try await Cloud().verifyRecovery(email, code: code) }
         guard let recovery else { return }
         try await recovery.changePassword(password)
+        AccountVault.remove("email")
         onSuccess()
         dismiss()
       }

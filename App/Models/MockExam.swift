@@ -170,7 +170,7 @@ enum MockExam: String, CaseIterable {
   var maximum: Double { groups.reduce(0) { $0 + $1.weight * Double($1.range.count) } }
 }
 
-struct MockAttempt: Codable {
+struct MockAttempt: Codable, Equatable {
   var index = 0
   var deadline: Date?
   var answers: [Int: String] = [:]

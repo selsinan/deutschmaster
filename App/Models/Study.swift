@@ -203,7 +203,7 @@ enum Lexicon {
   }
 }
 
-struct ProgressBook: Codable {
+struct ProgressBook: Codable, Equatable {
   var personal: [Card] = []
   var missed: [String: Card] = [:]
   var reviews: [String: Review] = [:]

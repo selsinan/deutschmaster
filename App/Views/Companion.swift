@@ -290,6 +290,7 @@ struct ProfileView: View {
           }
         }
       }
+      if store.person != nil { CloudSettings() }
       ReviewBackupSection(track: track)
       Section("Destek") {
         Text("Test sürümü ücretsizdir. Otomatik ödeme yoktur.")

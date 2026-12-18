@@ -10,7 +10,9 @@ struct DeutschMaster: App {
   var body: some Scene {
     WindowGroup {
       Group {
-        if !languageChosen {
+        if store.starting {
+          ProgressView()
+        } else if !languageChosen {
           LanguageStart()
         } else if !store.active {
           Start()
@@ -22,12 +24,20 @@ struct DeutschMaster: App {
       }
       .modifier(Reactions())
       .environment(\.locale, Locale(identifier: language.lowercased()))
-      .task { weather.refresh() }
+      .task {
+        store.restoreLogin()
+        weather.refresh()
+      }
+      .onOpenURL { url in
+        store.restoreLogin()
+        Task { await store.receive(url) }
+      }
       .task(id: language) { await DictionaryIndex.update(language: language) }
       .environmentObject(store).environmentObject(weather)
       .onChange(of: phase) { _, next in
         if next == .active {
           store.refresh()
+          store.scheduleCloud()
           weather.refresh()
         }
       }

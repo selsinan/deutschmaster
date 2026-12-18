@@ -111,6 +111,7 @@ struct TimedMock: View {
         }
       }
       .onAppear {
+        store.readingExam = true
         if document == nil {
           guard let pdf = PDFDocument(url: paper.pdf), pdf.pageCount >= exam.answerPage else {
             problem = "Kitapçık açılamadı. PDF’i yeniden ekle."
@@ -139,10 +140,14 @@ struct TimedMock: View {
           player.stop()
         }
       }
-      .onDisappear { player.stop() }
+      .onDisappear {
+        player.stop()
+        store.endExam()
+      }
   }
   func save() {
     UserDefaults.standard.set(try? JSONEncoder().encode(attempt), forKey: key)
+    store.scheduleCloud()
   }
   func updateTime() {
     now = Date()

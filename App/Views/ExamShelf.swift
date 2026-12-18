@@ -249,6 +249,7 @@ struct PaperReader: View {
       TextField("Cevaplarım ve notlarım", text: $notes, axis: .vertical).lineLimit(5...30).panel()
     }.navigationTitle("Serbest deneme").navigationBarTitleDisplayMode(.inline)
       .task {
+        store.readingExam = true
         notes = UserDefaults.standard.string(forKey: key) ?? ""
         tracks = paper.tracks
         document = PDFDocument(url: paper.pdf)
@@ -258,7 +259,10 @@ struct PaperReader: View {
             problem = error.localizedDescription
           }
         }
-      }.onChange(of: notes) { _, value in UserDefaults.standard.set(value, forKey: key) }
+      }.onDisappear { store.endExam() }.onChange(of: notes) { _, value in
+        UserDefaults.standard.set(value, forKey: key)
+        store.scheduleCloud()
+      }
       .onDisappear { player?.stop() }
   }
 }

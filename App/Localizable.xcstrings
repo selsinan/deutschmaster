@@ -16629,6 +16629,489 @@
           }
         }
       }
+    },
+    "E-posta gönder": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-posta gönder"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Send email"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-Mail senden"
+          }
+        }
+      }
+    },
+    "E-postada bağlantı varsa bu telefonda aç. Kod geldiyse aşağıya gir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-postada bağlantı varsa bu telefonda aç. Kod geldiyse aşağıya gir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open the email link on this phone. If you received a code, enter it below."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Öffne den Link aus der E-Mail auf diesem Handy. Falls du einen Code erhalten hast, gib ihn unten ein."
+          }
+        }
+      }
+    },
+    "Anahtar Zinciri açılamadı. Telefonun kilidini açıp tekrar dene.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anahtar Zinciri açılamadı. Telefonun kilidini açıp tekrar dene."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to access Keychain. Unlock your phone and try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kein Zugriff auf den Schlüsselbund. Entsperre dein Handy und versuche es erneut."
+          }
+        }
+      }
+    },
+    "Bağlantı açılamadı. Doğruladıysan giriş yap veya yeni e-posta iste.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantı açılamadı. Doğruladıysan giriş yap veya yeni e-posta iste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t open the link. If you’ve confirmed your address, sign in. Otherwise request another email."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Der Link konnte nicht geöffnet werden. Melde dich nach der Bestätigung an oder fordere eine neue E-Mail an."
+          }
+        }
+      }
+    },
+    "Tüm cihazlardan çıkış yap": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tüm cihazlardan çıkış yap"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sign out on all devices"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf allen Geräten abmelden"
+          }
+        }
+      }
+    },
+    "Bulut eşitlemesi": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulut eşitlemesi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud sync"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud-Synchronisierung"
+          }
+        }
+      }
+    },
+    "Çakışmaları çöz": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çakışmaları çöz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resolve conflicts"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konflikte lösen"
+          }
+        }
+      }
+    },
+    "Aynı kayıt iki yerde düzenlenmiş. Tüm çakışmalarda hangi sürüm kalsın?": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aynı kayıt iki yerde düzenlenmiş. Tüm çakışmalarda hangi sürüm kalsın?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The same item was edited in two places. Which version should we keep for all conflicts?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derselbe Eintrag wurde zweimal bearbeitet. Welche Version möchtest du bei allen Konflikten behalten?"
+          }
+        }
+      }
+    },
+    "Bu cihaz": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihaz"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This device"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieses Gerät"
+          }
+        }
+      }
+    },
+    "Bulut": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulut"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloud"
+          }
+        }
+      }
+    },
+    "Şimdi eşitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdi eşitle"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync now"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jetzt synchronisieren"
+          }
+        }
+      }
+    },
+    "Misafir çalışmalarını aktar": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir çalışmalarını aktar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Import guest progress"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastfortschritt übernehmen"
+          }
+        }
+      }
+    },
+    "Bu cihazdaki tüm misafir çalışmalarını hesabına kopyala? Çakışmalarda hesap sürümü korunur.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu cihazdaki tüm misafir çalışmalarını hesabına kopyala? Çakışmalarda hesap sürümü korunur."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy all guest progress on this device to your account? Your account version wins any conflicts."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle Gastfortschritte dieses Geräts in dein Konto kopieren? Bei Konflikten bleibt die Kontoversion erhalten."
+          }
+        }
+      }
+    },
+    "Kopyala": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopyala"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kopieren"
+          }
+        }
+      }
+    },
+    "Açınca tüm rotalardaki kartlar, ilerleme, deneme yanıtları, yazı ve diyaloglar Supabase’e kaydedilir. Fotoğraf, PDF ve ses cihazda kalır. Kapatmak bulut kopyasını silmez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açınca tüm rotalardaki kartlar, ilerleme, deneme yanıtları, yazı ve diyaloglar Supabase’e kaydedilir. Fotoğraf, PDF ve ses cihazda kalır. Kapatmak bulut kopyasını silmez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When enabled, cards, progress, practice exam answers, writing and dialogues for all tracks are saved to Supabase. Photos, PDFs and audio stay on your device. Turning sync off keeps the cloud copy."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei Aktivierung werden Karten, Fortschritte, Prüfungsantworten, Texte und Dialoge aller Lernwege bei Supabase gespeichert. Fotos, PDFs und Audio bleiben auf dem Gerät. Beim Ausschalten bleibt die Cloud-Kopie erhalten."
+          }
+        }
+      }
+    },
+    "Misafir çalışmaları kopyalandı.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir çalışmaları kopyalandı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest progress copied."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gastfortschritt kopiert."
+          }
+        }
+      }
+    },
+    "Veriler okunamadı. Yerel kayıtları kontrol et.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Veriler okunamadı. Yerel kayıtları kontrol et."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t read data. Check your local records."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daten nicht lesbar. Prüfe deine lokalen Einträge."
+          }
+        }
+      }
+    },
+    "Eşitlendi": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşitlendi"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synced"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisiert"
+          }
+        }
+      }
+    },
+    "İki cihazda da değişiklik var.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki cihazda da değişiklik var."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Changes on both devices."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Änderungen auf beiden Geräten."
+          }
+        }
+      }
+    },
+    "Bulut kaydı 4 MB sınırını aştı.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bulut kaydı 4 MB sınırını aştı."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The cloud backup exceeds the 4 MB limit."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die Cloud-Kopie überschreitet das Limit von 4 MB."
+          }
+        }
+      }
+    },
+    "Eşitleme bekliyor. Bağlantıyı ve Supabase kurulumunu kontrol et.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eşitleme bekliyor. Bağlantıyı ve Supabase kurulumunu kontrol et."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sync pending. Check your connection and Supabase setup."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Synchronisierung ausstehend. Prüfe die Verbindung und die Supabase-Konfiguration."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

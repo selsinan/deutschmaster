@@ -10,7 +10,7 @@ struct Start: View {
   var body: some View {
     if finished && UserDefaults.standard.bool(forKey: "resumeGuest") {
       ProgressView().onAppear { store.enter() }
-    } else if login || finished {
+    } else if login || finished || store.recoveryLink != nil {
       AccountView()
     } else {
       NavigationStack {

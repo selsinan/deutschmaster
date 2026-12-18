@@ -8,7 +8,7 @@ enum Recall: Int, CaseIterable {
 
 /// FSRS-5 default weights, target retention 90%, without random interval fuzz.
 /// Keep the old fields and make memory state optional for pre-MitKarte saves.
-struct Review: Codable {
+struct Review: Codable, Equatable {
   var stage = 0
   var due = Date.distantPast
   var stability: Double?
@@ -69,7 +69,7 @@ struct Review: Codable {
   }
 }
 
-struct RuleReview: Codable {
+struct RuleReview: Codable, Equatable {
   var index = 0
   var due: Date
   var variant: Int
