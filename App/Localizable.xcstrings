@@ -27899,6 +27899,236 @@
           }
         }
       }
+    },
+    "Şehrim · {0}": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şehrim · {0}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My city · {0}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meine Stadt · {0}"
+          }
+        }
+      }
+    },
+    "Yalnızca RSS başlıklarından telifsiz tek sayfa özet hazırlanır. Haber metinleri saklanmaz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca RSS başlıklarından telifsiz tek sayfa özet hazırlanır. Haber metinleri saklanmaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A copyright-safe single-page overview is built from RSS headlines only. Article text is never stored."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein urheberrechtskonformer Ein-Seiten-Überblick entsteht nur aus RSS-Schlagzeilen. Artikeltexte werden nicht gespeichert."
+          }
+        }
+      }
+    },
+    "Bugünün kelimeleri": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünün kelimeleri"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Words in today’s news"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wörter aus den Nachrichten"
+          }
+        }
+      }
+    },
+    "Kaynaklar": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaynaklar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sources"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quellen"
+          }
+        }
+      }
+    },
+    "Hava durumunda şehir seçtiğinde bölgen otomatik ayarlanır.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumunda şehir seçtiğinde bölgen otomatik ayarlanır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choosing a city in Weather sets your region automatically."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wenn du beim Wetter eine Stadt wählst, wird deine Region automatisch eingestellt."
+          }
+        }
+      }
+    },
+    "Hangi şehirdesin?": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hangi şehirdesin?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Which city are you in?"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In welcher Stadt bist du?"
+          }
+        }
+      }
+    },
+    "Şimdilik geç": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şimdilik geç"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip for now"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vorerst überspringen"
+          }
+        }
+      }
+    },
+    "Sınavı değiştir": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sınavı değiştir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Change exam"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prüfung ändern"
+          }
+        }
+      }
+    },
+    "İsteğe bağlı. Lumi’nin kıyafeti ve Nachrichten bölgesi için kullanılır. GPS kullanılmaz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlı. Lumi’nin kıyafeti ve Nachrichten bölgesi için kullanılır. GPS kullanılmaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Used for Lumi’s outfit and your Nachrichten region. GPS is not used."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Optional. Wird für Lumis Outfit und deine Nachrichten-Region verwendet. Kein GPS."
+          }
+        }
+      }
+    },
+    "03   /   Şehir": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "03   /   Şehir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "03   /   City"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "03   /   Stadt"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

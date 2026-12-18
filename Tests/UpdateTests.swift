@@ -98,12 +98,38 @@ final class UpdateTests: XCTestCase {
     let regional = try XCTUnwrap(GermanFeed.url(region: "Baden-Württemberg"))
     XCTAssertTrue(regional.absoluteString.contains("Baden-W%C3%BCrttemberg"))
     XCTAssertNil(GermanFeed.url(region: "Invalid"))
+    XCTAssertEqual(GermanFeed.region(for: nil), "Deutschland")
+    XCTAssertEqual(
+      GermanFeed.region(
+        for: WeatherPlace(
+          name: "Munich", admin1: "Bavaria", country: "Germany", latitude: 48.13, longitude: 11.58)
+      ), "Bayern")
+    XCTAssertEqual(
+      GermanFeed.region(
+        for: WeatherPlace(
+          name: "Köln", admin1: "Kuzey Ren-Vestfalya", country: "Almanya", latitude: 50.94,
+          longitude: 6.96)), "Nordrhein-Westfalen")
+    XCTAssertEqual(
+      GermanFeed.region(
+        for: WeatherPlace(
+          name: "Berlin", admin1: "Berlin", country: "Deutschland", latitude: 52.52,
+          longitude: 13.40)), "Berlin")
+    XCTAssertEqual(
+      GermanFeed.region(
+        for: WeatherPlace(
+          name: "Berlin", admin1: "New Hampshire", country: "United States", latitude: 44.47,
+          longitude: -71.18)), "Deutschland")
+    XCTAssertEqual(
+      GermanFeed.region(
+        for: WeatherPlace(
+          name: "Istanbul", admin1: "Istanbul", country: "Turkey", latitude: 41.01, longitude: 28.98
+        )), "Deutschland")
   }
 
   func testNewsFeedDiscardsHTMLDuplicatesOldAndForeignLinks() throws {
     let now = Date(timeIntervalSince1970: 1_735_732_800)
     let item = """
-      <item><title><![CDATA[Neue Bahn in Berlin - Zeitung]]></title>
+      <item><title><![CDATA[Neue Bahn und Hoffnung in Berlin - Zeitung]]></title>
       <link>https://news.google.com/rss/articles/abc</link>
       <source url="https://example.org">Zeitung</source>
       <description>Ignored full text</description><pubDate>Wed, 01 Jan 2025 11:52:00 GMT</pubDate></item>
@@ -113,9 +139,13 @@ final class UpdateTests: XCTestCase {
     let items = try GermanFeed.parse(
       Data("<rss><channel>\(item)\(item)\(wrong)\(old)</channel></rss>".utf8), now: now)
     XCTAssertEqual(items.count, 1)
-    XCTAssertEqual(items.first?.title, "Neue Bahn in Berlin")
+    XCTAssertEqual(items.first?.title, "Neue Bahn und Hoffnung in Berlin")
     XCTAssertEqual(items.first?.source, "Zeitung")
-    XCTAssertTrue(GermanFeed.overview(items, region: "Deutschland", level: .B2).contains("Verkehr"))
+    let digest = GermanFeed.overview(items, region: "Deutschland", level: .B2)
+    XCTAssertTrue(digest.contains("Verkehr"))
+    XCTAssertTrue(digest.contains("Zeitung"))
+    XCTAssertFalse(digest.contains("Ignored full text"))
+    XCTAssertTrue(GermanFeed.studyCards(items).contains { $0.word == "die Hoffnung" })
     for source in [wrong, old, "<html></html>", "<!DOCTYPE rss><rss/>", "<rss>"] {
       XCTAssertThrowsError(try GermanFeed.parse(Data(source.utf8), now: now))
     }

@@ -14,8 +14,8 @@
   - Offline daily course generator (`DailyCourse`), `Lesen` evidence drills, `Hören` (70 base dialogues + exam-pace listen limits + 2-voice TTS `DialoguePlayer`), `Schreiben` (`WritingCheck` + optional `LumiAssistant` rubric), and `Sprechen` (142 MiB offline Whisper Base via `whisper.cpp` v1.8.7 + `SFSpeechRecognizer` fallback + `DEBUG` WER comparison tool).
 - **Grammar, News, Weather & System Integrations:**
   - `Röntgen` grammar cards with 1/3/7/14-day error queue and JSON backup/merge (`ReviewBackup`).
-  - Regional Google News RSS reader (`Nachrichten`) with non-persistent WebKit word capture.
-  - Open-Meteo city weather driving `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`).
+  - RSS-only single-page `Nachrichten` digest (`GermanFeed` with 15-min in-memory cache, weather-linked Bundesland defaulting, `Lexicon` headline keyword cards, and direct Safari source links).
+  - Open-Meteo city weather (configurable during first-launch setup or in `Profil`) driving both `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`) and `Nachrichten`'s default region.
   - `Tages-Karte` Home/Lock Screen widget, `Almanca artikel bul` AppIntent/Shortcut, and CoreSpotlight noun indexing.
 - **Mock Exams:** 8-minute built-in B2 mini-mocks + user-imported PDF/MP3 timed reader (`telc Deutsch B2`, `DTB B2`, `telc Deutsch B2+ Beruf` SHA-256 auto-scoring & phone-width text reflow) + `Scripts/import_telc.py` simulator helper.
 - **Supabase Auth, Sync & Social:** Email/password + OTP/PKCE verification, Keychain `SessionLease` rotation, opt-in 3-way `ProgressSync` (4 MiB limit), guest-to-account import, friend requests, card inbox sharing, and account deletion.

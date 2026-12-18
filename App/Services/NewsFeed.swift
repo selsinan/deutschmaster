@@ -21,6 +21,61 @@ enum GermanFeed {
     "Saarland", "Sachsen", "Sachsen-Anhalt", "Schleswig-Holstein", "Thüringen",
   ]
 
+  private static let regionAliases: [String: String] = [
+    "baden-württemberg": "Baden-Württemberg",
+    "baden-wuerttemberg": "Baden-Württemberg",
+    "baden-wurttemberg": "Baden-Württemberg",
+    "bayern": "Bayern",
+    "bavaria": "Bayern",
+    "bavyera": "Bayern",
+    "berlin": "Berlin",
+    "brandenburg": "Brandenburg",
+    "bremen": "Bremen",
+    "hamburg": "Hamburg",
+    "hessen": "Hessen",
+    "hesse": "Hessen",
+    "mecklenburg-vorpommern": "Mecklenburg-Vorpommern",
+    "mecklenburg-western pomerania": "Mecklenburg-Vorpommern",
+    "niedersachsen": "Niedersachsen",
+    "lower saxony": "Niedersachsen",
+    "aşağı saksonya": "Niedersachsen",
+    "asagi saksonya": "Niedersachsen",
+    "nordrhein-westfalen": "Nordrhein-Westfalen",
+    "north rhine-westphalia": "Nordrhein-Westfalen",
+    "kuzey ren-vestfalya": "Nordrhein-Westfalen",
+    "rheinland-pfalz": "Rheinland-Pfalz",
+    "rhineland-palatinate": "Rheinland-Pfalz",
+    "renanya-palatina": "Rheinland-Pfalz",
+    "saarland": "Saarland",
+    "sachsen": "Sachsen",
+    "saxony": "Sachsen",
+    "saksonya": "Sachsen",
+    "sachsen-anhalt": "Sachsen-Anhalt",
+    "saxony-anhalt": "Sachsen-Anhalt",
+    "saksonya-anhalt": "Sachsen-Anhalt",
+    "schleswig-holstein": "Schleswig-Holstein",
+    "thüringen": "Thüringen",
+    "thueringen": "Thüringen",
+    "thuringia": "Thüringen",
+    "türingiya": "Thüringen",
+  ]
+
+  /// Maps a saved German weather city to its matching Bundesland; defaults to Deutschland.
+  static func region(for place: WeatherPlace?) -> String {
+    guard let place else { return "Deutschland" }
+    if let country = place.country?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased(),
+      !country.isEmpty,
+      !["deutschland", "germany", "almanya", "de"].contains(country)
+    {
+      return "Deutschland"
+    }
+    for candidate in [place.admin1, place.name].compactMap({ $0 }) {
+      let key = candidate.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+      if let matched = regionAliases[key] { return matched }
+    }
+    return "Deutschland"
+  }
+
   static func url(region: String, rss: Bool = true) -> URL? {
     guard regions.contains(region) else { return nil }
     var parts = URLComponents(string: "https://news.google.com")
@@ -36,7 +91,11 @@ enum GermanFeed {
     return parts?.url
   }
 
-  static func load(region: String) async throws -> [Headline] {
+  private static let cache = FeedCache()
+
+  /// Fetches RSS headlines with a short in-memory TTL (never written to disk or cloud).
+  static func load(region: String, force: Bool = false) async throws -> [Headline] {
+    if !force, let cached = await cache.read(region: region) { return cached }
     guard let url = url(region: region) else { throw URLError(.badURL) }
     let configuration = URLSessionConfiguration.ephemeral
     configuration.httpCookieStorage = nil
@@ -47,7 +106,9 @@ enum GermanFeed {
     guard (response as? HTTPURLResponse)?.statusCode == 200, response.url?.host == "news.google.com"
     else { throw URLError(.badServerResponse) }
     try Task.checkCancellation()
-    return try parse(data, now: Date())
+    let rows = try parse(data, now: Date())
+    await cache.store(rows, for: region)
+    return rows
   }
 
   static func parse(_ data: Data, now: Date) throws -> [Headline] {
@@ -71,45 +132,91 @@ enum GermanFeed {
     return Array(rows.prefix(6))
   }
 
-  // Keep the non-generative overview limited to observable headline topics.
+  // Keep the non-generative overview limited to observable headline topics and factual attribution.
   static func subjects(_ title: String) -> [String] {
     let topics = [
-      ("Politik", ["bundestag", "regierung", "wahl", "kanzler", "minister", "partei"]),
+      ("Politik", ["bundestag", "regierung", "wahl", "kanzler", "minister", "partei", "gesetz"]),
       (
-        "Wirtschaft", ["wirtschaft", "preise", "inflation", "arbeitsmarkt", "börse", "unternehmen"]
+        "Wirtschaft",
+        ["wirtschaft", "preise", "inflation", "arbeitsmarkt", "börse", "unternehmen", "tarif"]
       ),
-      ("Verkehr", ["verkehr", "bahn", "flughafen", "autobahn", "zugausfall"]),
-      ("Wetter", ["wetter", "sturm", "hitze", "regen", "schnee"]),
-      ("Bildung", ["schule", "schüler", "unterricht", "universität", "ausbildung"]),
-      ("Gesundheit", ["krankenhaus", "gesundheit", "pflege", "klinik"]),
-      ("Sport", ["sport", "fußball", "bundesliga", "meisterschaft"]),
+      ("Verkehr", ["verkehr", "bahn", "flughafen", "autobahn", "zugausfall", "streik", "bus"]),
+      ("Wetter", ["wetter", "sturm", "hitze", "regen", "schnee", "unwetter", "frost"]),
+      ("Bildung", ["schule", "schüler", "unterricht", "universität", "ausbildung", "kita"]),
+      ("Gesundheit", ["krankenhaus", "gesundheit", "pflege", "klinik", "arzt", "medizin"]),
+      ("Sport", ["sport", "fußball", "bundesliga", "meisterschaft", "spiel", "verein"]),
+      ("Kultur", ["kultur", "museum", "theater", "konzert", "festival", "film"]),
     ]
     let lower = title.lowercased()
     return topics.compactMap { topic, words in words.contains(where: lower.contains) ? topic : nil }
   }
 
+  /// Copyright-safe single-page German brief synthesized strictly from RSS metadata without reprinting publisher text.
   static func overview(_ items: [Headline], region: String, level: Level) -> String {
     let count = items.count
     let reports = count == 1 ? "eine Meldung" : "\(count) Meldungen"
     let simple = level == .A1 || level == .A2
     let intro =
       simple
-      ? "Nachrichten für \(region). Es gibt \(reports)."
-      : "Der Überblick für \(region) umfasst \(reports) der letzten 24 Stunden."
+      ? "Nachrichten für \(region). Heute gibt es \(reports) aus den letzten 24 Stunden."
+      : "Der Tagesüberblick für \(region) fasst \(reports) aus den letzten 24 Stunden zusammen."
     let topics = Dictionary(grouping: items.flatMap { subjects($0.title) }, by: { $0 })
-    let sentences = topics.keys.sorted().prefix(3).map { topic -> String in
+    let sentences = topics.keys.sorted().prefix(4).map { topic -> String in
       let n = topics[topic]?.count ?? 0
       if simple {
         return n == 1
           ? "Eine Meldung ist zum Thema \(topic)." : "\(n) Meldungen sind zum Thema \(topic)."
       }
       return n == 1
-        ? "Eine Schlagzeile bezieht sich auf das Thema \(topic)."
-        : "\(n) Schlagzeilen beziehen sich auf das Thema \(topic)."
+        ? "Laut Medienberichten betrifft eine Meldung das Thema \(topic)."
+        : "Laut Medienberichten betreffen \(n) Meldungen das Thema \(topic)."
     }
-    return ([intro] + sentences).joined(separator: " ")
+    var seenSources = Set<String>()
+    let sources = items.map(\.source).filter { seenSources.insert($0).inserted }.prefix(3)
+    var paragraphs = [([intro] + sentences).joined(separator: " ")]
+    if !sources.isEmpty {
+      let list = sources.joined(separator: ", ")
+      paragraphs.append(
+        simple
+          ? "Die Berichte kommen von \(list). Für den ganzen Text öffne bitte die Quelle."
+          : "Die Meldungen stammen unter anderem von \(list). Für vollständige Hintergründe und Zitate findest du unten die direkten Links zu den Quellen."
+      )
+    }
+    return paragraphs.joined(separator: "\n\n")
   }
 
+  /// Extracts matching local dictionary cards from RSS headline tokens without copying publisher prose.
+  static func studyCards(_ items: [Headline], vocabulary: WordCollection = WordCollection())
+    -> [Card]
+  {
+    var seen = Set<String>()
+    var found: [Card] = []
+    for item in items {
+      let tokens = item.title.split { !$0.isLetter && $0 != "-" }.map(String.init)
+      for token in tokens where token.count >= 4 {
+        guard let card = Lexicon.canonical(token) ?? vocabulary.lookup(token),
+          seen.insert(card.id).inserted
+        else { continue }
+        found.append(card)
+        if found.count == 6 { return found }
+      }
+    }
+    return found
+  }
+
+}
+
+private actor FeedCache {
+  private var entries: [String: (fetched: Date, items: [Headline])] = [:]
+  func read(region: String, ttl: TimeInterval = 900) -> [Headline]? {
+    guard let entry = entries[region], Date().timeIntervalSince(entry.fetched) < ttl else {
+      return nil
+    }
+    return entry.items
+  }
+  func store(_ items: [Headline], for region: String) {
+    entries[region] = (Date(), items)
+  }
 }
 
 private final class FeedParser: NSObject, XMLParserDelegate {

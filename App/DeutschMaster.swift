@@ -72,46 +72,78 @@ struct MainTabs: View {
 
 struct Selector: View {
   @EnvironmentObject var store: StudyStore
+  @EnvironmentObject var weather: LocalWeather
+  @AppStorage("citySetupDone") private var citySetupDone = false
   @State private var level: Level?
+  @State private var pendingTrack: Track?
   var body: some View {
     NavigationStack {
       List {
-        Section {
-          Text(
-            LocalizedStringKey(
-              level == nil ? "Hangi seviyede çalışıyorsun?" : "Hangi sınava hazırlanıyorsun?")
-          )
-          .font(.title2.bold())
-          if let level {
-            ForEach(level.exams, id: \.self) { exam in
-              Button {
-                store.choose(Track(level: level, exam: exam))
-              } label: {
-                Label(
-                  exam, systemImage: exam == Track.beruf ? "briefcase.fill" : "graduationcap.fill")
-              }
+        if let pendingTrack {
+          Section {
+            Text("Hangi şehirdesin?").font(.title2.bold())
+            CitySearchContent(showStatus: false, showClear: false) {
+              citySetupDone = true
+              store.choose(pendingTrack)
             }
-            Button("Seviyeyi değiştir") { self.level = nil }
-          } else {
-            ForEach(Level.allCases, id: \.self) { level in
-              Button {
-                self.level = level
-              } label: {
-                HStack {
-                  Text(level.rawValue).font(.title2.bold())
-                  Spacer()
-                  Image(systemName: "chevron.right")
-                }.padding(.vertical, 6)
-              }
+            Button("Şimdilik geç") {
+              citySetupDone = true
+              store.choose(pendingTrack)
             }
+            Button("Sınavı değiştir") { self.pendingTrack = nil }
+          } footer: {
+            Text(
+              "İsteğe bağlı. Lumi’nin kıyafeti ve Nachrichten bölgesi için kullanılır. GPS kullanılmaz."
+            )
           }
-        } footer: {
-          Text(
-            "Genel B2 ve DTB B2 için ayrı örnekler var. Diğer sınavlar seviyeye göre ortak içerik kullanıyor."
-          )
+        } else {
+          Section {
+            Text(
+              LocalizedStringKey(
+                level == nil ? "Hangi seviyede çalışıyorsun?" : "Hangi sınava hazırlanıyorsun?")
+            )
+            .font(.title2.bold())
+            if let level {
+              ForEach(level.exams, id: \.self) { exam in
+                Button {
+                  let chosen = Track(level: level, exam: exam)
+                  if !citySetupDone && weather.city.isEmpty {
+                    pendingTrack = chosen
+                  } else {
+                    store.choose(chosen)
+                  }
+                } label: {
+                  Label(
+                    exam,
+                    systemImage: exam == Track.beruf ? "briefcase.fill" : "graduationcap.fill")
+                }
+              }
+              Button("Seviyeyi değiştir") { self.level = nil }
+            } else {
+              ForEach(Level.allCases, id: \.self) { level in
+                Button {
+                  self.level = level
+                } label: {
+                  HStack {
+                    Text(level.rawValue).font(.title2.bold())
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                  }.padding(.vertical, 6)
+                }
+              }
+            }
+          } footer: {
+            Text(
+              "Genel B2 ve DTB B2 için ayrı örnekler var. Diğer sınavlar seviyeye göre ortak içerik kullanıyor."
+            )
+          }
         }
-      }.studyList().navigationTitle(level.map { "02   /   " + $0.rawValue } ?? L("01   /   Seviye"))
-        .toolbar { Button("Çıkış") { store.logout() } }
+      }.studyList().navigationTitle(
+        pendingTrack != nil
+          ? L("03   /   Şehir")
+          : level.map { "02   /   " + $0.rawValue } ?? L("01   /   Seviye")
+      )
+      .toolbar { Button("Çıkış") { store.logout() } }
     }
   }
 }

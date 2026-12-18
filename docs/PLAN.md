@@ -21,8 +21,14 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
-## P1 — Performance & Storage Architecture
+## P1 — `Nachrichten` Redesign, Performance & Storage Architecture
 
+- [x] **Redesign `Nachrichten` as a Copyright-Safe, RSS-Only Single-Page Digest**
+  - *Files:* `App/Services/NewsFeed.swift`, `App/Views/News.swift`, `App/Views/RegionalNews.swift`, `Tests/UpdateTests.swift` (removed `App/Views/NewsReader.swift`).
+  - *Done:* `Nachrichten` now renders a single-page RSS-only digest with a 15-minute in-memory cache, `GermanFeed.region(for: WeatherPlace?)` auto-region defaulting across DE/EN/TR Bundesland names, zero raw snippets or persisted article text, local `Lexicon` headline keyword cards, `StudyText` + TTS, and direct Safari `Link` source attribution.
+- [x] **Unified First-Launch Setup (Language → Level/Exam → Optional City)**
+  - *Files:* `App/DeutschMaster.swift`, `App/Views/WeatherSettings.swift`, `App/Localizable.xcstrings`.
+  - *Done:* Extracted reusable `CitySearchContent` and added an optional, skippable `03 / Şehir` step in `Selector` so language, level/exam, and city are configured up front for both `Lumi` weather outfits and `Nachrichten` region defaulting.
 - [ ] **Debounce Draft Persistence & Move `StudyArchive` Off `UserDefaults`**
   - *Files:* `App/Views/Writing.swift`, `App/Views/TimedMock.swift`, `App/ViewModels/StudyStore.swift`, `App/Services/ProgressSync.swift`, `Tests/AccountSyncTests.swift`.
   - *Done when:* Typing in `Writing` / `TimedMock` uses local view state + debounced persistence instead of encoding `ProgressBook` on every keystroke, and per-owner `ProgressBook` / `MockAttempt` blobs migrate transparently from `UserDefaults` to atomic JSON files in `Application Support` (preserving backward-compatible one-time read fallback).

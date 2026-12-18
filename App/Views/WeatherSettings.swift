@@ -74,56 +74,51 @@ struct WeatherStatus: View {
   }
 }
 
-struct WeatherSettings: View {
+struct CitySearchContent: View {
   @EnvironmentObject private var weather: LocalWeather
   @AppStorage("translation") private var language = "TR"
+  var showStatus = true
+  var showClear = true
+  var onSelect: (() -> Void)? = nil
   @State private var query = ""
   @State private var results: [WeatherPlace] = []
   @State private var issue = ""
   @State private var busy = false
   @State private var task: Task<Void, Never>?
   @FocusState private var focused: Bool
+
   var body: some View {
-    Section {
-      if !weather.city.isEmpty {
-        Label(weather.place?.label ?? weather.city, systemImage: "checkmark.circle.fill")
-          .foregroundStyle(.primary)
-        WeatherStatus()
-      }
-      TextField("Şehir", text: $query).autocorrectionDisabled().focused($focused)
-        .submitLabel(.search).onSubmit { search() }
-        .onChange(of: query) { _, _ in cancel() }
-      Button("Şehir ara") { search() }.disabled(
-        busy || query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
-      if busy { ProgressView() }
-      if !issue.isEmpty { Text(issue).foregroundStyle(.secondary) }
-      if !results.isEmpty {
-        Text("Kaydetmek için şehrini seç.").font(.footnote)
-        ForEach(results) { place in
-          Button(place.label) {
-            weather.select(place)
-            cancel()
-            query = ""
-          }
-        }
-      }
-      if !weather.city.isEmpty {
-        Button("Hava durumunu kapat") {
+    if showStatus && !weather.city.isEmpty {
+      Label(weather.place?.label ?? weather.city, systemImage: "checkmark.circle.fill")
+        .foregroundStyle(.primary)
+      WeatherStatus()
+    }
+    TextField("Şehir", text: $query).autocorrectionDisabled().focused($focused)
+      .submitLabel(.search).onSubmit { search() }
+      .onChange(of: query) { _, _ in cancel() }
+      .onDisappear { cancel() }
+    Button("Şehir ara") { search() }.disabled(
+      busy || query.trimmingCharacters(in: .whitespacesAndNewlines).count < 2)
+    if busy { ProgressView() }
+    if !issue.isEmpty { Text(issue).foregroundStyle(.secondary) }
+    if !results.isEmpty {
+      Text("Kaydetmek için şehrini seç.").font(.footnote)
+      ForEach(results) { place in
+        Button(place.label) {
+          weather.select(place)
           cancel()
-          weather.select(nil)
           query = ""
+          onSelect?()
         }
       }
-    } header: {
-      Text("Hava durumu")
-    } footer: {
-      VStack(alignment: .leading) {
-        Text(
-          "İsteğe bağlı. Şehir adı ve bulunan şehir merkezi Open-Meteo’ya gönderilir. GPS kullanılmaz."
-        )
-        if let url = URL(string: "https://open-meteo.com/") { Link("Open-Meteo", destination: url) }
+    }
+    if showClear && !weather.city.isEmpty {
+      Button("Hava durumunu kapat") {
+        cancel()
+        weather.select(nil)
+        query = ""
       }
-    }.onAppear { weather.refresh() }.onDisappear { cancel() }
+    }
   }
   private func cancel() {
     task?.cancel()
@@ -147,5 +142,23 @@ struct WeatherSettings: View {
       }
       busy = false
     }
+  }
+}
+
+struct WeatherSettings: View {
+  @EnvironmentObject private var weather: LocalWeather
+  var body: some View {
+    Section {
+      CitySearchContent()
+    } header: {
+      Text("Hava durumu")
+    } footer: {
+      VStack(alignment: .leading) {
+        Text(
+          "İsteğe bağlı. Şehir adı ve bulunan şehir merkezi Open-Meteo’ya gönderilir. GPS kullanılmaz."
+        )
+        if let url = URL(string: "https://open-meteo.com/") { Link("Open-Meteo", destination: url) }
+      }
+    }.onAppear { weather.refresh() }
   }
 }
