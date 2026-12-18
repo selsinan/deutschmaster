@@ -357,7 +357,7 @@ enum SpeakingCoach {
         String.init))
     let found = markers.filter { opening.contains($0) }
     let format =
-      round.topic.move.focus + " · "
+      topicTitle(round.topic.move.focus) + " · "
       + (found.isEmpty
         ? L(
           "İlk yanıtta örnek ifadeler bulunamadı. Şunları deneyebilirsin: {0}",

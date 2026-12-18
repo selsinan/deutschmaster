@@ -1,0 +1,57 @@
+# Project Status & Known Gaps (`docs/STATUS.md`)
+
+*Last updated: 2026-12-18 · Version: `0.2.0` (Build `2`) · Active branch: `codex/ios-test`*
+
+## 1. What Exists Now
+
+- **Onboarding & Trilingual UI:** First-launch language selector (`TR`, `EN`, `DE`), 6-step interactive card/grammar/speaking intro, guest mode, and CEFR `A1–C2` exam track selector (`~18.6k` lines of Swift across `App/`, `SpeechRuntime/`, `DailyWidget/`, and `Tests/`).
+- **Vocabulary & Spaced Repetition:**
+  - 97 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
+  - On-device PDF downloader & coordinate-aware parser for 10 official telc / VHS / Goethe DTZ word lists (`WordListFiles`).
+  - Camera / photo `NotebookScanner` with Vision face/human rejection and mandatory spelling confirmation.
+  - Searchable Phrasebook (`Kalıp cümleler`) and 58+ illustrated `Lumi` idioms & synonyms.
+- **Four Exam Skills & Daily Unlocks:**
+  - Offline daily course generator (`DailyCourse`), `Lesen` evidence drills, `Hören` (70 base dialogues + exam-pace listen limits + 2-voice TTS `DialoguePlayer`), `Schreiben` (`WritingCheck` + optional `LumiAssistant` rubric), and `Sprechen` (142 MiB offline Whisper Base via `whisper.cpp` v1.8.7 + `SFSpeechRecognizer` fallback + `DEBUG` WER comparison tool).
+- **Grammar, News, Weather & System Integrations:**
+  - `Röntgen` grammar cards with 1/3/7/14-day error queue and JSON backup/merge (`ReviewBackup`).
+  - Regional Google News RSS reader (`Nachrichten`) with non-persistent WebKit word capture.
+  - Open-Meteo city weather driving `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`).
+  - `Tages-Karte` Home/Lock Screen widget, `Almanca artikel bul` AppIntent/Shortcut, and CoreSpotlight noun indexing.
+- **Mock Exams:** 8-minute built-in B2 mini-mocks + user-imported PDF/MP3 timed reader (`telc Deutsch B2`, `DTB B2`, `telc Deutsch B2+ Beruf` SHA-256 auto-scoring & phone-width text reflow) + `Scripts/import_telc.py` simulator helper.
+- **Supabase Auth, Sync & Social:** Email/password + OTP/PKCE verification, Keychain `SessionLease` rotation, opt-in 3-way `ProgressSync` (4 MiB limit), guest-to-account import, friend requests, card inbox sharing, and account deletion.
+
+## 2. How to Run & Verify
+
+### Run in Xcode (Simulator or Device)
+1. Open `DeutschMaster.xcodeproj` in Xcode 16+ (Xcode 26+ SDK required to compile `FoundationModels` paths).
+2. Select scheme **`DeutschMaster`** and an iOS 17+ iPhone simulator → press `⌘R` (Guest mode works with zero config).
+3. For real iPhone signing & Supabase cloud features, create gitignored `Local.xcconfig` in the repo root (see [`docs/TECH_STACK.md`](TECH_STACK.md#5-build-configuration--environment-variables)).
+
+### Non-Destructive CLI Check
+```bash
+bash Scripts/check_ios.sh
+```
+Runs `swift test`, `python3 -m unittest discover -s Scripts -q`, and unsigned simulator `xcodebuild`.
+
+### Import Mock Exam Booklets into Simulator
+```bash
+python3 Scripts/import_telc.py ~/Downloads/telc_deutsch_b2.zip
+python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/Downloads/DTB_B2.zip
+```
+
+## 3. Known Gaps, Bugs & Technical Debt
+
+### App Store & Platform Compliance Gaps
+- **UGC Moderation & Friend Removal (App Store Guideline 1.2):** `Backend/setup.sql` has no `DELETE` grant/policy on `public.friends` (cannot decline friend requests or unfriend), and there is no user **Block** or shared-card **Report** flow.
+- **Privacy Manifest (`App/PrivacyInfo.xcprivacy`):** Missing `NSPrivacyCollectedDataTypes` declarations for optional Supabase account/sync data and needs verification for `whisper.xcframework` C/C++ Required Reason APIs (e.g., `SystemBootTime`).
+- **iCloud Backup Exclusion (Guideline 2.23):** `Documents/PracticePapers` (up to 180 MB PDFs/MP3s in `ExamShelf.swift`) and `Application Support/WordLists` (`WordListFiles.swift`) do not set `isExcludedFromBackup = true`.
+- **Widget Sandbox Isolation:** `DailyWidget` uses `UserDefaults.standard` without an `App Group`, so in-app language changes and personal/daily cards are not shared with the widget.
+
+### Runtime Bugs & Performance Bottlenecks
+- **Keystroke-Level `UserDefaults` Serialization:** `Writing.swift` binds `TextField` directly to `store.book.drafts[...]`, triggering `StudyStore.book.didSet` → full `ProgressBook` JSON encoding + `UserDefaults` write + sync task rescheduling on **every keystroke**.
+- **Whisper Model Reload Churn:** `SpeechRuntime/.../GermanDecoder.swift` initializes and frees the 142 MiB Whisper context from disk on every single `transcribe()` call rather than caching across a 3-turn `Sprechen` session.
+
+### Backend & Testing Gaps
+- **`register_nick()` Confirmation Failure Risk:** In `Backend/setup.sql`, if two unconfirmed signups pick the same `nick`, the second user's email confirmation `UPDATE` on `auth.users` throws a `UNIQUE` violation in the trigger and blocks confirmation.
+- **Profile Enumeration & Missing Indexes:** `public.profiles` allows `SELECT ... USING (true)` for any authenticated user (enabling bulk scraping instead of exact-match lookup), and `friends(recipient)` / `inbox(recipient, sent desc)` lack secondary indexes.
+- **No ViewModel Unit Tests or Automated CI:** `Package.swift` excludes `App/ViewModels/`, `DeutschMaster.xcodeproj` has no `XCTest` target, and there is no `.github/workflows` CI pipeline yet.

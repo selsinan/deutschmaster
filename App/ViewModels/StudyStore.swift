@@ -201,6 +201,13 @@ final class StudyStore: ObservableObject {
       ?? AVSpeechSynthesisVoice(language: language)
   }
 
+  static func preparePlaybackSession() {
+    let session = AVAudioSession.sharedInstance()
+    if session.category != .playback && session.category != .record {
+      try? session.setCategory(.playback, mode: .default)
+    }
+  }
+
   func say(_ text: String, slow: Bool = false, language: String = "de-DE") {
     guard !isSilent else {
       react(.sleepy, "Sessiz mod açık.")
@@ -209,6 +216,7 @@ final class StudyStore: ObservableObject {
     voice.stopSpeaking(at: .immediate)
     let prose = SpeechText.prose(text)
     guard !prose.isEmpty else { return }
+    Self.preparePlaybackSession()
     let speech = AVSpeechUtterance(string: prose)
     let choices =
       language == "de-DE"

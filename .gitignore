@@ -2,6 +2,8 @@
 .swiftpm/
 DerivedData/
 xcuserdata/
+*.xcodeproj/project.xcworkspace/
+*.xcodeproj/xcshareddata/
 .DS_Store
 Local.xcconfig
 

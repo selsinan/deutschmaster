@@ -137,6 +137,7 @@ final class SpeakingRecorder: ObservableObject {
   func play() throws {
     guard reviewing, let url = audioURL else { return }
     stopPlayback()
+    StudyStore.preparePlaybackSession()
     let audio = try AVAudioPlayer(contentsOf: url)
     guard audio.play() else { throw Notice("Kayıt okunamadı. Tekrar dene.") }
     player = audio
@@ -276,7 +277,7 @@ final class SpeakingRecorder: ObservableObject {
     Self.sessionQueue.async {
       let session = AVAudioSession.sharedInstance()
       try? session.setActive(false, options: .notifyOthersOnDeactivation)
-      try? session.setCategory(.soloAmbient, mode: .default)
+      try? session.setCategory(.playback, mode: .default)
       completion()
     }
   }

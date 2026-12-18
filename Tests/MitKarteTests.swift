@@ -148,11 +148,20 @@ final class MitKarteTests: XCTestCase {
     XCTAssertEqual(SkyCondition(code: 71), .snow)
     XCTAssertEqual(SkyCondition(code: 63), .rain)
     XCTAssertThrowsError(try LumiAssistant.parseCard("INVALID"))
+    XCTAssertThrowsError(
+      try LumiAssistant.parseCard(
+        "Uhr|saat|clock|Zeitmesser|der Uhr · die Uhren|Die Uhr geht.|Saat çalışıyor.|The clock works.|Sie läuft.|Die Uhr ist alt.|Saat eski.|The clock is old.|Sie ist nicht neu."
+      ))
     let card = try LumiAssistant.parseCard(
       "die Uhr|saat|clock|Zeitmesser|der Uhr · die Uhren|Die Uhr geht.|Saat çalışıyor.|The clock works.|Sie läuft.|Die Uhr ist alt.|Saat eski.|The clock is old.|Sie ist nicht neu."
     )
     XCTAssertEqual(card.usages.count, 2)
     XCTAssertEqual(card.article, "die")
+    let idiom = try LumiAssistant.parseCard(
+      "Bescheid sagen|haber vermek|let someone know|jemanden informieren|sagt Bescheid · sagte Bescheid · hat Bescheid gesagt|Sag mir bitte Bescheid.|Bana lütfen haber ver.|Please let me know.|Informiere mich bitte.|Ich sage dir morgen Bescheid.|Sana yarın haber veririm.|I will let you know tomorrow.|Ich melde mich morgen bei dir."
+    )
+    XCTAssertEqual(idiom.word, "Bescheid sagen")
+    XCTAssertNil(idiom.article)
   }
 
   func testBackupIsScopedAndMergePreservesCurrentProgress() throws {

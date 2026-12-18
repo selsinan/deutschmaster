@@ -394,6 +394,7 @@ private final class ExamAudio: NSObject, ObservableObject, AVAudioPlayerDelegate
     stop()
     errorMessage = nil
     pending = files
+    StudyStore.preparePlaybackSession()
     try next(offset: elapsed)
   }
   private func next(offset: TimeInterval) throws {

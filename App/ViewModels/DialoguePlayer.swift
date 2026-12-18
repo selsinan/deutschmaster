@@ -27,6 +27,7 @@ final class DialoguePlayer: NSObject, ObservableObject, AVSpeechSynthesizerDeleg
     let rate = StudyStore.germanRate
     let indices = dialogue.turns.indices.filter { index == nil || index == $0 }
     guard let start = indices.first, let end = indices.last else { return }
+    StudyStore.preparePlaybackSession()
     // A delegate callback can arrive after stop. Identify the queue rather than
     // individual utterances, which the speech framework is allowed to copy.
     let engine = AVSpeechSynthesizer()

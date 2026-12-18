@@ -111,6 +111,7 @@ final class SpeakingTests: XCTestCase {
     let report = SpeakingCoach.localReport(round)
     XCTAssertFalse(report.generated)
     XCTAssertTrue(report.grammar.contains("mit dem Bus"))
+    XCTAssertTrue(report.format.hasPrefix(topicTitle(round.topic.move.focus) + " · "))
     XCTAssertTrue(report.format.contains("war"))
     XCTAssertTrue(report.next.contains("cümle"))
   }

@@ -52,7 +52,7 @@ enum LumiAssistant {
     }
     guard p.count == 13, p.allSatisfy({ !$0.isEmpty && $0.count <= 350 }),
       p[0].range(of: #"^[\p{L}][\p{L} '-]{0,69}$"#, options: .regularExpression) != nil,
-      p[0].first?.isLowercase == true, p[5] != p[9]
+      p[0].split(separator: " ").contains(where: { $0.first?.isLowercase == true }), p[5] != p[9]
     else {
       throw Notice("Almanca kelimeyi doğrulayamadım. Yazımı kontrol et.")
     }

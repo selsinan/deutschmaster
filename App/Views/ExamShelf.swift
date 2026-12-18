@@ -229,6 +229,7 @@ struct PaperReader: View {
             ForEach(tracks.indices, id: \.self) { i in
               Button(L("Kayıt {0}", i + 1)) {
                 do {
+                  StudyStore.preparePlaybackSession()
                   player = try AVAudioPlayer(contentsOf: tracks[i])
                   player?.play()
                 } catch { problem = error.localizedDescription }
@@ -237,7 +238,10 @@ struct PaperReader: View {
           }
         }
         HStack {
-          Button("Dinle") { player?.play() }
+          Button("Dinle") {
+            StudyStore.preparePlaybackSession()
+            player?.play()
+          }
           Button("Duraklat") { player?.pause() }
           Button("Başa al") { player?.currentTime = 0 }
         }.buttonStyle(.bordered)
