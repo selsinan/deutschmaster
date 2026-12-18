@@ -54,7 +54,7 @@ enum Validation {
       options: .regularExpression) != nil
   }
   static func code(_ value: String) -> Bool {
-    value.utf8.count == 6 && value.utf8.allSatisfy { (48...57).contains($0) }
+    (6...10).contains(value.utf8.count) && value.utf8.allSatisfy { (48...57).contains($0) }
   }
   static func nickname(_ value: String) -> Bool {
     value.range(of: #"^[a-z0-9_]{3,24}\z"#, options: .regularExpression) != nil

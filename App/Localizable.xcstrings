@@ -17227,6 +17227,52 @@
           }
         }
       }
+    },
+    "Bağlantıyı açtım, giriş yap": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bağlantıyı açtım, giriş yap"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I opened the link. Sign in"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Link geöffnet – anmelden"
+          }
+        }
+      }
+    },
+    "E-postadaki 6–10 haneli kodu girin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E-postadaki 6–10 haneli kodu girin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Enter the 6–10 digit code from the email."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gib den 6- bis 10-stelligen Code aus der E-Mail ein."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

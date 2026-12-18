@@ -110,7 +110,7 @@ struct Cloud {
     try await EmailLink.request("auth/v1/recover", body: ["email": email], recovery: true)
   }
   func verifyRecovery(_ email: String, code: String) async throws -> Cloud {
-    guard Validation.code(code) else { throw Notice("Altı haneli kodu girin.") }
+    guard Validation.code(code) else { throw Notice("E-postadaki 6–10 haneli kodu girin.") }
     let data = try await call(
       "auth/v1/verify", "POST", ["type": "recovery", "email": email, "token": code])
     return Cloud(token: try Self.confirmedSession(data).access_token)
@@ -141,7 +141,7 @@ struct Cloud {
   {
     let data: Data
     if let code {
-      guard Validation.code(code) else { throw Notice("Altı haneli kodu girin.") }
+      guard Validation.code(code) else { throw Notice("E-postadaki 6–10 haneli kodu girin.") }
       data = try await call(
         "auth/v1/verify", "POST", ["type": "signup", "email": email, "token": code])
     } else {

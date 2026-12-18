@@ -28,6 +28,10 @@ struct AccountView: View {
               .footnote)
             TextField("Doğrulama kodu", text: $code).keyboardType(.numberPad).textContentType(
               .oneTimeCode)
+            Button("Bağlantıyı açtım, giriş yap") {
+              busy = true
+              Task { await submit(usePassword: true) }
+            }
             Button("Geri dön") {
               verifying = false
               code = ""
@@ -48,7 +52,7 @@ struct AccountView: View {
             }
           }
           if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
-          if busy { ProgressView() }
+          if busy || store.linkBusy { ProgressView() }
           Button(verifying ? L("Doğrula") : signup ? L("E-posta gönder") : L("Giriş yap")) {
             busy = true
             Task { await submit() }
@@ -74,7 +78,7 @@ struct AccountView: View {
       }
     }
   }
-  private func submit() async {
+  private func submit(usePassword: Bool = false) async {
     defer { busy = false }
     problem = ""
     do {
@@ -95,7 +99,9 @@ struct AccountView: View {
         store.react(.playful, "E-posta kutunu kontrol et.")
       } else {
         let account = try await Cloud().authenticate(
-          email, password, code: verifying ? code : nil)
+          email, password,
+          code: verifying && !usePassword
+            ? code.trimmingCharacters(in: .whitespacesAndNewlines) : nil)
         try store.signIn(account)
       }
     } catch {
@@ -200,7 +206,10 @@ private struct PasswordReset: View {
         sent = true
       } else {
         guard password.count >= 8 else { throw Notice("En az 8 karakterli bir parola girin.") }
-        if recovery == nil { recovery = try await Cloud().verifyRecovery(email, code: code) }
+        if recovery == nil {
+          recovery = try await Cloud().verifyRecovery(
+            email, code: code.trimmingCharacters(in: .whitespacesAndNewlines))
+        }
         guard let recovery else { return }
         try await recovery.changePassword(password)
         AccountVault.remove("email")

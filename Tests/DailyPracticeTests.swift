@@ -123,7 +123,7 @@ final class DailyPracticeTests: XCTestCase {
     do {
       _ = try await Cloud().verifyRecovery("test@example.org", code: "123")
       XCTFail("Accepted invalid code")
-    } catch { XCTAssertEqual(error.localizedDescription, L("Altı haneli kodu girin.")) }
+    } catch { XCTAssertEqual(error.localizedDescription, L("E-postadaki 6–10 haneli kodu girin.")) }
     do {
       try await Cloud().changePassword("example-long")
       XCTFail("Missing recovery token")

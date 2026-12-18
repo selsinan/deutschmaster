@@ -17,7 +17,8 @@ final class StudyTests: XCTestCase {
   }
   func testCode() {
     XCTAssertTrue(Validation.code("012345"))
-    for value in ["1234", "1234567", "１２３４５６", "abcdef", "12345 "] {
+    for length in 6...10 { XCTAssertTrue(Validation.code(String(repeating: "0", count: length))) }
+    for value in ["1234", "12345", "12345678901", "１２３４５６", "abcdef", "12345 "] {
       XCTAssertFalse(Validation.code(value))
     }
     XCTAssertFalse(Validation.nickname("foo&bar"))
