@@ -143,6 +143,9 @@ struct SprachTrainer: View {
           Text(topicTitle(ClozeText.texts[i].title)).tag(i)
         }
       }.onChange(of: index) { _, _ in reset() }
+      ProgressView(value: Double(index + 1), total: Double(ClozeText.texts.count)) {
+        Text(verbatim: "\(index + 1) / \(ClozeText.texts.count)").monospacedDigit()
+      }
       Text(item.lines[0]).font(.headline)
       ForEach(item.ids.indices, id: \.self) { i in
         if let rule = GrammarRule.find(item.ids[i]) {
@@ -169,13 +172,11 @@ struct SprachTrainer: View {
       }
       Button(
         checked
-          ? L("Yeniden dene")
+          ? L("Sonraki")
           : entries.count < item.ids.count ? L("Cevapları göster") : L("Kontrol et")
       ) {
         if checked {
-          if let other = ClozeText.texts.indices.filter({ $0 != index }).randomElement() {
-            index = other
-          }
+          index = (index + 1) % ClozeText.texts.count
           reset()
           return
         }

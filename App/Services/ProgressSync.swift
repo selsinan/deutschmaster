@@ -47,6 +47,12 @@ struct Reconcile {
     if b.academy != nil || l.academy != nil || r.academy != nil {
       out.academy = try map(b.academy ?? [:], l.academy ?? [:], r.academy ?? [:])
     }
+    if let remote = r.activity {
+      if out.activity == nil { out.activity = [:] }
+      for (id, value) in remote {
+        out.activity?[id, default: ProgressBook.Activity()].merge(value)
+      }
+    }
     out.learned = tags(b.learned, l.learned, r.learned).subtracting(out.missed.keys)
     out.countdown = try field(b.countdown, l.countdown, r.countdown)
     if b.repeatIDs != nil || l.repeatIDs != nil || r.repeatIDs != nil {

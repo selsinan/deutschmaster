@@ -175,6 +175,7 @@ struct Dashboard: View {
   @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
+  @State private var period = Calendar.Component.day
   @State private var selectedGoal: String?
   @ViewBuilder private func destination(_ key: String) -> some View {
     if let skill = Skill(rawValue: key) {
@@ -352,11 +353,19 @@ struct Dashboard: View {
       let errors = store.book.missed.values.sorted { $0.id < $1.id }
       VStack(alignment: .leading, spacing: 10) {
         Text("Kart alıştırmaları").font(.headline)
-        Text(
-          L(
-            "{0} doğru / {1} yanıt · {2} öğrenildi", store.book.hits, store.book.attempts,
-            store.book.learned.count)
-        )
+        Picker("Dönem", selection: $period) {
+          Text("Bugün").tag(Calendar.Component.day)
+          Text("Bu hafta").tag(Calendar.Component.weekOfYear)
+          Text("Bu ay").tag(Calendar.Component.month)
+        }.pickerStyle(.segmented)
+        let totals = store.book.counts(period)
+        Group {
+          LabeledContent("Açılan kart", value: String(totals.opened))
+          LabeledContent("Tekrar edilen kart", value: String(totals.reviewed))
+          LabeledContent("Tamamlanan kart", value: String(totals.completed))
+        }.monospacedDigit()
+        Text("Her kart satır başına bir kez sayılır. Tekrar için kartı yanıtlaman gerekir.")
+          .font(.footnote).foregroundStyle(.secondary)
         if !errors.isEmpty {
           NavigationLink(L("Yanlışları tekrarla ({0})", errors.count)) { Practice(mode: .errors) }
         }

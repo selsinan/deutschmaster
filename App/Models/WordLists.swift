@@ -130,6 +130,21 @@ struct WordTable {
     let text: String
   }
 
+  static func isHeadword(_ word: String) -> Bool {
+    guard word.count > 1, word.contains(where: \.isLetter),
+      word.range(of: #"(?i)^(?:L\s*\.?\s*\d+[a-z]?|PDF|Lektion|Seite)$"#,
+        options: .regularExpression) == nil,
+      !["ra", "un", "Aben", "Arbei", "Arbeitsta", "besten"].contains(word)
+    else { return false }
+    var depth = 0
+    for character in word {
+      if character == "(" { depth += 1 }
+      if character == ")" { depth -= 1 }
+      if depth < 0 { return false }
+    }
+    return depth == 0 && !word.hasSuffix("-")
+  }
+
   static func entry(_ raw: String, gloss: String, page: Int) -> WordEntry? {
     let text = raw.replacingOccurrences(of: "\u{00ad}", with: "").split(
       whereSeparator: \.isWhitespace
@@ -150,7 +165,10 @@ struct WordTable {
           #"^(?:[A-C]\d(?:\.\d)?|\d+[a-z]?|[a-z]\)|telc gGmbH.*|Seite \d+.*|.*Lernportal.*|.*Wortliste.*)$"#,
         options: .regularExpression) == nil
     else { return nil }
-    let parts = text.replacingOccurrences(
+    let cleaned = text.replacingOccurrences(
+      of: #"(?i)(?:^L\s*\.?\s*\d+[a-z]?\s+|\s+L\s*\.?\s*\d+[a-z]?$)"#,
+      with: "", options: .regularExpression)
+    let parts = cleaned.replacingOccurrences(
       of: #"\s+\d+[a-z]?$"#, with: "", options: .regularExpression
     ).components(separatedBy: ", ")
     var head = parts[0]
@@ -171,7 +189,7 @@ struct WordTable {
       head.removeSubrange(suffix)
     }
     head = head.replacingOccurrences(of: "|", with: "")
-    guard head.contains(where: \.isLetter) else { return nil }
+    guard isHeadword(head) else { return nil }
     return WordEntry(
       word: head, forms: rest.filter { !$0.isEmpty }.joined(separator: ", "), gloss: gloss,
       page: page)
@@ -193,7 +211,7 @@ struct WordTable {
           .split(separator: "\t").map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
       }.filter {
         !$0.isEmpty
-          && $0.range(of: #"^(?:\d+[a-z]?|[A-C]\d(?:\.\d)?|[a-z]\))$"#, options: .regularExpression)
+          && $0.range(of: #"^(?:L\s*\d+[a-z]?|\d+[a-z]?|[A-C]\d(?:\.\d)?|[a-z]\))$"#, options: .regularExpression)
             == nil
       }
       guard !columns.isEmpty else { return [] }

@@ -25,6 +25,7 @@ struct RecallSession: View {
         ProgressView(value: Double(length - queue.count), total: Double(max(1, length)))
         if step == 0 {
           CardDetail(card: card).cardStack()
+            .onAppear { store.book.openCard(card.id) }
           Button("Devam") {
             step = 1
             prepare(card)
@@ -187,6 +188,7 @@ struct RecallSession: View {
   private func advance(_ card: Card, _ grade: Recall) {
     guard queue.first?.id == card.id else { return }
     var book = store.book
+    book.reviewCard(card.id)
     book.reviews[card.id, default: Review()].rate(grade, now: Date())
     book.attempts += 1
     queue.removeFirst()

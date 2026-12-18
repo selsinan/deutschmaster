@@ -42,6 +42,15 @@ struct Library: View {
       Picker("Deste", selection: $filter) {
         ForEach(["Tümü", "Kendi", "Tekrar", "Tamamlananlar"], id: \.self) { Text(L($0)).tag($0) }
       }.pickerStyle(.menu)
+      if filter != "Tamamlananlar" && !store.book.learned.isEmpty {
+        Button {
+          query = ""
+          filter = "Tamamlananlar"
+        } label: {
+          Label(L("Tamamlananlar ({0})", store.cards.filter { store.book.learned.contains($0.id) }.count),
+            systemImage: "checkmark.circle")
+        }.buttonStyle(.borderless)
+      }
       Text("Sağa kaydırarak tamamla, sola kaydırarak tekrara al. Kart menüsünü de kullanabilirsin.")
         .font(.footnote).foregroundStyle(.secondary)
       if filter == "Tekrar" {
@@ -76,6 +85,12 @@ struct Library: View {
           .indigo)
       }
       CardDetail(card: card)
+        .onAppear {
+          if let date = store.book.activity?[card.id]?.opened, Calendar.current.isDateInToday(date) {
+            return
+          }
+          store.book.openCard(card.id)
+        }
       if !store.book.personal.contains(where: { $0.id == card.id }) {
         Button("Desteme ekle") { store.save(card) }
       }
@@ -231,7 +246,9 @@ struct CardEditor: View {
         .footnote)
     } else {
       VStack(alignment: .leading, spacing: 10) {
-        if gloss.isEmpty { Text("Kaydetmek için bir anlam yaz.").font(.subheadline) }
+        if gloss.isEmpty && !busy && spelling != nil {
+          Text("Anlam bulunamadı. Kendin ekleyebilirsin.").font(.subheadline)
+        }
         if #available(iOS 18.0, *), language != "DE", canTranslate, gloss.isEmpty, !busy {
           let word = clean
           let target = language
@@ -303,7 +320,7 @@ struct CardEditor: View {
             guard LumiAssistant.unavailable == nil, !editing || clean != original.word,
               generated == nil,
               lookupResult.suggestion == nil, review.confirmed == nil,
-              gloss.isEmpty, example.isEmpty
+              gloss.isEmpty, example.isEmpty || ready == nil
             else { return }
             if let card = ready,
               (!card.example.isEmpty || !card.usages.isEmpty) && !card.en.isEmpty
@@ -412,12 +429,17 @@ struct CardEditor: View {
     busy = true
     issue = ""
     let prior = approved
+    let priorExample = example
     defer { if !Task.isCancelled { busy = false } }
     do {
-      let card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
+      var card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
       if !Task.isCancelled, clean == source, review.confirmed == nil, prior == approved,
-        gloss.isEmpty, example.isEmpty
+        gloss.isEmpty, example == priorExample
       {
+        if !priorExample.isEmpty {
+          card.example = priorExample
+          card.sentences = []
+        }
         if case .rejected(let proposal) = WordCheck.inspect(card.word), ready == nil {
           spelling = .rejected(proposal)
           issue = L("Kelimenin yazımını doğrulayamadım.")

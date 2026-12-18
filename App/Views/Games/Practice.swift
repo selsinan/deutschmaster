@@ -28,11 +28,11 @@ struct Practice: View {
   var body: some View {
     Page {
       if mode == .synonym {
-        Picker("Çalışma türü", selection: $grouping) {
-          Text("Deyimler ve kalıplar").tag(Grouping.expressions)
-          Text("Eş anlamlılar").tag(Grouping.synonyms)
-          Text("Destem").tag(Grouping.deck)
-        }.pickerStyle(.segmented).onChange(of: grouping) { _, _ in restart() }
+        HStack(spacing: 4) {
+          tab("Deyimler ve kalıplar", .expressions)
+          tab("Eş anlamlılar", .synonyms)
+          tab("Destem", .deck)
+        }.accessibilityElement(children: .contain).accessibilityLabel("Çalışma türü")
         if grouping != .deck {
           Picker("Seviye", selection: Binding(get: { level }, set: { customLevel = $0 })) {
             ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -76,6 +76,10 @@ struct Practice: View {
       }
       Button("Baştan başla") { restart() }
     }.navigationTitle(L(mode.rawValue))
+      .navigationBarTitleDisplayMode(.inline)
+      .onChange(of: round.queue.first?.id, initial: true) { _, id in
+        if let id { store.book.openCard(id) }
+      }
       .onAppear {
         if !initialized {
           restart()
@@ -83,6 +87,21 @@ struct Practice: View {
         }
       }
   }
+  private func tab(_ title: LocalizedStringKey, _ choice: Grouping) -> some View {
+    Button {
+      guard choice != grouping else { return }
+      grouping = choice
+      restart()
+    } label: {
+      Text(title).font(.subheadline).multilineTextAlignment(.center)
+        .frame(maxWidth: .infinity, minHeight: 48)
+        .background(grouping == choice ? Color.indigo : Color.secondary.opacity(0.12),
+          in: RoundedRectangle(cornerRadius: 12))
+        .foregroundStyle(grouping == choice ? Color.white : Color.primary)
+        .contentShape(Rectangle())
+    }.buttonStyle(.plain).accessibilityAddTraits(grouping == choice ? .isSelected : [])
+  }
+
   func restart() {
     run = UUID()
     reveal = false

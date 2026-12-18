@@ -20,6 +20,29 @@ struct CardLookup {
     return index
   }()
 
+  private static let readingWords: [String: Card] = [
+    "wegen": Card(word: "wegen", tr: "nedeniyle, yüzünden", en: "because of", de: "aufgrund",
+      example: "Der Zug fährt wegen der Baustelle nicht."),
+    "trotz": Card(word: "trotz", tr: "rağmen", en: "despite", de: "ungeachtet",
+      example: "Trotz des Regens gehen wir spazieren."),
+    "während": Card(word: "während", tr: "sırasında, -iken", en: "during, while", de: "in der Zeit",
+      example: "Während der Pause essen wir zusammen."),
+    "deshalb": Card(word: "deshalb", tr: "bu yüzden", en: "therefore", de: "aus diesem Grund",
+      example: "Ich bin krank. Deshalb bleibe ich zu Hause."),
+    "obwohl": Card(word: "obwohl", tr: "-mesine rağmen", en: "although", de: "auch wenn",
+      example: "Er kommt, obwohl er müde ist."),
+    "sobald": Card(word: "sobald", tr: "-ir -mez", en: "as soon as", de: "gleich wenn",
+      example: "Ich rufe an, sobald ich da bin."),
+    "lieferung": Card(word: "die Lieferung", tr: "teslimat", en: "delivery", de: "die Zustellung",
+      example: "Die Lieferung kommt morgen."),
+    "übergabe": Card(word: "die Übergabe", tr: "devir, teslim", en: "handover", de: "die Übergabe an die nächste Schicht",
+      example: "Die Übergabe beginnt um 14 Uhr."),
+    "frühschicht": Card(word: "die Frühschicht", tr: "sabah vardiyası", en: "early shift", de: "die Schicht am Morgen",
+      example: "Heute habe ich Frühschicht."),
+    "auftrag": Card(word: "der Auftrag", tr: "iş emri, sipariş", en: "assignment, order", de: "die erteilte Aufgabe",
+      example: "Wir prüfen den Auftrag."),
+  ]
+
   private static let examples: [String: [Usage]] = {
     var index = [String: [Usage]]()
     let phrases = Level.allCases.flatMap { Phrase.starter[$0] ?? [] }.map {
@@ -79,8 +102,10 @@ struct CardLookup {
   ) {
     input = Lexicon.clean(word)
     self.generated = generated
+    let key = input.lowercased()
+    let reading = Self.readingWords[key] ?? Self.readingWords.values.first { $0.id == key }
     let canonical =
-      Lexicon.canonical(input) ?? vocabulary?.lookup(input) ?? Self.expressions[input.lowercased()]
+      Lexicon.canonical(input) ?? vocabulary?.lookup(input) ?? Self.expressions[key] ?? reading
     if let approved, approved.word == input || approved.id == canonical?.id {
       ready = Self.supplement(approved, with: generated)
     } else {

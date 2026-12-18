@@ -79,3 +79,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [ ] **Sign in with Apple & Universal iPad Layout**
   - *Files:* `App/Views/Accounts.swift`, `App/Services/Cloud.swift`, `DeutschMaster.xcodeproj` (`TARGETED_DEVICE_FAMILY = "1,2"`).
   - *Done when:* Users can authenticate via Sign in with Apple against Supabase, and iPad split/sheet layouts are verified for built-in mock exams.
+
+## Device checks for the card and vocabulary changes
+
+- Check switching between all three practice modes on a small iPhone, including B2.
+- Verify the original A1 and B1 PDFs against the rebuilt lists and check that lesson labels and clipped fragments are absent.
+- Test opening, answering, completing and restoring cards across calendar boundaries and syncing two devices. Check offline lookup of “Wegen” and all 20 grammar texts.

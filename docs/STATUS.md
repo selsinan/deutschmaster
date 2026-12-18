@@ -61,3 +61,7 @@ python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/
 - **`register_nick()` Confirmation Failure Risk:** In `Backend/setup.sql`, if two unconfirmed signups pick the same `nick`, the second user's email confirmation `UPDATE` on `auth.users` throws a `UNIQUE` violation in the trigger and blocks confirmation.
 - **Profile Enumeration & Missing Indexes:** `public.profiles` allows `SELECT ... USING (true)` for any authenticated user (enabling bulk scraping instead of exact-match lookup), and `friends(recipient)` / `inbox(recipient, sent desc)` lack secondary indexes.
 - **No ViewModel Unit Tests or Automated CI:** `Package.swift` excludes `App/ViewModels/`, `DeutschMaster.xcodeproj` has no `XCTest` target, and there is no `.github/workflows` CI pipeline yet.
+
+## Card and vocabulary changes awaiting iOS verification
+
+The dashboard counts distinct cards opened, answered and completed in the current calendar day, week or month. The latest timestamp per action and card is retained. Restoring a completed card does not erase the action. Older saves have no activity timestamps. The deck links directly to completed cards. Practice uses separate buttons for synonyms, expressions and the personal deck. Sprachbausteine contains 20 texts with 80 questions. Reading lookup includes offline glosses for common connectors and shift vocabulary. Alphabetic A1 and B1 caches rebuild from local PDFs.

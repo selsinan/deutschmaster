@@ -159,3 +159,47 @@ final class ExpressionDeckTests: XCTestCase {
     }
   }
 #endif
+
+extension WordListTests {
+  func testLessonCodesAndBrokenTableRows() {
+    for word in ["L1", "L12", "L 4", "ra", "Arbei", "(am best", "n) bestimm", "Arbeitsta"] {
+      XCTAssertNil(WordTable.entry(word, gloss: "", page: 1), word)
+    }
+    for word in ["am besten", "die Arbeit", "der Arbeitstag", "an", "Öl", "zu"] {
+      XCTAssertEqual(WordTable.entry(word + " L12", gloss: "", page: 1)?.word, word)
+    }
+  }
+
+  func testReadingLookup() throws {
+    let card = try XCTUnwrap(CardLookup("Wegen").ready)
+    XCTAssertEqual(card.word, "wegen")
+    XCTAssertTrue(card.tr.contains("nedeniyle"))
+    XCTAssertFalse(card.example.isEmpty)
+    XCTAssertEqual(CardLookup("wegen").ready?.id, card.id)
+  }
+
+  func testCurrentPeriodsAndDistinctCards() throws {
+    var calendar = Calendar(identifier: .gregorian)
+    calendar.timeZone = try XCTUnwrap(TimeZone(identifier: "Europe/Berlin"))
+    calendar.firstWeekday = 2
+    func date(_ day: Int) -> Date {
+      calendar.date(from: DateComponents(year: 2026, month: 12, day: day, hour: 12))!
+    }
+    var book = ProgressBook()
+    book.openCard("a", now: date(1))
+    book.reviewCard("b", now: date(15))
+    book.completeCard("c", now: date(18))
+    book.completeCard("c", now: date(18))
+    book.queueCard("c")
+    let today = book.counts(.day, now: date(18), calendar: calendar)
+    XCTAssertEqual(today.opened, 1)
+    XCTAssertEqual(today.reviewed, 0)
+    XCTAssertEqual(today.completed, 1)
+    let week = book.counts(.weekOfYear, now: date(18), calendar: calendar)
+    XCTAssertEqual(week.opened, 2)
+    XCTAssertEqual(week.reviewed, 1)
+    XCTAssertEqual(book.counts(.month, now: date(18), calendar: calendar).opened, 3)
+    XCTAssertEqual(try JSONDecoder().decode(ProgressBook.self,
+      from: JSONEncoder().encode(book)), book)
+  }
+}

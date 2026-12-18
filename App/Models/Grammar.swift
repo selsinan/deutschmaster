@@ -202,6 +202,141 @@ struct ClozeText: Identifiable {
         "Liebe Sara,", "hier ist ___ Einladung zum Sommerfest.", "Bitte nimm ___ Bus zum Bahnhof.",
         "Ich warte dort ___ dich.", "Ich hoffe, ___ du Zeit hast.",
       ], ids: ["A1_UNG", "A2_ACK", "B1_AUF", "B1_DASS"]),
+    ClozeText(
+      title: "Im Wohnheim",
+      lines: [
+        "Hallo Mia,",
+        "ich ___ seit gestern im Wohnheim.",
+        "Wir ___ im dritten Stock.",
+        "Das Zimmer ___ zwei Fenster.",
+        "Heute kommt ___ Schwester zu Besuch.",
+      ], ids: ["A1_SEIN", "A1_WOHNEN", "A1_HABEN", "A1_MEIN"]),
+    ClozeText(
+      title: "Am Badesee",
+      lines: [
+        "Hallo Tom,",
+        "wir treffen uns ___ zehn Uhr.",
+        "Bitte bring ___ Ball mit.",
+        "Ich komme mit ___ Fahrrad.",
+        "Der See ist wärmer ___ das Freibad.",
+      ], ids: ["A1_UHR", "A2_ACK", "A2_DAT", "A2_KOMP"]),
+    ClozeText(
+      title: "In der Praxis",
+      lines: [
+        "Guten Morgen,",
+        "Ihr Sohn ___ laut Ihrer Nachricht Fieber.",
+        "Wir haben heute ___ Termine mehr frei.",
+        "Bitte rufen Sie morgen ___ acht Uhr an.",
+        "Bringen Sie dann bitte ___ Überweisung mit.",
+      ], ids: ["A1_HABEN", "A1_KEIN", "A1_UHR", "A1_UNG"]),
+    ClozeText(
+      title: "Der Umzugstag",
+      lines: [
+        "Liebe Eva,",
+        "der erste Wagen ___ schon angekommen.",
+        "Tim kommt mit ___ zweiten Wagen.",
+        "Die Küche ist größer ___ gedacht.",
+        "Ich warte noch ___ den Schlüssel.",
+      ], ids: ["A2_PERFEKT", "A2_DAT", "A2_KOMP", "B1_AUF"]),
+    ClozeText(
+      title: "Der Kochabend",
+      lines: [
+        "Lieber Ali,",
+        "ich nehme heute ___ einem Kochkurs teil.",
+        "Ich versuche, eine Suppe ohne Rezept ___ kochen.",
+        "Ich kaufe mehr Gemüse, ___ wir genug für alle haben.",
+        "Ich hoffe, ___ du mitisst.",
+      ], ids: ["B1_AN", "B1_ZU", "B1_DAMIT", "B1_DASS"]),
+    ClozeText(
+      title: "Im Fundbüro",
+      lines: [
+        "Guten Tag,",
+        "ich melde mich, ___ ich meinen Rucksack vermisse.",
+        "Es ist ein Rucksack, ___ zwei rote Gurte hat.",
+        "Ich bitte ___ eine kurze Rückmeldung.",
+        "Sie erreichen mich telefonisch, ___ ich gerade unterwegs bin.",
+      ], ids: ["B1_WEIL", "B1_REL", "B1_BITTE", "B2_OBWOHL"]),
+    ClozeText(
+      title: "Die Fortbildung",
+      lines: [
+        "Hallo Ben,",
+        "ich bereite mich ___ die Fortbildung vor.",
+        "Der Kurs findet in der ___ Halle statt.",
+        "Jeder Teilnehmer ___ einzeln beraten.",
+        "Ich mache mir Notizen, ___ ich später nichts vergesse.",
+      ], ids: ["B1_PREP", "B2_ADJ", "B2_PASSIV", "B1_DAMIT"]),
+    ClozeText(
+      title: "Die Baustelle",
+      lines: [
+        "Liebe Nachbarn,",
+        "wegen ___ Umbaus bleibt der Hof gesperrt.",
+        "Der Eingang ___ am Freitag verlegt.",
+        "Bitte nutzen Sie ___ Seiteneingang.",
+        "Wir bitten ___ Verständnis.",
+      ], ids: ["B2_GEN", "B2_PASSIV", "A2_ACK", "B1_BITTE"]),
+    ClozeText(
+      title: "Der Schichttausch",
+      lines: [
+        "Hallo Frau Roth,",
+        "ich würde gern tauschen, ___ mein Sohn krank ist.",
+        "Am Freitag ___ ich die Frühschicht übernehmen können, aber da war der Plan schon fertig.",
+        "Vielleicht ___ Sie mir eine Alternative vorschlagen?",
+        "Ich hoffe, ___ das für Sie passt.",
+      ], ids: ["B1_WEIL", "B2_HAETTE", "B2_KII", "B1_DASS"]),
+    ClozeText(
+      title: "Die Zugstörung",
+      lines: [
+        "Liebe Kolleginnen und Kollegen,",
+        "mein Zug ___ nur bis Bonn gefahren.",
+        "Ich warte ___ den Ersatzbus.",
+        "Ich versuche, mich online einzuwählen, ___ das Netz schwach ist.",
+        "Bitte schickt mir den Link, ___ ich teilnehmen kann.",
+      ], ids: ["A2_PERFEKT", "B1_AUF", "B2_OBWOHL", "B1_DAMIT"]),
+    ClozeText(
+      title: "Der Forschungsbericht",
+      lines: [
+        "Aus dem Ausschussprotokoll",
+        "Die Leiterin erklärte, die Stichprobe ___ zu klein.",
+        "Mehrere Gruppen seien gar nicht befragt ___.",
+        "Die Daten sind daher mit Vorsicht ___ interpretieren.",
+        "Je größer die Stichprobe ist, ___ genauer wird die Schätzung.",
+      ], ids: ["C1_REDE", "C1_GEWESEN", "C1_PART", "C1_JE"]),
+    ClozeText(
+      title: "Die Abstimmung",
+      lines: [
+        "Bericht aus dem Stadtrat",
+        "Der Antrag wurde geändert, ___ dass die Öffentlichkeit davon erfuhr.",
+        "Die Fraktion, ___ Sprecher den Entwurf vorgelegt hatte, protestierte.",
+        "Es gab ___ eine Aussprache, aber keine Einigung.",
+        "Das Problem besteht ___, dass eine Mehrheit fehlt.",
+      ], ids: ["C1_OHNE", "C1_REL", "C1_KONZ", "C2_KORRELAT"]),
+    ClozeText(
+      title: "Das Gutachten",
+      lines: [
+        "Auszug aus der Stellungnahme",
+        "Der Ausschuss handelte ___ seines gesetzlichen Auftrags.",
+        "Die Frist verstrich, ___ dass ein Entwurf vorlag.",
+        "Es blieb kaum Zeit für eine Prüfung, ___ denn für eine Anhörung.",
+        "Die Unterlagen sind bis Montag ___ ergänzen.",
+      ], ids: ["C2_KRAFT", "C1_OHNE", "C2_GESCHWEIGE", "C1_PART"]),
+    ClozeText(
+      title: "Der Chorabend",
+      lines: [
+        "Hallo Lina,",
+        "ich ___ heute zum ersten Mal im Chor.",
+        "Du ___ doch auch dabei, oder?",
+        "Die Probe beginnt ___ sieben Uhr.",
+        "Ich bringe ___ Gitarre mit.",
+      ], ids: ["A1_SEIN", "A1_BIST", "A1_UHR", "A1_MEIN"]),
+    ClozeText(
+      title: "Das Stipendium",
+      lines: [
+        "Liebe Nora,",
+        "ich bewerbe mich ___ ein Stipendium.",
+        "Ich habe angefangen, die Unterlagen ___ sammeln.",
+        "Ein Dozent, ___ mich gut kennt, schreibt ein Gutachten.",
+        "Ich bin zuversichtlich, ___ die Konkurrenz groß ist.",
+      ], ids: ["B1_UM", "B1_ZU", "B1_REL", "B2_OBWOHL"]),
   ]
 }
 

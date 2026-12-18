@@ -230,10 +230,47 @@ struct ExamCountdown: Codable, Equatable {
 }
 
 struct ProgressBook: Codable, Equatable {
+  // For current calendar periods only the latest occurrence per card is needed.
+  struct Activity: Codable, Equatable {
+    var opened: Date?
+    var reviewed: Date?
+    var completed: Date?
+
+    mutating func merge(_ other: Activity) {
+      opened = [opened, other.opened].compactMap { $0 }.max()
+      reviewed = [reviewed, other.reviewed].compactMap { $0 }.max()
+      completed = [completed, other.completed].compactMap { $0 }.max()
+    }
+  }
+  var activity: [String: Activity]?
+
+  mutating func openCard(_ id: String, now: Date = Date()) {
+    if activity == nil { activity = [:] }
+    activity?[id, default: Activity()].opened = now
+  }
+
+  mutating func reviewCard(_ id: String, now: Date = Date()) {
+    openCard(id, now: now)
+    activity?[id]?.reviewed = now
+  }
+
+  func counts(_ period: Calendar.Component, now: Date = Date(), calendar: Calendar = .current)
+    -> (opened: Int, reviewed: Int, completed: Int)
+  {
+    guard let start = calendar.dateInterval(of: period, for: now)?.start,
+      let activity else { return (0, 0, 0) }
+    func count(_ key: KeyPath<Activity, Date?>) -> Int {
+      activity.values.compactMap { $0[keyPath: key] }.filter { start <= $0 && $0 <= now }.count
+    }
+    return (count(\.opened), count(\.reviewed), count(\.completed))
+  }
+
   var countdown: ExamCountdown?
   var repeatIDs: Set<String>?
 
-  mutating func completeCard(_ id: String) {
+  mutating func completeCard(_ id: String, now: Date = Date()) {
+    openCard(id, now: now)
+    activity?[id]?.completed = now
     learned.insert(id)
     missed[id] = nil
     repeatIDs?.remove(id)
@@ -304,6 +341,7 @@ struct ProgressBook: Codable, Equatable {
     return true
   }
   mutating func answer(_ card: Card, correct: Bool, now: Date = Date()) {
+    reviewCard(card.id, now: now)
     reviews[card.id, default: Review()].mark(correct, now: now)
     if !correct {
       learned.remove(card.id)

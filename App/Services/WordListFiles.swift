@@ -16,10 +16,20 @@ struct WordListFiles {
   func read() -> WordCollection {
     var lists = [WordList: [WordEntry]]()
     for source in WordList.allCases {
+      #if canImport(PDFKit)
+        // Rebuild older alphabetic tables once from the original on-device PDF.
+        if (source == .a1 || source == .b1),
+          FileManager.default.fileExists(atPath: pdf(source).path),
+          !FileManager.default.fileExists(atPath: records(source).appendingPathExtension("v2").path)
+        {
+          try? ingest(pdf(source), source: source)
+        }
+      #endif
       guard let data = try? Data(contentsOf: records(source)),
         let entries = try? JSONDecoder().decode([WordEntry].self, from: data), !entries.isEmpty
       else { continue }
-      lists[source] = entries
+      let valid = entries.filter { WordTable.isHeadword($0.word) }
+      if !valid.isEmpty { lists[source] = valid }
     }
     return WordCollection(lists)
   }
@@ -90,6 +100,53 @@ struct WordListFiles {
       }
     }
 
+    // PDFKit can interleave the text runs of adjacent columns. Read glyphs
+    // in physical order and split only at a visible gap between columns.
+    private func alphabeticCells(_ page: PDFPage, box: CGRect) -> [WordTable.Cell] {
+      guard let string = page.string, string.utf16.count == page.numberOfCharacters else {
+        return tableCells(page, box: box)
+      }
+      let text = string as NSString
+      var glyphs: [(rect: CGRect, value: String)] = []
+      for i in 0..<text.length {
+        let rect = page.characterBounds(at: i)
+        guard !rect.isEmpty, rect.intersects(box) else { continue }
+        let value = text.substring(with: NSRange(location: i, length: 1))
+        if !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+          glyphs.append((rect, value))
+        }
+      }
+      var cells = [WordTable.Cell]()
+      let ordered = glyphs.sorted { $0.rect.midY > $1.rect.midY }
+      var start = 0
+      while start < ordered.count {
+        let y = ordered[start].rect.midY
+        var end = start + 1
+        while end < ordered.count && y - ordered[end].rect.midY < 3 { end += 1 }
+        var bounds = CGRect.null
+        var word = ""
+        func flush() {
+          guard !word.isEmpty else { return }
+          cells.append(.init(x: (bounds.minX - box.minX) / box.width,
+            y: (box.maxY - y) / box.height, text: word))
+          word = ""
+          bounds = .null
+        }
+        for glyph in ordered[start..<end].sorted(by: { $0.rect.minX < $1.rect.minX }) {
+          if !bounds.isNull {
+            let gap = glyph.rect.minX - bounds.maxX
+            if gap > 8 { flush() }
+            else if gap > 1.4 { word += " " }
+          }
+          word += glyph.value
+          bounds = bounds.union(glyph.rect)
+        }
+        flush()
+        start = end
+      }
+      return cells
+    }
+
     func ingest(_ url: URL, source: WordList) throws {
       let access = url.startAccessingSecurityScopedResource()
       defer { if access { url.stopAccessingSecurityScopedResource() } }
@@ -103,14 +160,18 @@ struct WordListFiles {
           guard let page = doc.page(at: i) else { return }
           let box = page.bounds(for: .cropBox)
           guard !box.isEmpty else { return }
-          let cells = tableCells(page, box: box)
+          let cells = (source == .a1 || source == .b1)
+            ? alphabeticCells(page, box: box) : tableCells(page, box: box)
           entries += WordTable.parse(cells, source: source, page: i + 1)
         }
       }
       guard entries.count >= 10 else { throw CocoaError(.fileReadCorruptFile) }
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-      try Data(contentsOf: url).write(to: pdf(source), options: .atomic)
+      if url != pdf(source) {
+        try Data(contentsOf: url).write(to: pdf(source), options: .atomic)
+      }
       try save(entries, source: source)
+      try? Data().write(to: records(source).appendingPathExtension("v2"), options: .atomic)
     }
   #endif
 }
