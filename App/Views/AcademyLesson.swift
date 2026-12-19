@@ -5,6 +5,16 @@ struct AcademyMap: View {
   @EnvironmentObject private var store: StudyStore
   private var topics: [AcademyTopic] { AcademyTopic.course(level) }
 
+  private func unit(_ i: Int) -> String {
+    switch level {
+    case .A1: return [L("Kendini tanıt"), L("Nesneler ve sorular"), L("Günlük hayat")][i]
+    case .A2: return [L("Yer ve yön"), L("Fiiller ve edatlar"), L("Zaman ve koşul")][i]
+    case .B1: return [L("Fiiller ve edatlar"), L("Cümleleri bağla"), L("Amaç ve istek")][i]
+    case .B2: return [L("İsimler ve edatlar"), L("Görüşünü açıkla"), L("Resmî dil ve varsayımlar")][i]
+    case .C1, .C2: return [L("Cümleler arası ilişkiler"), L("Resmî anlatım")][i]
+    }
+  }
+
   var body: some View {
     if !topics.isEmpty {
       Section("Lumi Akademi") {
@@ -24,7 +34,11 @@ struct AcademyMap: View {
             Label("Günlük çalışma · 5 dk", systemImage: "timer")
           }
         }.padding(.vertical, 6)
-        ForEach(topics) { topic in
+        let nextID = topics.first { (store.book.academy?[$0.id]?.solved.count ?? 0) < 20 }?.id
+        ForEach(Array(topics.enumerated()), id: \.element.id) { index, topic in
+          if index % 5 == 0 {
+            Text(L("Adım {0} · {1}", index / 5 + 1, unit(index / 5))).font(.headline).foregroundStyle(.indigo)
+          }
           let entry = store.book.academy?[topic.id] ?? AcademyRecord()
           let pending =
             store.book.rules?[topic.id] != nil || entry.retry != nil
@@ -41,7 +55,11 @@ struct AcademyMap: View {
               .foregroundStyle(pending ? Color.orange : Color.indigo)
               VStack(alignment: .leading) {
                 Text(verbatim: topic.title).font(.headline)
-                if pending { Text("Tekrar önerisi").font(.caption).foregroundStyle(.secondary) }
+                if pending {
+                  Text("Tekrar önerisi").font(.caption).foregroundStyle(.secondary)
+                } else if topic.id == nextID {
+                  Text("Sıradaki konu").font(.caption).foregroundStyle(.indigo)
+                }
               }
               Spacer()
               Text(verbatim: "\(entry.solved.count) / 20").monospacedDigit().font(.caption)

@@ -110,13 +110,17 @@ extension WordEntry {
     uniquingKeysWith: { first, _ in first })
 
   func card(_ source: WordList) -> Card? {
-    guard ScanReview.valid(word) else { return nil }
+    guard ScanReview.valid(word), WordTable.isHeadword(word) else { return nil }
+    if var reading = CardLookup.readingCard(word), reading.id == word.lowercased() || reading.bare.lowercased() == word.lowercased() {
+      if source != .dtz { reading.assignedLevel = source.level }
+      return reading
+    }
     if var full = Self.local[word.lowercased()] {
       if source != .dtz { full.assignedLevel = source.level }
       if full.forms.isEmpty { full.forms = forms }
       return full
     }
-    guard !gloss.isEmpty, word.caseInsensitiveCompare(gloss) != .orderedSame else { return nil }
+    guard WordTable.cleanGloss(gloss, language: source.language), word.caseInsensitiveCompare(gloss) != .orderedSame else { return nil }
     return Card(
       word: word, tr: gloss, en: source.language == "EN" ? gloss : "",
       de: source.language == "DE" ? gloss : "", forms: forms, sentences: [],
@@ -130,11 +134,22 @@ struct WordTable {
     let text: String
   }
 
+  static func cleanGloss(_ text: String, language: String) -> Bool {
+    let words = text.split(whereSeparator: \.isWhitespace)
+    guard let first = words.first, text.contains(where: \.isLetter) else { return false }
+    if language == "TR" || language == "EN" {
+      if ["der", "die", "das", "sich"].contains(first.lowercased()), words.count > 1 { return false }
+      if text.range(of: #"[ßäÄ]"#, options: .regularExpression) != nil { return false }
+    }
+    return true
+  }
+
   static func isHeadword(_ word: String) -> Bool {
     guard word.count > 1, word.contains(where: \.isLetter),
       word.range(of: #"(?i)^(?:L\s*\.?\s*\d+[a-z]?|PDF|Lektion|Seite)$"#,
         options: .regularExpression) == nil,
-      !["ra", "un", "Aben", "Arbei", "Arbeitsta", "besten"].contains(word)
+      !["ra", "un", "aben", "arbei", "arbeitsta", "besten", "ine", "betreuun", "die betreuun"].contains(word.lowercased()),
+      !word.contains("…")
     else { return false }
     var depth = 0
     for character in word {
@@ -150,7 +165,7 @@ struct WordTable {
       whereSeparator: \.isWhitespace
     ).joined(separator: " ")
     guard text.count > 1, text.count < 150, text.contains(where: \.isLetter),
-      !text.contains("©"), !text.contains("www."), !text.contains("Wortschatzliste"),
+      !text.hasPrefix("Bsp. -"), !text.contains("©"), !text.contains("www."), !text.contains("Wortschatzliste"),
       !text.contains("Einfach gut"), !text.contains("Einfach besser"),
       ![
         "deutsch", "englisch", "türkisch", "übersetzung", "wortschatz", "wort", "lektion", "seite",
@@ -230,5 +245,14 @@ struct WordTable {
       let gloss = columns.count == 2 && columns[1].contains(where: \.isLetter) ? columns[1] : ""
       return [entry(columns[0], gloss: gloss, page: page)].compactMap { $0 }
     }
+  }
+}
+
+extension Card {
+  func validForMeaningGame(_ language: String) -> Bool {
+    let value = language == "EN" ? en : language == "DE" ? de : tr
+    if language == "TR", tr == en, context?.hasPrefix(WordList.a21.title) == true { return false }
+    return WordTable.isHeadword(word) && WordTable.cleanGloss(value, language: language)
+      && value.caseInsensitiveCompare(word) != .orderedSame
   }
 }

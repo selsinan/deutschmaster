@@ -154,6 +154,13 @@ final class ExpressionDeckTests: XCTestCase {
         } else {
           XCTAssertEqual(translated, 0, source.title)
         }
+        if source == .b500 {
+          XCTAssertTrue(entries.contains { $0.word == "die Betreuung" && $0.gloss == "gözetim" })
+          XCTAssertTrue(entries.contains { $0.word == "die Hälfte" && $0.gloss == "yarısı" })
+          XCTAssertTrue(entries.contains { $0.word == "sich krankmelden" && $0.gloss.hasSuffix("bildirmek") })
+          XCTAssertFalse(entries.contains { $0.word.hasPrefix("Bsp. -") })
+          XCTAssertFalse(entries.contains { $0.word == "ine" || $0.gloss == "die Betreuun" })
+        }
         print(source.title, entries.count, translated)
       }
     }

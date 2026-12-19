@@ -3,6 +3,7 @@ import SwiftUI
 struct Practice: View {
   @EnvironmentObject var store: StudyStore
   @Environment(\.dynamicTypeSize) private var typeSize
+  @AppStorage("translation") private var language = "TR"
   let mode: Mode
   @State private var round = Round()
   @State private var reveal = false
@@ -18,6 +19,7 @@ struct Practice: View {
     case .daily: return store.today
     case .errors: return store.book.missed.values.sorted { $0.id < $1.id }
     case .article: return store.cards.filter { $0.article != nil }
+    case .match: return store.cards.filter { $0.validForMeaningGame(language) }
     case .chunks: return store.cards.filter { $0.chunks.contains("-") }
     case .synonym:
       if grouping == .deck { return store.cards.filter { !$0.de.isEmpty } }
@@ -68,7 +70,7 @@ struct Practice: View {
             }
           }.cardStack()
         } else {
-          Quiz(card: card, mode: mode, options: mode == .synonym ? pool : store.cards) { ok in
+          Quiz(card: card, mode: mode, options: mode == .synonym || mode == .match ? pool : store.cards) { ok in
             finish(card, ok)
           }.id(
             run.uuidString + card.id)
@@ -84,6 +86,7 @@ struct Practice: View {
       .onChange(of: round.queue.first?.id, initial: true) { _, id in
         if let id { store.book.openCard(id) }
       }
+      .onChange(of: language) { _, _ in if mode == .match { restart() } }
       .onAppear {
         if !initialized {
           restart()

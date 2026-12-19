@@ -129,7 +129,7 @@ private struct WordListDetail: View {
           Button {
             let personal = store.book.personal.first { $0.id == entry.word.lowercased() }
             draft =
-              personal ?? entry.card(source)
+              personal.map(CardLookup.fillingBlanks) ?? entry.card(source)
               ?? Card(
                 word: entry.word, tr: "", forms: entry.forms,
                 assignedLevel: source == .dtz ? store.track?.level : source.level)
@@ -149,7 +149,9 @@ private struct WordListDetail: View {
         }
       }
     }.searchable(text: $query).navigationTitle(source.title)
-      .sheet(item: $draft) { CardEditor(draft: $0, editing: store.book.personal.contains($0)) }
+      .sheet(item: $draft) { card in
+        CardEditor(draft: card, editing: store.book.personal.contains { $0.id == card.id })
+      }
   }
 }
 

@@ -74,14 +74,13 @@ struct StudyText: View {
   let text: String
   var size: CGFloat? = nil
   var bold = false
+  var exampleSource: String?
   @State private var draft: Card?
   var body: some View {
     Passage(text: text, size: size, bold: bold) { term in
-      let context =
-        text.components(separatedBy: CharacterSet(charactersIn: ".!?\n")).first {
-          $0.contains(term)
-        } ?? text
-      draft = Card(word: term, tr: "", context: String(context.prefix(420)))
+      let source = exampleSource ?? text
+      let sentence = CardLookup.sourceExample(source, word: term)
+      draft = Card(word: term, tr: "", example: sentence ?? "", context: sentence ?? String(source.prefix(420)))
     }.sheet(item: $draft) { selection in
       CardEditor(draft: selection).presentationDetents([.medium, .large]).presentationDragIndicator(
         .visible)

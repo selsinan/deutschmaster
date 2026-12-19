@@ -250,6 +250,9 @@ struct Inbox: View {
               name = ""
             }
           }
+        }
+        Section("Arkadaşlık istekleri") {
+          if store.pending.isEmpty { Text("Bekleyen istek yok.").foregroundStyle(.secondary) }
           ForEach(store.pending) { f in
             HStack {
               Button(L("{0} · Kabul et", f.author.nick)) {
@@ -294,7 +297,12 @@ struct Inbox: View {
             }
           }
         }
-        Section("Paylaşılan kartlar") {
+        Section {
+          NavigationLink("Kart gönder") { Library() }
+        } footer: {
+          Text("Kartı aç ve Kart işlemleri menüsünden arkadaşını seç.")
+        }
+        Section("Gelen kartlar") {
           if store.mail.isEmpty { Text("Henüz kart yok.").foregroundStyle(.secondary) }
           ForEach(store.mail) { message in
             VStack(alignment: .leading, spacing: 8) {
@@ -346,7 +354,7 @@ struct Inbox: View {
         }
       }
       .navigationTitle(
-        "Gelenler"
+        "Arkadaşlar ve kart paylaşımı"
       )
       .sheet(item: $editing) { message in
         CardEditor(draft: message.card) { card in accept(message, card: card) }

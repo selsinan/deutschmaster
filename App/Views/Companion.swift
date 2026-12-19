@@ -266,12 +266,14 @@ struct ProfileView: View {
             }.count)
         )
         Button("Sınav değiştir") { store.track = nil }
+        NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
+      }
+      Section {
         NavigationLink {
           Inbox()
         } label: {
-          Label("Gelenler", systemImage: "tray")
+          Label("Arkadaşlar ve kart paylaşımı", systemImage: "person.2")
         }.badge(store.pending.count + store.mail.count)
-        NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
       }
       Section("Ayarlar") {
         NavigationLink {

@@ -94,6 +94,12 @@ struct ShortMock: View {
         "„Neben“ burada ek bir belge gerektiğini anlatır."),
     ]
   }
+  private var writingPrompt: String {
+          edition?.examWriting
+            ?? (track.job
+              ? "Schreiben Sie Frau Kurz. Nennen Sie den neuen Termin, kündigen Sie die Liste an und bitten Sie um Bestätigung."
+              : "Schreiben Sie der Bibliothek. Erklären Sie Ihr Problem und bitten Sie um eine alternative Abholzeit.")
+  }
   var body: some View {
     Page {
       if deadline == nil {
@@ -118,7 +124,7 @@ struct ShortMock: View {
         Text(passage).panel()
         ForEach(questions.indices, id: \.self) { i in
           let item = questions[i]
-          if i == 3 {
+          if i == (edition?.examReading.count ?? 3) {
             Text("Hören").font(.headline)
             if edition != nil { Text(ListeningFormat(track: track).instruction) }
             if done {
@@ -148,7 +154,7 @@ struct ShortMock: View {
                 Label(
                   item.options[n],
                   systemImage: answers[i] == n ? "largecircle.fill.circle" : "circle")
-              }.disabled(done || (i >= 3 && plays == 0))
+              }.disabled(done || (i >= (edition?.examReading.count ?? 3) && plays == 0))
             }
             if done {
               Label(
@@ -159,18 +165,11 @@ struct ShortMock: View {
           }.panel()
         }
         Text("Schreiben").font(.headline)
-        Text(
-          edition?.examWriting
-            ?? (track.job
-              ? "Schreiben Sie Frau Kurz. Nennen Sie den neuen Termin, kündigen Sie die Liste an und bitten Sie um Bestätigung."
-              : "Schreiben Sie der Bibliothek. Erklären Sie Ihr Problem und bitten Sie um eine alternative Abholzeit.")
-        ).font(.headline)
+        Text(verbatim: writingPrompt).font(.headline)
         TextField("Yanıtın", text: $draft, axis: .vertical).lineLimit(5...12).panel().disabled(
           done)
         if done {
-          Text(
-            "Öz değerlendirme · İstenen her noktaya değindin mi? Hitap, fiil konumu ve kapanış uygun mu?"
-          )
+          WritingFeedback(prompt: writingPrompt, draft: draft, level: track.level)
           Button("Tekrar dene") {
             answers = [:]
             draft = ""
@@ -209,5 +208,31 @@ struct ShortMock: View {
         player.stop()
         store.stopSpeech()
       }
+  }
+}
+
+struct WritingFeedback: View {
+  let prompt: String
+  let draft: String
+  let level: Level
+  var body: some View {
+    let result = WritingAssessment(prompt: prompt, draft: draft, level: level)
+    VStack(alignment: .leading, spacing: 10) {
+      Text(L("Yazma geri bildirimi · {0} kelime", result.count)).font(.headline)
+      if let issue = result.issue { Label(issue, systemImage: "pencil.line") }
+      if result.needsPunctuation { Text("Cümle sonlarına noktalama işareti ekle.") }
+      ForEach(result.signals, id: \.error) { fix in
+        Text(verbatim: fix.error + " → " + fix.correction).bold()
+      }
+      if !result.found.isEmpty {
+        Text("Metinde bulunan ipuçları").bold()
+        Text(verbatim: result.found.joined(separator: " · "))
+      }
+      if !result.missing.isEmpty {
+        Text("Eksik olabilecek noktalar ve örnekler").bold()
+        ForEach(result.missing, id: \.self) { Text(verbatim: $0) }
+      }
+      Text("Bu kontrol sözcükleri ve bazı dil bilgisi kalıplarını tarar. İçeriğin doğruluğunu ölçmez ve sınav puanına katılmaz.").font(.footnote).foregroundStyle(.secondary)
+    }.panel()
   }
 }

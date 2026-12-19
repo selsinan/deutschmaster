@@ -130,11 +130,8 @@ private struct WritingExercise: View {
             get: { store.book.drafts[key] == "1" }, set: { store.book.drafts[key] = $0 ? "1" : nil }
           ))
       }
-      if let issue {
-        Label(issue, systemImage: "pencil.line").font(.callout).foregroundStyle(.secondary)
-      } else {
-        Text("Bu kontrol yalnızca uzunluğu, tekrarları ve Almanca kelimeleri denetler.").font(
-          .footnote)
+      if !draft.isEmpty {
+        WritingFeedback(prompt: item.1, draft: draft, level: track.level)
       }
       Button("Çalışmayı bitir") {
         store.book.noteGrammar(in: draft)

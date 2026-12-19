@@ -4,6 +4,10 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Fix translated PDF column alignment and filter the meaning game in all three languages. Cover the reported fragments and correctly paired translations with regression tests.
+- [x] Add localized example meanings, German transformations, ordered Academy units and the remaining C1/C2 lessons.
+- [x] Separate friends and card sharing from exams, add local writing feedback and offer all-section practice for each supported track.
+- [ ] Check the migrated vocabulary cache, language switching with personal edits and long mock forms on a small iPhone. Compare additional task variants with each provider before offering full-length timed simulations.
 - [x] Add built-in timed mini tests across levels, retire booklet imports, add daily speaking and route the daily checklist to the next exercise.
 - [ ] Verify on device with installed and missing language packs, silent mode, RSS without Apple Intelligence and a second test account after applying `Backend/friends.sql`.
 
@@ -12,7 +16,7 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ## P0 — Working Tree Cleanup & Fast Bug Fixes (Completed)
 
-- [x] **Lumi Academy through B2**
+- [x] **Lumi Academy through C2**
   - Includes a mixed daily session and limited rule detection on submitted speech, writing and check-ins. Check drag and drop, device dictation, voice playback and Dynamic Type on iPhone. The existing advanced rule cards remain available.
 - [x] **Review spelling before saving personal cards**
   - Typed and selected words follow the same confirmation flow as scans. Changing the word clears the review and prior fields. Verify Vision, German keyboard suggestions and on-device generation on iPhone.

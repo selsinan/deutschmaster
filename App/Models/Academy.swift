@@ -16,7 +16,7 @@ struct AcademyTopic: Identifiable {
   }
 
   static func course(_ level: Level) -> [Self] {
-    all.filter { $0.id.hasPrefix(level.rawValue + "_") }
+    all.filter { $0.id.hasPrefix(level.rawValue + "_") }.sorted { $0.rule.position < $1.rule.position }
   }
 
   var exercises: [AcademyExercise] {
@@ -51,6 +51,7 @@ struct AcademyTopic: Identifiable {
       let left = records[a.element.id]?.memory.due ?? .distantPast
       let right = records[b.element.id]?.memory.due ?? .distantPast
       if left != right { return left < right }
+      if x == 2 { return a.offset < b.offset }
       return (a.offset + day) % course.count < (b.offset + day) % course.count
     }
     return ordered.prefix(5).enumerated().compactMap { index, pair in

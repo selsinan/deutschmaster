@@ -9,7 +9,7 @@ extension AcademyTopic {
     A1_WOHNEN|wir · wohnen|Wir ___ am Markt.|Seit Mai ___ wir hier.|Wo wohnt ihr?
     A1_MEIN|mein / meine|Hier ist ___ Schwester.|Das ist ___ Adresse.|Stell deine Familie vor.
     A1_KEIN|kein / keine|Hier fahren ___ Züge.|Heute kommen ___ Gäste.|Was hast du heute nicht im Kühlschrank?
-    A1_UNG|die · -ung|Wann beginnt ___ Prüfung?|Hier fehlt ___ Unterschrift.|Frag nach der Rechnung.
+    A1_UNG|die · -ung|Wann beginnt ___ Prüfung?|Wie groß ist ___ Wohnung?|Frag nach der Rechnung.
     A1_UHR|um · Uhrzeit|Der Film beginnt ___ neun Uhr.|Ich frühstücke ___ sieben Uhr.|Wann stehst du auf?
     A1_AUS|aus · Herkunft|Wir kommen ___ Spanien.|Sie kommt ___ Japan.|Woher kommst du?
     A1_NACH|nach · Reiseziel|Er reist ___ Madrid.|Wir fahren ___ Leipzig.|Wohin fährst du morgen?
@@ -63,6 +63,26 @@ extension AcademyTopic {
     B2_REDE|Konjunktiv I|Der Arzt erklärt, die Lage ___ stabil.|Sie sagt, der Bericht ___ fertig.|Gib die Aussage eines Kollegen wieder.
     B2_ZWAR|zwar … aber|Der Weg ist ___ lang, aber sicher.|Wir haben ___ Zeit, aber kein Geld.|Wäge Vor- und Nachteile eines Angebots ab.
     B2_ZUK|sein + zu|Die Unterlagen sind bis Freitag ___ senden.|Der Betrag ist sofort ___ zahlen.|Formuliere eine verbindliche Anweisung.
+    C1_KONZ|zwar … aber|Der Weg ist ___ kurz, aber steil.|Sie ist ___ jung, aber erfahren.|Vergleiche Preis und Qualität.
+    C1_JE|je … desto|Je früher wir buchen, ___ günstiger wird es.|Je öfter ich übe, ___ leichter fällt es mir.|Verbinde Zeit und Lernerfolg.
+    C1_OHNE|ohne dass|Es wurde dunkel, ___ dass wir es merkten.|Er kündigte, ___ dass jemand davon wusste.|Was blieb unbemerkt?
+    C1_ANSTATT|statt zu|Er las weiter, ___ zu antworten.|Sie ging, ___ zu warten.|Nenne eine andere Handlung.
+    C1_REL|deren|Die Frau, ___ Auto fehlt, ruft an.|Die Schule, ___ Dach neu ist, öffnet heute.|Beschreibe eine Person über ihren Beruf.
+    C1_BEZUG|worauf|Das ist es, ___ ich warte.|Das ist etwas, ___ wir stolz sind.|Worauf hoffst du?
+    C1_REDE|Indirekte Rede|Sie erklärt, die Frist ___ vorbei.|Er meint, das Ziel ___ erreichbar.|Gib eine Aussage weiter.
+    C1_PART|sein + zu|Die Rechnung ist bis morgen ___ bezahlen.|Das Formular ist vollständig auszufüllen und ___ unterschreiben.|Formuliere eine Pflicht.
+    C1_GEWESEN|Passiv im Perfekt|Die Straße ist gesperrt ___.|Das Paket ist abgeholt ___.|Was ist erledigt worden?
+    C1_MODAL|haben … müssen|Wir haben früh aufstehen ___.|Er hat alles allein bezahlen ___.|Was musstest du gestern tun?
+    C2_KAUM|kaum … da|Kaum war ich zu Hause, ___ rief sie an.|Kaum saßen wir, ___ fuhr der Zug los.|Erzähle zwei schnelle Ereignisse.
+    C2_VERGLEICH|als + Konjunktiv|Sie sprach, ___ wäre sie dabei gewesen.|Er lachte, ___ hätte er gewonnen.|Beschreibe einen Eindruck.
+    C2_IRREAL|Irreale Vergangenheit|Wäre ich früher aufgestanden, ___ ich den Bus erwischt.|Wäre sie hier gewesen, ___ sie geholfen.|Was wäre anders gelaufen?
+    C2_GESCHWEIGE|geschweige denn|Er hat kaum Zeit zu essen, ___ denn zu kochen.|Sie kann kaum gehen, ___ denn laufen.|Steigere eine Schwierigkeit.
+    C2_NICHT|nicht zuletzt|Das half ___ zuletzt den Kindern.|Wir siegten ___ zuletzt dank ihres Einsatzes.|Hebe einen Grund hervor.
+    C2_KRAFT|kraft|Sie leitete die Sitzung ___ ihres Amtes.|Sie sprach ___ ihrer Vollmacht.|Begründe eine Befugnis.
+    C2_UNGEACHTET|ungeachtet|Sie blieb ___ der Gefahr.|Er ging ___ unserer Warnung.|Nenne ein ignoriertes Hindernis.
+    C2_GEDENKEN|gedenken|Wir gedenken ___ Opfer des Unglücks.|Sie gedenken ___ Toten.|Wessen wird heute gedacht?
+    C2_KORRELAT|darin|Die Gefahr besteht ___, zu spät zu reagieren.|Der Vorteil liegt ___, Zeit zu sparen.|Worin besteht das Problem?
+    C2_PASSIV|Zustand in der Vergangenheit|Die Straße ist lange gesperrt ___.|Das Büro ist über Nacht verschlossen ___.|Beschreibe einen früheren Zustand.
     """
 
   // ID, choices (correct first), explanations in TR/EN/DE, three prompts.

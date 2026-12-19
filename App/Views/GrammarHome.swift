@@ -22,6 +22,10 @@ struct XRay: View {
       if !verb.isEmpty {
         Label(rule.answer + "   →   " + verb, systemImage: "arrow.turn.down.right").bold()
       }
+      if sentence == rule.sentence(0) {
+        Text(verbatim: rule.plainExample(language)).foregroundStyle(.secondary)
+        Text(verbatim: rule.patternExample).font(.subheadline.bold()).foregroundStyle(.indigo)
+      }
       Text(rule.explanation(language)).font(.callout)
     }
   }
@@ -73,7 +77,7 @@ struct GrammarHome: View {
               Label(rule.sentence(0), systemImage: "play.circle.fill")
             }.buttonStyle(.borderless)
             DisclosureGroup("Kural") {
-              Text(rule.explanation(language)).frame(maxWidth: .infinity, alignment: .leading)
+              XRay(rule: rule, variant: 0)
             }.font(.subheadline)
           }.padding(.vertical, 4)
         }
@@ -156,7 +160,8 @@ struct SprachTrainer: View {
           VStack(alignment: .leading, spacing: 12) {
             let line = item.lines[i + 1]
             StudyText(
-              text: line.replacingOccurrences(of: "___", with: "[\(entries[i] ?? String(i+1))]"))
+              text: line.replacingOccurrences(of: "___", with: "[\(entries[i] ?? String(i+1))]"),
+              exampleSource: checked ? line.replacingOccurrences(of: "___", with: rule.answer) : nil)
             if checked {
               Label(
                 rule.answer,
@@ -224,6 +229,8 @@ struct LevelRuleCards: View {
       ForEach(GrammarRule.cards(for: level)) { rule in
         VStack(alignment: .leading, spacing: 12) {
           Text(verbatim: rule.focus).font(.title3.bold()).foregroundStyle(.indigo)
+          Text(verbatim: rule.plainExample(language)).foregroundStyle(.secondary)
+          Text(verbatim: rule.patternExample).font(.subheadline.bold()).foregroundStyle(.indigo)
           Text(rule.explanation(language))
           ForEach(Array(rule.examplePrompts.prefix(2)), id: \.self) { prompt in
             sample(prompt, rule)

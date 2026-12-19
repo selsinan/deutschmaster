@@ -14,7 +14,7 @@ struct GrammarRule: Identifiable {
         variants: ["Ich ___ neu hier.", "Ich ___ müde.", "Ich ___ zu Hause."],
         options: ["bin", "bist", "ist"]),
       .init(
-        id: "A1_HABEN", answer: "hat", tr: "Üçüncü tekil şahısta haben, hat olur.",
+        id: "A1_HABEN", answer: "hat", tr: "Bir kişinin neyi var? Er, sie veya bir isimden sonra hat kullan. Er hat Zeit, onun vakti var demek.",
         en: "Use hat in the third person singular.", de: "Bei er steht hat.",
         variants: ["Er ___ Zeit.", "Anna ___ eine Frage.", "Mein Sohn ___ Fieber."],
         options: ["hat", "hast", "haben"]),
@@ -37,7 +37,7 @@ struct GrammarRule: Identifiable {
           "Heute ist es kälter ___ gestern.",
         ], options: ["als", "wie", "zu"]),
       .init(
-        id: "B1_REL", answer: "der", tr: "Eril isme gönderme yapan özne der olur.",
+        id: "B1_REL", answer: "der", tr: "Hangi adam? Burada oturan. Der Mann hakkında bilgi eklerken virgülden sonra der ile başla ve wohnt fiilini sona koy.",
         en: "The masculine relative subject is der.",
         de: "Das maskuline Relativpronomen als Subjekt heißt der.",
         variants: [
@@ -53,14 +53,14 @@ struct GrammarRule: Identifiable {
           "Sie ruft an, ___ wir Bescheid wissen.",
         ], options: ["damit", "deshalb", "denn"]),
       .init(
-        id: "B2_PASSIV", answer: "wird", tr: "Tekil özneyle şimdiki zaman edilgeninde wird kullan.",
-        en: "Use wird for third-person singular passive.",
-        de: "Im Präsens steht hier wird mit Partizip II.",
+        id: "B2_PASSIV", answer: "wird", tr: "İşi kimin yaptığı burada önemli değil. Bir başvuru için wird, birden fazla başvuru için werden kullan. Yapılan işi sona koy. Örneğin iki başvuru varsa Die Anträge werden geprüft deriz.",
+        en: "What is happening to the application? Use wird for one application and put the action geprüft last. For several, say Die Anträge werden geprüft.",
+        de: "Wer prüft, bleibt offen. Was passiert? Ein Antrag wird geprüft. Bei mehreren heißt es Die Anträge werden geprüft. Die Handlung geprüft steht am Ende.",
         variants: [
           "Der Antrag ___ geprüft.", "Das Paket ___ geliefert.", "Die Rechnung ___ bezahlt.",
         ], options: ["wird", "werden", "werdet"]),
       .init(
-        id: "B2_GEN", answer: "des", tr: "Wegen ile resmî yazıda Genitiv tercih edilir.",
+        id: "B2_GEN", answer: "des", tr: "Neden? Grev yüzünden. Resmî yazıda wegen’den sonra der yerine des gelir. Burada Streik da sonuna -s alır.",
         en: "Use the genitive after wegen in formal writing.",
         de: "Nach wegen steht in formellen Texten der Genitiv.",
         variants: [
@@ -69,7 +69,7 @@ struct GrammarRule: Identifiable {
         ], options: ["des", "dem", "den"]),
       .init(
         id: "B2_HAETTE", answer: "hätte",
-        tr: "Geçmişte gerçekleşmeyen koşulu ich ile hätte anlatır.",
+        tr: "Geçmişi değiştirdiğini hayal et. Bilseydim demek için wenn ich … gewusst hätte kullan. O zaman ne yapardın? Wäre ich gekommen, yani gelirdim.",
         en: "Use hätte with ich for this unreal past condition.",
         de: "Für eine irreale Bedingung steht hier hätte.",
         variants: [
@@ -108,7 +108,7 @@ struct GrammarRule: Identifiable {
           "Ich warte ___ den Bus.", "Wir warten ___ Ihre Antwort.", "Sie wartet ___ das Paket.",
         ], options: ["an", "auf", "mit"]),
       .init(
-        id: "B2_ADJ", answer: "neuen", tr: "Belirli artikelden sonra Dativ sıfat eki -en olur.",
+        id: "B2_ADJ", answer: "neuen", tr: "Mit dem ile başlayan bu grupta ismi anlatan kelimenin sonuna -en ekle. Neu böylece neuen olur.",
         en: "In the dative after a definite article use -en.",
         de: "Im Dativ steht nach dem bestimmten Artikel -en.",
         variants: [
@@ -140,7 +140,7 @@ struct GrammarRule: Identifiable {
           "Er arbeitet, ___ er müde ist.",
         ], options: ["trotzdem", "aber", "obwohl"]),
       .init(
-        id: "A2_ACK", answer: "den", tr: "Eril belirli artikel Akkusativ’de den olur.",
+        id: "A2_ACK", answer: "den", tr: "Kimi görüyorum? Köpeği. Der Hund burada görülen şey olduğu için der yerine den kullan.",
         en: "The masculine definite article becomes den in the accusative.",
         de: "Der wird im Akkusativ zu den.",
         variants: ["Ich sehe ___ Hund.", "Sie sucht ___ Schlüssel.", "Er nimmt ___ Zug."],
@@ -455,7 +455,7 @@ struct GrammarRun: Hashable {
 
 extension GrammarRule {
   static func cards(for level: Level) -> [GrammarRule] {
-    rules.filter { $0.id.hasPrefix(level.rawValue + "_") }
+    rules.filter { $0.id.hasPrefix(level.rawValue + "_") }.sorted { $0.position < $1.position }
   }
 
   private static let additionalRules: [GrammarRule] = [
@@ -470,7 +470,7 @@ extension GrammarRule {
       variants: ["Wir ___ in Berlin.", "Wo ___ wir?", "Wir ___ zusammen."],
       options: ["wohnen", "wohne", "wohnt"]),
     .init(
-      id: "A1_MEIN", answer: "meine", tr: "Dişil öznenin önünde meine kullanılır.",
+      id: "A1_MEIN", answer: "meine", tr: "Mutter kelimesini die ile öğrenirsin. Benim annem derken die gider, yerine meine gelir.",
       en: "Use meine with a feminine subject.", de: "Beim femininen Subjekt steht meine.",
       variants: ["Das ist ___ Mutter.", "Hier ist ___ Tasche.", "Das ist ___ Freundin."],
       options: ["meine", "mein", "meinen"]),
@@ -489,7 +489,7 @@ extension GrammarRule {
         "Es heißt, der Weg ___ gesperrt.",
       ], options: ["sei", "sein", "seien"]),
     .init(
-      id: "C1_GEWESEN", answer: "worden", tr: "Perfekt edilgeninde worden kullanılır.",
+      id: "C1_GEWESEN", answer: "worden", tr: "Bir işin yapıldığını anlatırken ist ile başla, işin ardından worden ekle. Örneğin ist vertagt worden, ertelendi demek.",
       en: "Use worden in the perfect passive.", de: "Im Vorgangspassiv Perfekt steht worden.",
       variants: [
         "Der Beschluss ist vertagt ___.", "Die Norm ist geändert ___.",
@@ -598,7 +598,7 @@ extension GrammarRule {
         "Er schwieg, ___ sei alles geklärt.",
       ], options: ["als", "wenn", "ob"]),
     .init(
-      id: "C2_GEDENKEN", answer: "der", tr: "Gedenken fiili Genitiv alır.",
+      id: "C2_GEDENKEN", answer: "der", tr: "Kimi anıyoruz? Bir grubu anarken gedenken ile çoğul die yerine der gelir. Bu biçime Genitiv denir.",
       en: "Gedenken governs the genitive.", de: "Gedenken regiert den Genitiv.",
       variants: [
         "Wir gedenken ___ Verstorbenen des Dorfes.", "Sie gedenken ___ Opfer des Unglücks.",
@@ -638,7 +638,7 @@ extension GrammarRule {
       ], options: ["gewesen", "worden", "werden"]),
     .init(
       id: "C2_KORRELAT", answer: "darin",
-      tr: "Bestehen in ifadesinin yan cümleye işaret eden zamiri darin olur.",
+      tr: "İşin sırrı ne? Önce darin de, virgülden sonra neyin önemli olduğunu zu ile açıkla.",
       en: "Darin anticipates the clause after bestehen in.",
       de: "Darin verweist bei bestehen in auf den folgenden Satz.",
       variants: [

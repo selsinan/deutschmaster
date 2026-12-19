@@ -82,7 +82,7 @@ final class StudyStore: ObservableObject {
   }
   var cards: [Card] {
     guard let track else { return [] }
-    let base = Lexicon.pool(track, personal: book.personal)
+    let base = Lexicon.pool(track, personal: book.personal.map(CardLookup.fillingBlanks))
     return base + vocabulary.pool(for: track.level, excluding: base)
   }
   var today: [Card] {

@@ -19,9 +19,42 @@ struct LocalPaper: Identifiable {
 }
 
 struct ExamShelf: View {
-  let track: Track
+  private let initial: Track
+  @State private var selection: Track?
+  init(track: Track) { initial = track }
+  private var track: Track { selection ?? initial }
+
   var body: some View {
     List {
+      Section {
+        Picker("Seviye", selection: Binding(get: { track.level }, set: { level in
+          selection = Track(level: level, exam: level.exams.contains(track.exam) ? track.exam : level.exams[0])
+        })) {
+          ForEach(Level.allCases, id: \.self) { Text(verbatim: $0.rawValue).tag($0) }
+        }
+        Picker("Sınav türü", selection: Binding(get: { track.exam }, set: {
+          selection = Track(level: track.level, exam: $0)
+        })) {
+          ForEach(track.level.exams, id: \.self) { Text(verbatim: $0).tag($0) }
+        }
+      } footer: {
+        Text("Bu seçim çalışma planını değiştirmez.")
+      }
+      Section {
+        Text(verbatim: track.modules.map(\.rawValue).joined(separator: " · ")).font(.subheadline)
+        ForEach(31..<36, id: \.self) { number in
+          let edition = DailyCourse(track: track, number: number)
+          NavigationLink {
+            ModuleMock(edition: edition)
+          } label: {
+            Label(edition.examTitle, systemImage: "list.number")
+          }
+        }
+      } header: {
+        Text("Tüm bölümler")
+      } footer: {
+        Text("Süresiz özgün alıştırmalar. Soru sayıları ve puanlar resmî sınavdan farklıdır.")
+      }
       Section {
         if track.level == .B2 && ["telc Deutsch", Track.beruf, Track.plus].contains(track.exam) {
           NavigationLink {

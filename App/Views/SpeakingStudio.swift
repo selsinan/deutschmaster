@@ -86,7 +86,8 @@ struct SpeakingStudio: View {
   }
 }
 
-private struct SpeakingPractice: View {
+struct SpeakingPractice: View {
+  let isMock: Bool
   let track: Track
   @AppStorage("speakingTopicHints") private var useHints = true
   @EnvironmentObject private var store: StudyStore
@@ -108,7 +109,8 @@ private struct SpeakingPractice: View {
   @State private var originalDuration: TimeInterval?
   @FocusState private var writing: Bool
 
-  init(track: Track, topic: SpeakingTopic) {
+  init(track: Track, topic: SpeakingTopic, isMock: Bool = false) {
+    self.isMock = isMock
     self.track = track
     _round = State(initialValue: SpeakingRound(topic: topic))
   }
@@ -494,8 +496,10 @@ private struct SpeakingPractice: View {
       let result = await SpeakingCoach.report(next, track: track, language: language)
       guard !Task.isCancelled else { return }
       feedback = result
-      for turn in next.answers { store.book.noteGrammar(in: turn.text) }
-      store.book.tasks.insert(Skill.speak.rawValue)
+      if !isMock {
+        for turn in next.answers { store.book.noteGrammar(in: turn.text) }
+        store.book.tasks.insert(Skill.speak.rawValue)
+      }
     } else if let prompt = next.prompt, !store.isSilent {
       store.say(prompt)
     }

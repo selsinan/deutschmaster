@@ -27,12 +27,17 @@ struct WordListFiles {
     var lists = [WordList: [WordEntry]]()
     for source in WordList.allCases {
       #if canImport(PDFKit)
-        // Rebuild older alphabetic tables once from the original on-device PDF.
-        if (source == .a1 || source == .b1),
+        // Rebuild translated tables too. PDF text runs can interleave the two columns.
+        if (source == .a1 || source == .b1 || source.language != "DE"),
           FileManager.default.fileExists(atPath: pdf(source).path),
-          !FileManager.default.fileExists(atPath: records(source).appendingPathExtension("v2").path)
+          !FileManager.default.fileExists(atPath: records(source).appendingPathExtension("v3").path)
         {
-          try? ingest(pdf(source), source: source)
+          do { try ingest(pdf(source), source: source) }
+          catch {
+            if !Task.isCancelled {
+              try? Data().write(to: records(source).appendingPathExtension("v3"), options: .atomic)
+            }
+          }
         }
       #endif
       guard let data = try? Data(contentsOf: records(source)),
@@ -158,6 +163,32 @@ struct WordListFiles {
       return cells
     }
 
+    // PDFKit characterBounds can drift from page.string by several letters.
+    // Select the printed columns of the two landscape publisher layouts directly.
+    private func translatedCells(_ page: PDFPage, box: CGRect, source: WordList) -> [WordTable.Cell] {
+      guard box.width > box.height else { return tableCells(page, box: box) }
+      let edges: [CGFloat] = source == .b500 ? [0.03, 0.388, 0.69] : [0.03, 0.307, 0.50, 0.768]
+      var columns = [[WordTable.Cell]]()
+      for (left, right) in zip(edges, edges.dropFirst()) {
+        let area = CGRect(x: box.minX + box.width * left, y: box.minY + box.height * 0.055,
+          width: box.width * (right - left), height: box.height * 0.81)
+        let lines = page.selection(for: area)?.selectionsByLine() ?? []
+        columns.append(lines.compactMap { line in
+          guard let text = line.string?.trimmingCharacters(in: .whitespacesAndNewlines),
+            !text.isEmpty else { return nil }
+          return WordTable.Cell(x: left, y: (box.maxY - line.bounds(for: page).midY) / box.height, text: text)
+        })
+      }
+      let plurals = columns.count == 3 ? columns[1] : []
+      let translations = columns.last ?? []
+      return columns[0].flatMap { word -> [WordTable.Cell] in
+        guard let gloss = translations.first(where: { abs($0.y - word.y) < 0.005 }),
+          WordTable.cleanGloss(gloss.text, language: source.language) else { return [] }
+        let plural = plurals.first { abs($0.y - word.y) < 0.005 }
+        return [.init(x: word.x, y: word.y, text: word.text + (plural.map { ", " + $0.text } ?? "")), gloss]
+      }
+    }
+
     func ingest(_ url: URL, source: WordList) throws {
       let access = url.startAccessingSecurityScopedResource()
       defer { if access { url.stopAccessingSecurityScopedResource() } }
@@ -171,18 +202,26 @@ struct WordListFiles {
           guard let page = doc.page(at: i) else { return }
           let box = page.bounds(for: .cropBox)
           guard !box.isEmpty else { return }
-          let cells = (source == .a1 || source == .b1)
-            ? alphabeticCells(page, box: box) : tableCells(page, box: box)
+          let cells: [WordTable.Cell]
+          if source.language != "DE" {
+            cells = translatedCells(page, box: box, source: source)
+          } else {
+            cells = source == .a1 || source == .b1 ? alphabeticCells(page, box: box) : tableCells(page, box: box)
+          }
           entries += WordTable.parse(cells, source: source, page: i + 1)
         }
       }
       guard entries.count >= 10 else { throw CocoaError(.fileReadCorruptFile) }
+      if source.language != "DE" {
+        let translated = entries.filter { WordTable.cleanGloss($0.gloss, language: source.language) }.count
+        guard translated > entries.count / 2 else { throw CocoaError(.fileReadCorruptFile) }
+      }
       try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
       if url != pdf(source) {
         try Data(contentsOf: url).write(to: pdf(source), options: .atomic)
       }
       try save(entries, source: source)
-      try? Data().write(to: records(source).appendingPathExtension("v2"), options: .atomic)
+      try? Data().write(to: records(source).appendingPathExtension("v3"), options: .atomic)
     }
   #endif
 }

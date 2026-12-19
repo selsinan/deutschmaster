@@ -124,7 +124,9 @@ struct Library: View {
           Label("Kart ekle", systemImage: "plus")
         }
       }
-      .sheet(item: $draft) { CardEditor(draft: $0, editing: store.book.personal.contains($0)) }
+      .sheet(item: $draft) { card in
+        CardEditor(draft: card, editing: store.book.personal.contains { $0.id == card.id })
+      }
   }
   @ViewBuilder private func cardRow(_ card: Card) -> some View {
     let completed = store.book.learned.contains(card.id)
@@ -236,7 +238,9 @@ struct CardEditor: View {
   @Environment(\.dismiss) private var dismiss
   @AppStorage("translation") private var language = "TR"
   @State private var input: String
-  @State private var gloss: String
+  @State private var editedLanguages = Set<String>()
+  @State private var translations = [String: String]()
+  private var gloss: String { translations[language] ?? "" }
   @State private var example: String
   @State private var spelling: WordCheck.Result?
   @State private var generated: Card?
@@ -260,18 +264,18 @@ struct CardEditor: View {
     _input = State(initialValue: draft.word)
     let simple = draft.usages.isEmpty
     _selectedLevel = State(initialValue: draft.assignedLevel)
-    if (!simple || draft.context != nil || draft.sentences != nil) && !draft.tr.isEmpty {
-      _gloss = State(initialValue: "")
+    if (editing || !simple || draft.context != nil || draft.sentences != nil) && !draft.tr.isEmpty {
       _example = State(initialValue: "")
       _approved = State(initialValue: draft)
     } else {
-      _gloss = State(initialValue: draft.tr)
+      _translations = State(initialValue: ["TR": draft.tr, "EN": draft.en, "DE": draft.de])
       _example = State(initialValue: draft.example)
     }
   }
   private var clean: String { Lexicon.clean(input) }
   private var lookupResult: CardLookup {
-    CardLookup(input, approved: approved, generated: generated, vocabulary: store.vocabulary)
+    CardLookup(input, approved: approved, generated: generated, vocabulary: store.vocabulary,
+      sourceExample: example.isEmpty ? nil : example)
   }
   private var ready: Card? { lookupResult.ready }
 
@@ -284,7 +288,13 @@ struct CardEditor: View {
 
   private var savable: Card? {
     guard !duplicate else { return nil }
-    return lookupResult.reviewedCard(review, meaning: gloss, example: example)
+    guard var result = lookupResult.reviewedCard(review, meaning: gloss, example: example) else { return nil }
+    if ready == nil {
+      if let tr = translations["TR"], !tr.isEmpty { result.tr = tr }
+      result.en = translations["EN"] ?? ""
+      result.de = translations["DE"] ?? ""
+    }
+    return result
   }
 
   private func replaceWord(_ text: String, accepting card: Card? = nil) {
@@ -293,7 +303,8 @@ struct CardEditor: View {
     selectedLevel = nil
     approved = card
     generated = nil
-    gloss = ""
+    editedLanguages = []
+    translations = [:]
     example = ""
     spelling = nil
     issue = ""
@@ -344,10 +355,10 @@ struct CardEditor: View {
             guard word == clean, language == target, ready == nil, review.confirmed == nil,
               gloss.isEmpty
             else { return }
-            gloss = result
+            if !editedLanguages.contains(target) { translations[target] = result }
           }.id(target + word)
         }
-        TextField("Anlam (istediğin dilde)", text: $gloss, axis: .vertical)
+        TextField("Anlam (istediğin dilde)", text: Binding(get: { gloss }, set: { editedLanguages.insert(language); translations[language] = $0 }), axis: .vertical)
         TextField("Almanca örnek (isteğe bağlı)", text: $example, axis: .vertical)
         reviewControls(clean, level: store.track?.level ?? .A1)
       }.textFieldStyle(.roundedBorder)
@@ -406,7 +417,7 @@ struct CardEditor: View {
               }
             }
             guard LumiAssistant.unavailable == nil, !editing || clean != original.word,
-              generated == nil,
+              generated == nil, editedLanguages.isEmpty,
               lookupResult.suggestion == nil, review.confirmed == nil,
               gloss.isEmpty, example.isEmpty || ready == nil
             else { return }
@@ -418,6 +429,9 @@ struct CardEditor: View {
             }
             await lookup()
           }
+        Picker("Anlam dili", selection: $language) {
+          ForEach(["TR", "EN", "DE"], id: \.self) { Text(verbatim: $0).tag($0) }
+        }.pickerStyle(.segmented)
         if let suggestion = lookupResult.suggestion {
           Text("Bunu mu demek istedin?").font(.headline)
           Button(suggestion.word) {
@@ -436,6 +450,10 @@ struct CardEditor: View {
           if clean != card.word {
             Label(card.word, systemImage: "arrow.triangle.2.circlepath").font(.subheadline)
           }
+          meaningField(card, language)
+          DisclosureGroup("Diğer diller") {
+            ForEach(["TR", "EN", "DE"].filter { $0 != language }, id: \.self) { meaningField(card, $0) }
+          }
           CardDetail(card: preview(card)).panel()
           Group {
             reviewControls(
@@ -450,9 +468,6 @@ struct CardEditor: View {
             if let article = card.article, card.bare.hasSuffix("ung"), article == "die" {
               Text("Fiilden -ung ile türeyen isimlerin artikeli die olur.")
             }
-            TextField("Türkçe anlam", text: meaning(card, \.tr)).textFieldStyle(.roundedBorder)
-            TextField("İngilizce anlam", text: meaning(card, \.en)).textFieldStyle(.roundedBorder)
-            TextField("Almanca açıklama", text: meaning(card, \.de)).textFieldStyle(.roundedBorder)
           }
         }
       }.navigationTitle("Kelime kartı").navigationBarTitleDisplayMode(.inline)
@@ -488,6 +503,23 @@ struct CardEditor: View {
     if let selectedLevel { copy.assignedLevel = selectedLevel }
     return copy
   }
+  private func meaningField(_ card: Card, _ code: String) -> some View {
+    let path: WritableKeyPath<Card, String> = code == "TR" ? \.tr : code == "EN" ? \.en : \.de
+    let title = code == "TR" ? L("Türkçe anlam") : code == "EN" ? L("İngilizce anlam") : L("Almanca açıklama")
+    let field = meaning(card, path)
+    return VStack(alignment: .leading) {
+      Text(title).font(.caption)
+      TextField(title, text: field, axis: .vertical).textFieldStyle(.roundedBorder)
+      if #available(iOS 18.0, *), code != "DE", field.wrappedValue.isEmpty, !editedLanguages.contains(code), !busy {
+        LocalGloss(word: card.word, target: code) { value in
+          if let current = ready, current.id == card.id, !editedLanguages.contains(code),
+            meaning(current, path).wrappedValue.isEmpty {
+            meaning(current, path).wrappedValue = value
+          }
+        }.id(code + card.id)
+      }
+    }
+  }
   private func meaning(_ card: Card, _ path: WritableKeyPath<Card, String>) -> Binding<String> {
     Binding(
       get: {
@@ -498,6 +530,7 @@ struct CardEditor: View {
         return card[keyPath: path]
       },
       set: { text in
+        editedLanguages.insert(path == \.tr ? "TR" : path == \.en ? "EN" : "DE")
         generated = nil
         var copy = approved?.word == card.word ? approved ?? card : card
         if copy.context?.hasPrefix(WordList.a21.title) == true {
@@ -522,7 +555,7 @@ struct CardEditor: View {
     do {
       var card = try await LumiAssistant.lookup(source, level: store.track?.level ?? .B2)
       if !Task.isCancelled, clean == source, review.confirmed == nil, prior == approved,
-        gloss.isEmpty, example == priorExample
+        gloss.isEmpty, editedLanguages.isEmpty, example == priorExample
       {
         if !priorExample.isEmpty {
           card.example = priorExample

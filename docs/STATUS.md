@@ -4,6 +4,17 @@
 
 ## 1. What Exists Now
 
+### iPhone feedback · 2026-12-19
+
+Verification on Xcode 27.3 passed all 138 Swift tests with the ten original word-list PDFs supplied via `MITKARTE_PDFS`, all six Python tests and the unsigned simulator build in `bash Scripts/check_ios.sh`. Both signed builds succeeded. The iPhone 17e simulator reached language selection. The iPhone 13 mini accepted the signed in-place update. After unlocking, the app launched and the app and widget processes were running. The installed personal deck and live sharing remain outside the automated checks.
+
+- The meaning game filters both the prompt and all choices in the active language. Translated landscape PDFs use separate physical columns for German, plural and gloss. A one-time local cache rebuild uses existing files and retains the previous index on failure. Personal cards and review IDs remain intact.
+- The card sheet puts the current language first and keeps edits by language. Lookups include Übung, wegen, wirken and selected inflections. Source sentences and corrected grammar prompts supplement offline examples. Coverage depends on local content, installed translation packs and device features.
+- The 115 rule cards have a German pattern transformation, Turkish and English example meanings and a plain German paraphrase. Academy groups 80 topics into five-topic steps and prioritizes reviews before the next new topics.
+- The profile separates friend requests, sending and received cards from exam settings. Sending still requires choosing a specific contact.
+- Exam selection stays local to the shelf. All 25 supported tracks offer five untimed practice sets plus timed short tests. The section sets include speaking, with separate feedback, and track-dependent language or integrated tasks. They are original drills with reduced question counts. Format references include [DTB B2](https://www.telc.net/sprachpruefungen/deutsch/dtb-deutsch-test-fuer-den-beruf/deutsch-test-fuer-den-beruf-b2/), [telc B2+](https://www.telc.net/sprachpruefungen/zertifikatspruefung/deutsch/telc-deutsch-b2-beruf/), [Goethe B2](https://www.goethe.de/ins/de/de/m/prf/gzb2/wi9.html) and [TestDaF](https://www.testdaf.de/de/teilnehmende/der-digitale-testdaf/aufbau-des-digitalen-testdaf).
+- Writing checks run locally on submission or timeout. Word count, repetition, punctuation, selected grammar patterns and German prompt cues guide revision. Only closed questions count toward the practice score. Cue matching cannot verify meaning or assign an official grade.
+
 ### Learning update · 2026-12-19
 
 Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one skipped publisher-PDF integration test and six passing Python tests. The signed Debug build launched on iPhone 13 mini. Both processes ran and the app and widget signatures have separate private groups and one matching daily-card group. The signed iPhone 17e simulator build reached language selection twice without the unsigned build’s Keychain warning. The policy, progress and account privacy SQL suites passed in disposable PostgreSQL databases.
@@ -35,7 +46,7 @@ Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one 
 - **Four Exam Skills & Daily Unlocks:**
   - Offline daily course generator (`DailyCourse`), `Lesen` evidence drills, `Hören` (70 base dialogues + exam-pace listen limits + 2-voice TTS `DialoguePlayer`), `Schreiben` (`WritingCheck` + optional `LumiAssistant` rubric), and `Sprechen` (142 MiB offline Whisper Base via `whisper.cpp` v1.8.7 + `SFSpeechRecognizer` fallback + `DEBUG` WER comparison tool).
 - **Grammar, News, Weather & System Integrations:**
-  - Lumi Academy in the grammar tab offers 15 topics per level from A1 through B2. Each has five German sentences practiced through choice, word ordering, gap entry and dictation, plus a transfer prompt. Topic progress and FSRS dates sync with the current study book. Free answers use limited pattern checks or optional on-device feedback. No free text or audio is stored by Academy.
+  - Lumi Academy in the grammar tab offers 15 topics per level from A1 through B2 and 10 each at C1 and C2. Each has five German sentences practiced through choice, word ordering, gap entry and dictation, plus a transfer prompt. Topic progress and FSRS dates sync with the current study book. Free answers use limited pattern checks or optional on-device feedback. No free text or audio is stored by Academy.
   - `Röntgen` grammar cards with 1/3/7/14-day error queue and JSON backup/merge (`ReviewBackup`).
   - RSS news opens on a compact list of up to six linked headlines. Compatible devices can rephrase each item locally. Only feed metadata is fetched.
   - Open-Meteo city weather (configurable during first-launch setup or in `Profil`) driving both `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`) and `Nachrichten`'s default region.
