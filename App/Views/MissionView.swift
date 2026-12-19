@@ -42,7 +42,6 @@ struct MissionView: View {
         HStack {
           Text(started, style: .timer).monospacedDigit()
           Spacer()
-          QuietButton()
         }
         ForEach(mission.goals.indices, id: \.self) { i in
           Label(L(mission.goals[i]), systemImage: i < turn ? "checkmark.circle.fill" : "circle")
@@ -103,7 +102,7 @@ struct MissionView: View {
   }
   func ask(_ prompt: String) {
     questions.append(prompt)
-    if !store.isSilent { store.say(prompt) }
+    store.say(prompt)
   }
   func send() {
     guard !busy, questions.indices.contains(turn), !typed.isEmpty else { return }
@@ -172,17 +171,5 @@ struct Stamp: View {
         .foregroundStyle(.teal).rotationEffect(.degrees(-6))
       Text("@mitkartebitte_deutsch").font(.caption)
     }.frame(maxWidth: .infinity).padding().transition(.scale.combined(with: .opacity))
-  }
-}
-
-struct QuietButton: View {
-  @EnvironmentObject private var store: StudyStore
-  var body: some View {
-    TimelineView(.periodic(from: .now, by: 10)) { _ in
-      Button(
-        LocalizedStringKey(store.isSilent ? "Sesi aç" : "Sessiz · 15 dk"),
-        systemImage: store.isSilent ? "speaker.slash" : "tram.fill"
-      ) { store.silentMode() }
-    }
   }
 }

@@ -83,10 +83,6 @@ struct ModuleMock: View {
       let left = ListeningFormat(track: track).repetitions - (plays[module] ?? 0)
       Text(L("Dinleme hakkı · {0}", left))
       Button("Kaydı dinle", systemImage: "waveform") {
-        if store.isSilent {
-          store.say(audio.turns.joined(separator: " "))
-          return
-        }
         player.play(audio) { plays[module, default: 0] += 1 }
       }.disabled(player.playing || left == 0)
       if player.missingVoice { Text("Almanca ses bulunamadı.") }

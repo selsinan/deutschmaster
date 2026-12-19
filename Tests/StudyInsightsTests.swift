@@ -4,6 +4,21 @@ import XCTest
 @testable import StudyCore
 
 final class StudyInsightsTests: XCTestCase {
+  func testFirstReviewDoesNotCollapseTheChartToOneDay() throws {
+    let calendar = Calendar.current
+    let now = Date()
+    var book = ProgressBook()
+    book.reviewCard("one", now: now)
+    for days in [7, 30] {
+      let series = book.reviewWindow(days: days, now: now)
+      XCTAssertEqual(series.count, days)
+      XCTAssertTrue(series.dropLast().allSatisfy { $0.count == nil })
+      XCTAssertEqual(series.last?.count, 1)
+      let tomorrow = try XCTUnwrap(calendar.date(byAdding: .day, value: 1, to: now))
+      XCTAssertEqual(book.reviewWindow(days: days, now: tomorrow).suffix(2).map(\.count), [1, 0])
+    }
+  }
+
   func testHistoryDeduplicatesAndPreservesEarlierDays() throws {
     let calendar = Calendar.current
     let today = calendar.startOfDay(for: Date())

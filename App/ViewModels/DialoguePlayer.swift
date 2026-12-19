@@ -21,9 +21,11 @@ final class DialoguePlayer: NSObject, ObservableObject, AVSpeechSynthesizerDeleg
       return
     }
     let alternatives = voices.filter { $0.name != first.name && $0.identifier != first.identifier }
-    let second =
-      alternatives.first { $0.gender != first.gender && $0.gender != .unspecified }
-      ?? alternatives.first
+    // Avoid switching to a compact voice just to change gender.
+    let peers = alternatives.filter {
+      $0.quality == alternatives.first?.quality && (first.quality == .default || $0.quality != .default)
+    }
+    let second = peers.first { $0.gender != first.gender && $0.gender != .unspecified } ?? peers.first
     let rate = StudyStore.germanRate
     let indices = dialogue.turns.indices.filter { index == nil || index == $0 }
     guard let start = indices.first, let end = indices.last else { return }
@@ -37,12 +39,12 @@ final class DialoguePlayer: NSObject, ObservableObject, AVSpeechSynthesizerDeleg
     currentTurn = start
     lastTurn = end
     for i in indices {
-      let utterance = AVSpeechUtterance(string: SpeechText.prose(dialogue.turns[i]))
+      let spoken = SpeechText.german(dialogue.turns[i])
+      let utterance = AVSpeechUtterance(string: spoken)
       let speakerB = !i.isMultiple(of: 2)
       utterance.voice = speakerB ? second ?? first : first
       utterance.rate = rate
-      if speakerB && second == nil { utterance.pitchMultiplier = 0.93 }
-      utterance.postUtteranceDelay = i == end ? 0 : 0.28
+      utterance.postUtteranceDelay = i == end ? 0 : SpeechText.pause(after: spoken)
       engine.speak(utterance)
     }
   }

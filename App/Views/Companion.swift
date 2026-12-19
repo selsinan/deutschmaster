@@ -230,9 +230,15 @@ private struct VoiceSettings: View {
       Button("Sesi dene") {
         store.say("Wie geht es dir heute? Hast du Lust, zusammen Deutsch zu üben?")
       }
-      Text(
-        "Daha doğal bir ses için iPhone’un Erişilebilirlik ayarından yüksek kaliteli bir Almanca ses indir."
-      ).font(.footnote)
+      if let current = StudyStore.preferredVoice(voices, language: "de-DE") {
+        Text(L("Etkin ses · {0}", current.name)).font(.footnote).foregroundStyle(.secondary)
+        if current.quality == .default {
+          Text("Daha doğal bir ses için iPhone’un Erişilebilirlik ayarından yüksek kaliteli bir Almanca ses indir.")
+            .font(.footnote)
+        }
+      } else {
+        Text("Almanca ses bulunamadı.").font(.footnote)
+      }
       Text("Mikrofon izni ilk ses kaydında istenir.").font(.footnote)
     }.onAppear { reloadVoices() }
       .onChange(of: phase) { _, value in if value == .active { reloadVoices() } }
@@ -307,7 +313,6 @@ struct ProfileView: View {
                   Text(L(item.rawValue)).tag(item.rawValue)
                 }
               }
-              QuietButton()
               Text(L(LumiAssistant.unavailable ?? "Apple Intelligence hazır")).font(.footnote)
             }
             VoiceSettings()

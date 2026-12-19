@@ -275,16 +275,27 @@ struct ProgressBook: Codable, Equatable {
     }
   }
 
+  struct ReviewDay {
+    let date: Date
+    let count: Int?  // nil before tracking started, zero for a tracked day without reviews
+  }
+
+  func reviewWindow(days: Int, now: Date = Date(), calendar: Calendar = .current) -> [ReviewDay] {
+    guard let start = historyStart else { return [] }
+    let today = calendar.startOfDay(for: now)
+    let first = calendar.startOfDay(for: start)
+    return (0..<max(0, min(30, days))).reversed().compactMap { offset in
+      guard let day = calendar.date(byAdding: .day, value: -offset, to: today) else { return nil }
+      let count = reviewDays?[Self.dayID(day, calendar: calendar)]?.count ?? 0
+      return ReviewDay(date: day, count: day < first ? nil : count)
+    }
+  }
+
   func history(days: Int, now: Date = Date(), calendar: Calendar = .current) -> [(
     date: Date, count: Int
   )] {
-    guard let start = historyStart else { return [] }
-    return (0..<max(0, min(30, days))).reversed().compactMap { offset in
-      guard
-        let day = calendar.date(byAdding: .day, value: -offset, to: calendar.startOfDay(for: now)),
-        day >= calendar.startOfDay(for: start)
-      else { return nil }
-      return (day, reviewDays?[Self.dayID(day, calendar: calendar)]?.count ?? 0)
+    reviewWindow(days: days, now: now, calendar: calendar).compactMap { day in
+      day.count.map { (day.date, $0) }
     }
   }
 

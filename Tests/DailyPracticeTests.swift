@@ -20,6 +20,12 @@ final class DailyPracticeTests: XCTestCase {
     XCTAssertNotEqual(DailyChat.local("Ich bin krank").reply, tired.reply)
   }
 
+  func testGermanSpeechKeepsSpellingOutOfTheSpokenExample() {
+    XCTAssertEqual(SpeechText.german("z. B. um 14:30 Uhr bzw. 15:00 Uhr"), "zum Beispiel um 14 Uhr 30 beziehungsweise 15 Uhr")
+    XCTAssertEqual(SpeechText.german("Fährt der ICE nach Köln?"), "Fährt der ICE nach Köln?")
+    XCTAssertGreaterThan(SpeechText.pause(after: "Wann?"), SpeechText.pause(after: "Jetzt."))
+  }
+
   func testSpeechFlowsAcrossLineBreaks() {
     XCTAssertEqual(
       SpeechText.prose("Mit­arbei-\ntern  helfen. \nDanke!"), "Mitarbeitern helfen. Danke!")
@@ -130,5 +136,18 @@ final class DailyPracticeTests: XCTestCase {
     } catch {
       XCTAssertEqual(error.localizedDescription, L("Oturum geçersiz. Yeniden giriş yapın."))
     }
+  }
+}
+
+extension DailyPracticeTests {
+  func testOfflineLumi() {
+    for language in ["TR", "EN", "DE"] {
+      XCTAssertEqual(LumiSearch("Unfälle", level: .B2, language: language).card?.word, "der Unfall")
+      XCTAssertEqual(LumiSearch("indem", level: .A1, language: language).topics.first?.id, "B2_INDEM")
+      XCTAssertTrue(LumiSearch("Dativ", level: .B2, language: language).topics.contains { $0.id == "B2_AB" })
+    }
+    let unknown = LumiSearch("xyzzzyyy", level: .B2, language: "TR")
+    XCTAssertNil(unknown.card)
+    XCTAssertTrue(unknown.topics.isEmpty)
   }
 }

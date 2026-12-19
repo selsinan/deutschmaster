@@ -266,13 +266,9 @@ private struct AcademyQuestion: View {
   private var listen: some View {
     VStack(alignment: .leading) {
       Button("Dinle", systemImage: "speaker.wave.2") { store.say(exercise.sentence) }
-      if store.isSilent {
+      DisclosureGroup("Sesi kullanamıyorsan cümleyi göster.") {
         Text(verbatim: exercise.sentence)
-      } else {
-        DisclosureGroup("Sesi kullanamıyorsan cümleyi göster.") {
-          Text(verbatim: exercise.sentence)
-        }.font(.caption)
-      }
+      }.font(.caption)
     }
   }
   private func tokenID(_ i: Int) -> String { exercise.id + "/" + String(i) }

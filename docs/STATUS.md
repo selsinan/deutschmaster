@@ -4,6 +4,16 @@
 
 ## 1. What Exists Now
 
+### Practice, audio and daily reviews
+
+Decorative sprite sheets no longer receive touches outside their tiles. Synonym practice restarts on a committed mode change. The nine A1 tiles and four shared scenes have new square artwork, and library titles wrap. Without Apple Intelligence, Lumi offers local lookup of words and grammar topics with examples, audio and level-aware ranking. It does not answer arbitrary questions offline.
+
+The timed train mute control and its playback gates were removed. German synthesis reads common abbreviations and times aloud. Dialogues pause longer after questions and avoid synthetic pitch shifts. If only one high-quality voice is available both roles can share it. The selected voice is shown in Profile. Imported recordings are unchanged.
+
+Daily review charts reserve one fixed slot per day across 7 or 30 days. Dates before tracking started have no count. The chart counts distinct reviewed cards, independently of opened cards.
+
+The simulator build and 15 Python tests passed. 154 Swift tests passed and the optional publisher fixture test was skipped. The simulator reached the active language screen. Physical taps, chart rendering and voice quality still need interactive verification.
+
 ### Launch and first use
 
 The iOS launch screen uses the existing LumiMark asset and an adaptive background. A new installation presents language selection before starting account restoration. Once the language is selected, a stable root hosts the loading task and Lumi progress. Speech synthesis initializes on first speech. In a Debug build, launching with `-MitKarteLaunchCheck` writes only the PID and visible screen category to `Library/Caches/MitKarteLaunchCheck.txt` after the screen is active. Compare the PID to the current launch to avoid treating stale files as success. The simulator reached both language selection and introduction. A signed Debug build reached the active dashboard on iPhone 14 with a matching PID. The earlier prolonged stall was not isolated to a single cause.

@@ -39,7 +39,6 @@ struct BerufExamView: View {
           Text(verbatim: part.title).font(.title2.bold())
           Text(verbatim: part.text).panel()
           if part.items.contains(where: { $0.id == 10 }) { Text(verbatim: "x · Kein passender Beitrag") }
-          if listening && store.isSilent { QuietButton() }
           if player.missingVoice { Text("Almanca ses bulunamadı.") }
           ForEach(part.items) { item in
             if let clip = part.clipIndex(before: item.id) { audio(part, clip) }
@@ -78,7 +77,6 @@ struct BerufExamView: View {
       tick()
     }
     .onChange(of: session) { _, _ in save() }
-    .onChange(of: store.silentUntil) { _, _ in if store.isSilent { stop() } }
     .onChange(of: phase) { _, state in
       if state == .active { tick() } else { stop(); save() }
     }
@@ -125,7 +123,6 @@ struct BerufExamView: View {
     Text("Her bölümü sen başlatırsın. Çıksan da süre işler. Süre dolunca bölüm kilitlenir. Sonuçları en sonda göreceksin.")
     if listening {
       Text("Önce soruları oku. Her kaydı bir kez dinleyebilirsin. Sesler cihazda üretilir.")
-      if store.isSilent { QuietButton() }
       if StudyStore.germanVoices.isEmpty { Text("Almanca ses bulunamadı.") }
     }
     if index == 5 {
@@ -134,7 +131,7 @@ struct BerufExamView: View {
     Button(L("Başlat · ") + BerufExam.stages[index]) {
       now = Date()
       session.begin(at: now)
-    }.primaryAction().disabled(listening && (store.isSilent || StudyStore.germanVoices.isEmpty))
+    }.primaryAction().disabled(listening && (StudyStore.germanVoices.isEmpty))
     if index > 0 { Button("Sıfırla", role: .destructive) { restart = true } }
   }
 
@@ -165,7 +162,7 @@ struct BerufExamView: View {
     let id = "\(index)-\(session.part)-\(clip)"
     let heard = session.heard.contains(id)
     return Button {
-      guard !store.isSilent, !heard, !player.playing, session.attempt.remaining(at: Date()) > 0 else { return }
+      guard !heard, !player.playing, session.attempt.remaining(at: Date()) > 0 else { return }
       playingID = id
       player.play(ListeningDialogue(part.title, turns: part.clips[clip], questions: [])) {
         session.heard.insert(id)
@@ -175,7 +172,7 @@ struct BerufExamView: View {
     } label: {
       Label(L("Kaydı dinle") + " · \(clip + 1)", systemImage: heard ? "checkmark.circle" : "waveform")
         .symbolEffect(.variableColor, isActive: playingID == id)
-    }.buttonStyle(.bordered).disabled(store.isSilent || heard || player.playing)
+    }.buttonStyle(.bordered).disabled(heard || player.playing)
   }
 
   private func itemView(_ q: BerufItem, review: Bool) -> some View {

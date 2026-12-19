@@ -27,12 +27,6 @@ final class StudyStore: ObservableObject {
     objectWillChange.send()
     persist()
   }
-  @Published var silentUntil: Date?
-  var isSilent: Bool { (silentUntil ?? .distantPast) > Date() }
-  func silentMode() {
-    stopSpeech()
-    silentUntil = isSilent ? nil : Date().addingTimeInterval(900)
-  }
   var tone: CompanionTone {
     CompanionTone(rawValue: UserDefaults.standard.string(forKey: "tone") ?? "") ?? .friendly
   }
@@ -239,7 +233,7 @@ final class StudyStore: ObservableObject {
   {
     let preferred = UserDefaults.standard.string(forKey: "germanVoice")
     return choices.first(where: { $0.identifier == preferred })
-      ?? choices.first(where: { $0.quality != .default })
+      ?? choices.max(by: { $0.quality.rawValue < $1.quality.rawValue })
       ?? AVSpeechSynthesisVoice(language: language)
   }
 
@@ -251,12 +245,8 @@ final class StudyStore: ObservableObject {
   }
 
   func say(_ text: String, slow: Bool = false, language: String = "de-DE") {
-    guard !isSilent else {
-      react(.sleepy, "Sessiz mod açık.")
-      return
-    }
     voice?.stopSpeaking(at: .immediate)
-    let prose = SpeechText.prose(text)
+    let prose = language == "de-DE" ? SpeechText.german(text) : SpeechText.prose(text)
     guard !prose.isEmpty else { return }
     Self.preparePlaybackSession()
     let speech = AVSpeechUtterance(string: prose)

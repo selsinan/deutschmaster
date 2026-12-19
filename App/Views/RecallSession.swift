@@ -259,7 +259,6 @@ struct Commute: View {
   var body: some View {
     Page {
       Text("Önce anlamı dinle. Üç saniye içinde Almancasını hatırla, sonra kelimeyi ve örneği duy.")
-      QuietButton()
       Button(playing ? L("Durdur") : L("Günün kartlarını dinle")) {
         playing.toggle()
         if !playing { store.stopSpeech() }
@@ -267,12 +266,12 @@ struct Commute: View {
     }.navigationTitle("Eller serbest").task(id: playing) {
       guard playing else { return }
       for card in store.today {
-        if store.isSilent || Task.isCancelled { break }
+        if Task.isCancelled { break }
         store.say(
           card.meaning(lang), language: lang == "TR" ? "tr-TR" : lang == "EN" ? "en-US" : "de-DE")
         await store.waitForSpeech()
         try? await Task.sleep(for: .seconds(3))
-        if store.isSilent || Task.isCancelled { break }
+        if Task.isCancelled { break }
         store.say(card.word + ". " + card.example)
         await store.waitForSpeech()
       }

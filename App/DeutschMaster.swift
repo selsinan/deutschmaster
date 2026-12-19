@@ -414,7 +414,6 @@ struct Dashboard: View {
         destination(key)
       }
       .toolbar {
-        ToolbarItem(placement: .topBarLeading) { QuietButton() }
         ToolbarItem(placement: .topBarTrailing) {
           NavigationLink {
             AssistantView(track: track)

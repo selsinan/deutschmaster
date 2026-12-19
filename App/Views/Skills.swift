@@ -134,10 +134,6 @@ private struct SingleExercise: View {
           .panel()
         Text("Kelime veya söz öbeğini seçip “Kartlara ekle”ye dokun.").font(.footnote)
       } else {
-        QuietButton()
-        if store.isSilent {
-          StudyText(text: lesson.audio).panel()
-        }
         Button {
           store.say(lesson.audio)
           heard = true
@@ -166,7 +162,7 @@ private struct SingleExercise: View {
             Image(systemName: answer == right ? "checkmark.circle.fill" : "xmark.circle")
           }
         }.panel()
-      }.disabled(!response.isEmpty || (!reading && !heard && !store.isSilent))
+      }.disabled(!response.isEmpty || (!reading && !heard))
     }
     if !response.isEmpty {
       Text(response == right ? L("Doğru") : L("Doğru yanıt · ") + right).font(.headline)

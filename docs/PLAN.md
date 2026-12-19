@@ -5,6 +5,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 ---
 
 - [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
+- [x] Remove the train mute timer, improve German speech pacing and add offline Lumi lookup.
+- [x] Disable sprite hit testing, refresh the 13 flat illustrations and keep complete day ranges in review charts.
+- [ ] Verify all three practice tabs with a bottom-row illustration, the first-day chart and German dialogue playback on hardware.
 - [x] Offer per-owner daily card counts of 5, 10 and 15 in Profile, independent of the five skills.
 - [x] Retire publisher word lists, preserve personal cards and repair gaps in the daily deck.
 - [x] Group Academy lessons by grammar topic across A1–C2 and test coverage in TR, DE and EN.
@@ -34,7 +37,7 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] Separate friends and card sharing from exams, add local writing feedback and offer all-section practice for each supported track.
 - [ ] Check the migrated vocabulary cache, language switching with personal edits and long mock forms on a small iPhone. Compare additional task variants with each provider before offering full-length timed simulations.
 - [x] Add built-in timed mini tests across levels, retire booklet imports, add daily speaking and route the daily checklist to the next exercise.
-- [ ] Verify on device with installed and missing language packs, silent mode, RSS without Apple Intelligence and a second test account after applying `Backend/friends.sql`.
+- [ ] Verify on device with installed and missing language packs, RSS without Apple Intelligence and a second test account after applying `Backend/friends.sql`.
 
 - [x] Add per-track exam countdown, reversible card swipes, a focused repeat deck and same-level grammar cards.
 - [ ] Device checks for swipe actions near the back gesture, date picker, countdown visibility and VoiceOver card menus.
@@ -56,7 +59,7 @@ Keep this backlog ordered by impact. When completing an item, move or update its
   - *Done:* `localReport` now resolves `topicTitle(round.topic.move.focus)`.
 - [x] **Play Audio Reliably When iPhone Hardware Silent Switch Is On**
   - *Files:* `App/ViewModels/StudyStore.swift`, `App/ViewModels/DialoguePlayer.swift`, `App/Views/TimedMock.swift`, `App/Views/ExamShelf.swift`, `App/ViewModels/SpeakingRecorder.swift`.
-  - *Done:* Active audio playback configures `AVAudioSession` `.playback` (when not recording and `!isSilent`), and `SpeakingRecorder` restores `.playback` after releasing the microphone.
+  - *Done:* Active audio playback configures `AVAudioSession` `.playback` (when not recording), and `SpeakingRecorder` restores `.playback` after releasing the microphone.
 
 ---
 

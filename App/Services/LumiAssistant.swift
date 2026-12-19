@@ -113,3 +113,29 @@ enum Energy: String, CaseIterable {
   }
   static func localCorrection(_ reply: String) -> String { DailyChat.corrected(reply) }
 }
+
+/// Only return material from local decks. Never send a fallback query off the device.
+struct LumiSearch {
+  let card: Card?
+  let topics: [AcademyTopic]
+
+  init(_ input: String, level: Level, language: String, personal: [Card] = []) {
+    let key = Lexicon.clean(String(input.prefix(100))).lowercased()
+    guard !key.isEmpty else { card = nil; topics = []; return }
+    card = personal.first { $0.id == key || $0.bare.lowercased() == key }
+      .map(CardLookup.fillingBlanks) ?? CardLookup(key).ready
+      ?? Lexicon.all.first { $0.meaning(language).lowercased() == key }
+    let matches = AcademyTopic.all.compactMap { topic -> (Int, AcademyTopic)? in
+      let title = topic.title.lowercased()
+      let chapter = topic.rule.chapter?.title(language).lowercased() ?? ""
+      let priority: Int
+      if title == key { priority = 0 }
+      else if title.contains(key) { priority = 1 }
+      else if chapter.contains(key) || topic.rule.chapter?.de.lowercased().contains(key) == true {
+        priority = 2
+      } else { return nil }
+      return (priority + (priority == 0 || topic.id.hasPrefix(level.rawValue + "_") ? 0 : 3), topic)
+    }
+    topics = matches.sorted { $0.0 < $1.0 }.prefix(3).map(\.1)
+  }
+}

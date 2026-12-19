@@ -39,6 +39,7 @@ struct Practice: View {
           tab("Eş anlamlılar", .synonyms)
           tab("Destem", .deck)
         }.accessibilityElement(children: .contain).accessibilityLabel("Çalışma türü")
+          .onChange(of: grouping) { _, _ in restart() }
         if grouping != .deck {
           Picker("Seviye", selection: Binding(get: { level }, set: { customLevel = $0 })) {
             ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
@@ -98,7 +99,6 @@ struct Practice: View {
     Button {
       guard choice != grouping else { return }
       grouping = choice
-      restart()
     } label: {
       Text(title).font(.subheadline).multilineTextAlignment(.center)
         .fixedSize(horizontal: false, vertical: true).padding(.vertical, 5)
@@ -352,8 +352,8 @@ private struct ExpressionLibrary: View {
               .frame(width: 76, height: 76)
               .clipShape(RoundedRectangle(cornerRadius: 12))
           }
-          Text(card.word).font(.headline)
-          Spacer()
+          Text(card.word).font(.headline).lineLimit(nil).fixedSize(horizontal: false, vertical: true)
+          Spacer(minLength: 0)
           Button {
             store.say(card.word)
           } label: {

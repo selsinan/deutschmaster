@@ -129,9 +129,6 @@ struct TimedMock: View {
         updateTime()
         resumeSound()
       }
-      .onChange(of: store.silentUntil) { _, _ in
-        if store.isSilent { player.stop() } else { resumeSound() }
-      }
       .onReceive(tick) { _ in updateTime() }
       .onChange(of: phase) { _, state in
         if state == .active {
@@ -169,7 +166,7 @@ struct TimedMock: View {
     save()
   }
   func resumeSound() {
-    guard !store.isSilent, let stage, stage.listening, let end = attempt.deadline, paper.hasAudio
+    guard let stage, stage.listening, let end = attempt.deadline, paper.hasAudio
     else { return }
     do {
       let elapsed = max(0, Double(stage.minutes * 60) - end.timeIntervalSinceNow)
@@ -216,7 +213,6 @@ struct TimedMock: View {
         "MP3 eklenmedi. Dinleme sırasında harici kayıt kullan veya başlamadan önce PDF ve MP3’ü birlikte ekle."
       ).font(.callout.bold())
     } else if current.listening {
-      if store.isSilent { QuietButton() }
       Text("Ses otomatik başlar. Uygulamadan ayrılırsan geçen kısmı kaçırırsın.")
     }
     Button(L("Başlat · ") + L(current.title)) {
@@ -225,7 +221,7 @@ struct TimedMock: View {
       attempt.begin(exam, at: now)
       save()
       resumeSound()
-    }.primaryAction().disabled(current.listening && paper.hasAudio && store.isSilent)
+    }.primaryAction()
     if attempt.index > 0 { Button("Sıfırla", role: .destructive) { restarting = true } }
   }
 

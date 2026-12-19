@@ -21,19 +21,15 @@ struct ListeningStudio: View {
   }
 
   private var dialogue: ListeningDialogue { round.dialogue }
-  private var textVisible: Bool { round.canRead && (showText || store.isSilent) }
+  private var textVisible: Bool { round.canRead && showText }
 
   var body: some View {
     VStack(alignment: .leading, spacing: 16) {
       recording.id(Anchor.top)
       if round.canRead {
-        if store.isSilent {
-          transcript
-        } else {
-          DisclosureGroup("Konuşma metni", isExpanded: $showText) {
-            transcript.padding(.top, 10)
-          }.panel()
-        }
+        DisclosureGroup("Konuşma metni", isExpanded: $showText) {
+          transcript.padding(.top, 10)
+        }.panel()
       }
       VStack(alignment: .leading, spacing: 8) {
         if let score = round.score {
@@ -58,7 +54,7 @@ struct ListeningStudio: View {
           number: i + 1, question: dialogue.questions[i],
           selected: round.answers[i], checked: round.submitted,
           evidence: dialogue.evidence(for: dialogue.questions[i]),
-          isSilent: store.isSilent, playing: player.playing,
+          playing: player.playing,
           select: { round.choose($0, for: i) },
           replay: { player.play(dialogue, only: dialogue.questions[i].evidence - 1) })
       }
@@ -76,7 +72,6 @@ struct ListeningStudio: View {
       }
     }
     .onDisappear { player.stop() }
-    .onChange(of: store.silentUntil) { _, _ in player.stop() }
     .onChange(of: phase) { _, state in if state == .background { player.stop() } }
     .confirmationDialog(
       "Modu değiştirince tur yeniden başlayacak.", isPresented: $changesMode,
@@ -124,24 +119,21 @@ struct ListeningStudio: View {
         ProgressView(value: Double(turn + 1), total: Double(dialogue.turns.count))
           .tint(.indigo).accessibilityLabel("Konuşma sırası")
       }
-      if !store.isSilent {
-        Button {
-          if player.playing {
-            player.stop()
-          } else {
-            store.stopSpeech()
-            player.play(dialogue) { round.finishedPlayback() }
-          }
-        } label: {
-          Label(
-            player.playing
-              ? L("Durdur") : round.plays == 0 ? L("Diyaloğu dinle") : L("Tekrar dinle"),
-            systemImage: player.playing ? "stop.fill" : "play.fill"
-          )
-          .frame(maxWidth: .infinity)
-        }.primaryAction().tint(.indigo).disabled(!round.canPlay)
-      }
-      QuietButton().font(.subheadline)
+      Button {
+        if player.playing {
+          player.stop()
+        } else {
+          store.stopSpeech()
+          player.play(dialogue) { round.finishedPlayback() }
+        }
+      } label: {
+        Label(
+          player.playing
+            ? L("Durdur") : round.plays == 0 ? L("Diyaloğu dinle") : L("Tekrar dinle"),
+          systemImage: player.playing ? "stop.fill" : "play.fill"
+        )
+        .frame(maxWidth: .infinity)
+      }.primaryAction().tint(.indigo).disabled(!round.canPlay)
       if player.missingVoice {
         Text("Almanca ses bulunamadı. iPhone ayarlarından Almanca ses indir veya metinle çalış.")
           .font(.footnote)
@@ -169,13 +161,11 @@ struct ListeningStudio: View {
           Text(verbatim: first ? "A" : "B").font(.subheadline.bold()).padding(8)
             .background((first ? Color.indigo : Color.teal).opacity(0.15), in: Circle())
           StudyText(text: dialogue.turns[i])
-          if !store.isSilent {
-            Button {
-              player.play(dialogue, only: i)
-            } label: {
-              Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
-            }.disabled(player.playing).accessibilityLabel("Bu satırı dinle")
-          }
+          Button {
+            player.play(dialogue, only: i)
+          } label: {
+            Image(systemName: "speaker.wave.2").frame(width: 44, height: 44)
+          }.disabled(player.playing).accessibilityLabel("Bu satırı dinle")
         }.padding(8)
           .background(
             player.currentTurn == i ? Color.indigo.opacity(0.10) : .clear,
@@ -230,7 +220,6 @@ private struct ListeningQuestionCard: View {
   let selected: Int?
   let checked: Bool
   let evidence: String
-  let isSilent: Bool
   let playing: Bool
   let select: (Int) -> Void
   let replay: () -> Void
@@ -272,11 +261,9 @@ private struct ListeningQuestionCard: View {
         )
         .font(.subheadline.bold())
         StudyText(text: evidence)
-        if !isSilent {
-          Button(action: replay) {
-            Label("İlgili cümleyi dinle", systemImage: "speaker.wave.2")
-          }.font(.subheadline).disabled(playing)
-        }
+        Button(action: replay) {
+          Label("İlgili cümleyi dinle", systemImage: "speaker.wave.2")
+        }.font(.subheadline).disabled(playing)
       }
     }.panel()
   }

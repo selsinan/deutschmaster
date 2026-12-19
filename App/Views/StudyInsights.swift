@@ -5,36 +5,55 @@ struct ReviewHistory: View {
   @EnvironmentObject private var store: StudyStore
   @Environment(\.locale) private var locale
   @State private var days = 7
-  @State private var selection: Date?
+  @State private var selection: Double?
   var body: some View {
-    let series = store.book.history(days: days)
+    let series = store.book.reviewWindow(days: days)
     VStack(alignment: .leading, spacing: 10) {
       Text("Günlük tekrar").font(.headline)
       Picker("Dönem", selection: $days) {
         Text("Son 7 gün").tag(7)
         Text("Son 30 gün").tag(30)
       }.pickerStyle(.segmented).onChange(of: days) { selection = nil }
-      if let first = series.first, let last = series.last {
-        let focus =
-          series.first { Calendar.current.isDate($0.date, inSameDayAs: selection ?? last.date) }
-          ?? last
+      if let first = series.first(where: { $0.count != nil }) {
+        let index = min(max(Int(selection?.rounded() ?? Double(series.count - 1)), 0), series.count - 1)
+        let focus = series[index]
+        let top = max(5, series.compactMap(\.count).max() ?? 0)
+        let ticks = days == 7 ? Array(series.indices) : [0, 6, 12, 18, 24, 29]
         HStack {
           Text(focus.date, format: .dateTime.day().month(.wide))
           Spacer()
-          Text(L("{0} kart", focus.count)).bold().monospacedDigit()
+          if let count = focus.count {
+            Text(L("{0} kart", count)).bold().monospacedDigit()
+          } else {
+            Text("Kayıt yok").foregroundStyle(.secondary)
+          }
         }
-        Chart(series, id: \.date) { item in
-          BarMark(
-            x: .value(L("Gün"), item.date, unit: .day),
-            y: .value(L("Tekrar edilen kart"), item.count)
-          )
-          .foregroundStyle(item.date == focus.date ? Color.indigo : Color.teal)
-          .cornerRadius(3)
-        }.chartYScale(domain: 0...max(1, series.map(\.count).max() ?? 1))
-          .chartXSelection(value: $selection)
-          .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4, roundLowerBound: true)) }
-          .frame(height: 154)
-        if series.count < days {
+        Chart(series.indices, id: \.self) { i in
+          if let count = series[i].count {
+            RectangleMark(
+              xStart: .value(L("Gün"), Double(i) - 0.32),
+              xEnd: .value(L("Gün"), Double(i) + 0.32),
+              yStart: .value(L("Tekrar edilen kart"), 0),
+              yEnd: .value(L("Tekrar edilen kart"), count)
+            )
+            .foregroundStyle(i == index ? Color.indigo : Color.teal)
+            .cornerRadius(3)
+            .accessibilityLabel(Text(series[i].date, format: .dateTime.day().month(.wide)))
+          }
+        }
+        .chartXScale(domain: -0.5...(Double(series.count) - 0.5))
+        .chartYScale(domain: 0...top)
+        .chartXSelection(value: $selection)
+        .chartXAxis {
+          AxisMarks(values: ticks.map { Double($0) }) { value in
+            if let x = value.as(Double.self), series.indices.contains(Int(x)) {
+              AxisValueLabel { Text(series[Int(x)].date, format: .dateTime.day()) }
+            }
+          }
+        }
+        .chartYAxis { AxisMarks(values: .automatic(desiredCount: 4, roundLowerBound: true)) }
+        .frame(height: 154)
+        if first.date != series.first?.date {
           Text(
             L(
               "Günlük geçmiş {0} tarihinde başladı.",

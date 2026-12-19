@@ -131,10 +131,6 @@ struct ShortMock: View {
               Text(edition?.examAudio.turns.joined(separator: "\n") ?? audio).panel()
             } else {
               Button("Kaydı dinle", systemImage: "waveform") {
-                if store.isSilent {
-                  store.say(audio)
-                  return
-                }
                 if let edition {
                   player.play(edition.examAudio) { plays += 1 }
                 } else {

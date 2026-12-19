@@ -24,10 +24,10 @@ struct Illustration: View {
       width = 1254
       height = 1254
     case "IdiomScenes":
-      xs = [0, 768, 1536]
-      ys = [0, 511, 1024]
-      width = 1536
-      height = 1024
+      xs = [0, 626, 1254]
+      ys = [0, 628, 1254]
+      width = 1254
+      height = 1254
     case "IdiomsC2":
       xs = [0, 418, 845, 1261]
       ys = [0, 405, 804, 1247]
@@ -49,7 +49,7 @@ struct Illustration: View {
     let columns = xs.count - 1
     let x = panel % columns
     let y = panel / columns
-    let inset: CGFloat = asset == "LumiWeather" ? 0 : asset == "IdiomScenes" ? 3 : 10
+    let inset: CGFloat = asset == "LumiWeather" ? 0 : 10
     return CGRect(
       x: (xs[x] + inset) / width, y: (ys[y] + inset) / height,
       width: (xs[x + 1] - xs[x] - inset * 2) / width,
@@ -58,8 +58,7 @@ struct Illustration: View {
 
   var body: some View {
     let rect = bounds
-    let aspect: CGFloat = asset == "IdiomScenes" ? 1.5 : 1
-    Color.clear.aspectRatio(aspect * rect.width / rect.height, contentMode: .fit)
+    Color.clear.aspectRatio(rect.width / rect.height, contentMode: .fit)
       .overlay {
         GeometryReader { geo in
           let w = geo.size.width / rect.width
@@ -67,7 +66,9 @@ struct Illustration: View {
           Image(asset).resizable().frame(width: w, height: h)
             .offset(x: -rect.minX * w, y: -rect.minY * h)
         }
-      }.clipped().accessibilityHidden(true)
+      }.clipped()
+      // The full sprite sheet extends beyond its tile, including over sibling controls.
+      .allowsHitTesting(false).accessibilityHidden(true)
   }
 }
 

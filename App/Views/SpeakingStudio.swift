@@ -174,7 +174,6 @@ struct SpeakingPractice: View {
       .onChange(of: round.answers.count) { _, _ in reader.scrollTo("top", anchor: .top) }
     }
     .navigationTitle("Sprechen").navigationBarTitleDisplayMode(.inline)
-    .toolbar { ToolbarItem(placement: .topBarTrailing) { QuietButton() } }
     .onDisappear { cancelWork(); OfflineGermanSpeech.release() }
     .onReceive(NotificationCenter.default.publisher(for: UIApplication.didReceiveMemoryWarningNotification)) { _ in
       OfflineGermanSpeech.release()
@@ -500,7 +499,7 @@ struct SpeakingPractice: View {
         for turn in next.answers { store.book.noteGrammar(in: turn.text) }
         store.book.tasks.insert(Skill.speak.rawValue)
       }
-    } else if let prompt = next.prompt, !store.isSilent {
+    } else if let prompt = next.prompt {
       store.say(prompt)
     }
     round = next
