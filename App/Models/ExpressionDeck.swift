@@ -28,6 +28,15 @@ enum ExpressionDeck {
       return card
     }
 
+  private static let byExample = Dictionary(
+    allExpressions.filter { !$0.example.isEmpty }.map { ($0.example, $0) },
+    uniquingKeysWith: { first, _ in first })
+
+  static func sourceIdiom(_ context: String, for card: Card) -> Card? {
+    guard let idiom = byExample[context], idiom.id != card.id else { return nil }
+    return idiom
+  }
+
   static func cards(for level: Level, idioms: Bool) -> [Card] {
     let source = idioms ? allExpressions : synonyms
     return source.filter { $0.assignedLevel == level }

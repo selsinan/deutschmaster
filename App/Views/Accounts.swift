@@ -433,3 +433,50 @@ struct Inbox: View {
     }
   }
 }
+
+struct ChangePasswordView: View {
+  @EnvironmentObject private var store: StudyStore
+  @State private var current = ""
+  @State private var replacement = ""
+  @State private var confirmation = ""
+  @State private var busy = false
+  @State private var problem = ""
+
+  var body: some View {
+    Form {
+      Section {
+        SecureField("Mevcut parola", text: $current).textContentType(.password)
+        SecureField("Yeni parola", text: $replacement).textContentType(.newPassword)
+        SecureField("Yeni parolayı tekrarla", text: $confirmation).textContentType(.newPassword)
+      } footer: {
+        VStack(alignment: .leading, spacing: 6) {
+          Text("En az 8 karakter")
+          Text("Parolanı değiştirdikten sonra yeniden giriş yapman gerekecek.")
+        }
+      }
+      if !problem.isEmpty { Text(problem).foregroundStyle(.red) }
+      Button("Parolamı değiştir") {
+        busy = true
+        Task { await submit() }
+      }.disabled(current.isEmpty || replacement.isEmpty || confirmation.isEmpty)
+      if busy { ProgressView() }
+    }.disabled(busy).navigationBarBackButtonHidden(busy)
+      .navigationTitle("Parolamı değiştir").navigationBarTitleDisplayMode(.inline)
+  }
+
+  private func submit() async {
+    defer { busy = false }
+    guard let owner = store.person?.id else { return }
+    let generation = store.generation
+    problem = ""
+    do {
+      try await store.api.updatePassword(owner: owner, current: current, new: replacement, confirmation: confirmation)
+      current = ""
+      replacement = ""
+      confirmation = ""
+      guard store.generation == generation, store.person?.id == owner else { return }
+      store.logout()
+      store.react(.happy, "Parola yenilendi. Yeniden giriş yap.")
+    } catch { problem = error.localizedDescription }
+  }
+}

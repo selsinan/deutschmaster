@@ -200,7 +200,7 @@ struct Morning: View {
   }
 }
 
-private struct VoiceSettings: View {
+struct VoiceSettings: View {
   @EnvironmentObject private var store: StudyStore
   @AppStorage("germanVoice") private var voice = ""
   @Environment(\.scenePhase) private var phase
@@ -346,6 +346,11 @@ struct ProfileView: View {
       }
       if store.person != nil {
         Section {
+          NavigationLink {
+            ChangePasswordView()
+          } label: {
+            Label("Parolamı değiştir", systemImage: "key")
+          }
           Button("Çıkış") { store.logout() }
           Button("Hesabımı sil", role: .destructive) { confirmDelete = true }
         }

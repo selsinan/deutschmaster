@@ -4,6 +4,16 @@
 
 ## 1. What Exists Now
 
+### Dashboard shortcuts, vocabulary and accounts
+
+The latest check passed 156 Swift and 15 Python tests, with one optional local PDF test skipped. Both simulator and signed Debug device builds succeeded. The in-place iPhone 14 update reached the active dashboard with a matching launch PID. No account data was used for password tests.
+
+The leading speaker shortcut opens the same voice settings as Profile. An enabled upcoming exam banner sits just below Lumi. A separate simulator guest with a 1 April 2027 exam displayed the banner above the daily scenario.
+
+Strich, Sturm, Nagel and Kopf now have local forms, three meanings and two example sentences each. When a selection comes from an exact known idiom example, the preview and saved card show the idiom separately from the selected word.
+
+Signed-in users can change their password above Sign Out. The form validates the new password twice, checks the current password through a fresh sign-in for the same account and returns to login after a successful update. Guest mode and email recovery remain separate. Only local validation and guest rejection were tested. No live password was changed.
+
 ### Practice, audio and daily reviews
 
 Decorative sprite sheets no longer receive touches outside their tiles. Synonym practice restarts on a committed mode change. The nine A1 tiles and four shared scenes have new square artwork, and library titles wrap. Without Apple Intelligence, Lumi offers local lookup of words and grammar topics with examples, audio and level-aware ranking. It does not answer arbitrary questions offline.
@@ -32,7 +42,7 @@ Profile lets each owner choose 5 (default), 10 or 15 cards on this device. The s
 
 The app no longer downloads, imports or indexes publisher vocabulary tables. A background task removes only the ten known cache filenames and their JSON and version markers from Application Support/WordLists. Personal cards, review records, external files and PracticePapers remain in place. Old page labels are hidden from sentence previews. Fewer words are available for automatic lookup. Unknown words can still be added manually. The local macOS parser is retained for optional fixture tests.
 
-The 101 core cards each have two examples. New B1 entries for der Unfall and abnehmen include translations and inflections. The 115 level rules have 42 localized headings. Academy groups its 80 lessons by topic and keeps their original review IDs. ContentContractTests checks raw rows, localized chapter coverage, example lookup, cache cleanup and same-day card replacement. These checks do not certify every translation or license.
+The 105 core cards each have two examples. New B1 entries for der Unfall and abnehmen include translations and inflections. The 115 level rules have 42 localized headings. Academy groups its 80 lessons by topic and keeps their original review IDs. ContentContractTests checks raw rows, localized chapter coverage, example lookup, cache cleanup and same-day card replacement. These checks do not certify every translation or license.
 
 ### Workplace German · A1–B2
 
@@ -100,7 +110,7 @@ Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one 
 - Language is selected once and editable in Profile. The daily checklist opens each skill, suggests the next incomplete step and counts submitted practice independently of scores. A daily speaking prompt accompanies reading, listening and writing. Cards use local examples and installed German translation packs on iOS 18+ when available.
 - **Onboarding & Trilingual UI:** First-launch language selector (`TR`, `EN`, `DE`), 6-step interactive card/grammar/speaking intro, guest mode, and CEFR `A1–C2` exam track selector (`~18.6k` lines of Swift across `App/`, `SpeechRuntime/`, `DailyWidget/`, and `Tests/`).
 - **Vocabulary & Spaced Repetition:**
-  - 101 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
+  - 105 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
   - Offline word lists from the built-in catalogue, searchable by word and meaning.
   - Typed, selected and scanned words require final spelling confirmation. Local lookups include expressions, built-in glosses and matching offline example sentences. On supported devices Lumi fills missing data and estimates the word level. Unknown words can still be entered manually.
   - Camera / photo `NotebookScanner` with Vision face/human rejection and mandatory spelling confirmation.

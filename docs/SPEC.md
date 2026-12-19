@@ -31,7 +31,7 @@
 - **Track Isolation:** Progress (`ProgressBook`) is keyed by `"{owner}/{level}:{exam}"`. Switching tracks isolates personal cards, drafts, review schedules, and daily tasks. General B2 and vocational B2 (`DTB B2` / `B2+ Beruf`) maintain distinct curricula; **DTB B2** and **telc Deutsch B2+ Beruf** are distinct exams with different timings and question structures.
 
 ### 3.2 Vocabulary, Lookup & Spaced Repetition (FSRS-5)
-- **Card Pool:** Built-in lexicon (101 core entries) and personal cards. Publisher vocabulary PDFs are retired.
+- **Card Pool:** Built-in lexicon (105 core entries) and personal cards. Publisher vocabulary PDFs are retired.
 - **Daily Five (`book.drop`):** Each local calendar day selects up to 5 non-archived (`!learned`) cards at or below the active track's level, prioritizing **unseen** cards first, then overdue (`due <= now`), then previously seen fresh cards, then future reviews.
 - **4-Step Recall (`RecallSession`):**
   1. Preview card details & audio.

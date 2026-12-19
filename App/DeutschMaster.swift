@@ -290,6 +290,7 @@ struct Dashboard: View {
   var body: some View {
     DashboardPage {
       Morning(track: track)
+      CountdownBanner(track: track)
       let lessons = Lesson.course(track)
       let current = lessons.indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
       VStack(alignment: .leading, spacing: 14) {
@@ -321,7 +322,6 @@ struct Dashboard: View {
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
       LumiPlan(track: track)
-      CountdownBanner(track: track)
       if goal == "life",
         let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
           ?? Mission.all.first
@@ -414,6 +414,16 @@ struct Dashboard: View {
         destination(key)
       }
       .toolbar {
+        ToolbarItem(placement: .topBarLeading) {
+          NavigationLink {
+            List { VoiceSettings() }
+              .studyList().navigationTitle("Almanca ses")
+              .onDisappear { store.stopSpeech() }
+          } label: {
+            Label("Almanca ses", systemImage: "speaker.wave.2.fill")
+              .symbolRenderingMode(.hierarchical)
+          }
+        }
         ToolbarItem(placement: .topBarTrailing) {
           NavigationLink {
             AssistantView(track: track)

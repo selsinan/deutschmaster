@@ -478,7 +478,7 @@ struct CardEditor: View {
               guard var card = savable else {
                 return
               }
-              if let context = original.context, original.tr.isEmpty || original.id == card.id {
+              if let context = original.context, clean == original.word || original.id == card.id {
                 card.context = context
               }
               if card.id == original.id && card.forms.isEmpty { card.forms = original.forms }
@@ -500,6 +500,7 @@ struct CardEditor: View {
   }
   private func preview(_ card: Card) -> Card {
     var copy = card
+    if clean == original.word, let context = original.context { copy.context = context }
     if let selectedLevel { copy.assignedLevel = selectedLevel }
     return copy
   }

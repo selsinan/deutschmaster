@@ -5,6 +5,11 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 ---
 
 - [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
+- [x] Verify the signed iPhone 14 update reaches the active dashboard using the current launch PID.
+- [x] Open voice settings from Today and move the enabled exam countdown below Lumi.
+- [x] Distinguish literal word meanings from known idioms in selected examples.
+- [x] Add a signed-in password change form above Sign Out and keep recovery available at login.
+- [ ] Verify password change and subsequent login with a designated disposable backend account.
 - [x] Remove the train mute timer, improve German speech pacing and add offline Lumi lookup.
 - [x] Disable sprite hit testing, refresh the 13 flat illustrations and keep complete day ranges in review charts.
 - [ ] Verify all three practice tabs with a bottom-row illustration, the first-day chart and German dialogue playback on hardware.

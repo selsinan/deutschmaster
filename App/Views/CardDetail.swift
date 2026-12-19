@@ -64,7 +64,15 @@ struct CardDetail: View {
         }
       }
       if let context = card.context, !context.isEmpty, !WordList.isPageReference(context) {
-        DisclosureGroup("Kaynak cümle") { Text(context) }
+        if let idiom = ExpressionDeck.sourceIdiom(context, for: card) {
+          Divider()
+          Label("Cümledeki deyim", systemImage: "text.quote").font(.caption.bold()).foregroundStyle(.indigo)
+          Text(verbatim: idiom.word).font(.headline)
+          Text(verbatim: idiom.meaning(lang))
+          Text(verbatim: context).font(.callout).foregroundStyle(.secondary)
+        } else {
+          DisclosureGroup("Kaynak cümle") { Text(context) }
+        }
       }
     }.buttonStyle(.borderless)
   }

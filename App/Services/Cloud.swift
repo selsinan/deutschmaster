@@ -195,3 +195,34 @@ struct Cloud {
     _ = try await call("rest/v1/inbox", "POST", ["recipient": id.uuidString, "card": object])
   }
 }
+
+extension Cloud {
+  static func validatePasswordChange(current: String, new: String, confirmation: String) throws {
+    guard !current.isEmpty else { throw Notice("Parola girin.") }
+    guard new.count >= 8 else { throw Notice("En az 8 karakterli bir parola girin.") }
+    guard new == confirmation else { throw Notice("Yeni parolalar eşleşmiyor.") }
+    guard new != current else { throw Notice("Önceki parolandan farklı bir parola seç.") }
+  }
+
+  func updatePassword(owner: UUID, current: String, new: String, confirmation: String) async throws {
+    try Self.validatePasswordChange(current: current, new: new, confirmation: confirmation)
+    guard lease != nil else { throw Notice("Oturum geçersiz. Yeniden giriş yapın.") }
+    struct Identity: Decodable { let id: UUID; let email: String }
+    let identity = try JSONDecoder().decode(Identity.self, from: try await call("auth/v1/user"))
+    guard identity.id == owner else { throw Notice("Oturum geçersiz. Yeniden giriş yapın.") }
+    // Require a fresh sign-in even if the server does not mandate current_password.
+    let data = try await Cloud().call("auth/v1/token?grant_type=password", "POST",
+      ["email": identity.email, "password": current])
+    let session = try Self.confirmedSession(data)
+    let fresh = Cloud(token: session.access_token)
+    do {
+      guard session.user.id == owner else { throw Notice("Oturum geçersiz. Yeniden giriş yapın.") }
+      try Task.checkCancellation()
+      _ = try await fresh.call("auth/v1/user", "PUT", ["password": new, "current_password": current])
+    } catch {
+      _ = try? await fresh.call("auth/v1/logout?scope=local", "POST")
+      throw error
+    }
+    _ = try? await fresh.call("auth/v1/logout?scope=local", "POST")
+  }
+}

@@ -124,3 +124,33 @@ final class ContentContractTests: XCTestCase {
     XCTAssertEqual(try Data(contentsOf: other), Data([1]))
   }
 }
+
+extension ContentContractTests {
+  func testStrichAndIdiomHaveSeparateMeanings() throws {
+    let source = "Der Sturm hat uns einen Strich durch die Rechnung gemacht."
+    let context = try XCTUnwrap(CardLookup.sourceExample(source, word: "Strich"))
+    let word = try XCTUnwrap(CardLookup("Strich", sourceExample: context).ready)
+    XCTAssertEqual(word.word, "der Strich")
+    XCTAssertEqual(CardLookup("Striche").ready?.id, word.id)
+    XCTAssertEqual(word.usages.count, 2)
+    let idiom = try XCTUnwrap(ExpressionDeck.sourceIdiom(context, for: word))
+    XCTAssertTrue(word.tr.contains("çizgi"))
+    XCTAssertTrue(idiom.tr.contains("bozmak"))
+    for lang in ["TR", "EN", "DE"] {
+      XCTAssertNotEqual(word.meaning(lang), idiom.meaning(lang))
+    }
+    XCTAssertNil(ExpressionDeck.sourceIdiom(context, for: idiom))
+  }
+
+  func testPasswordChangeValidation() async {
+    XCTAssertThrowsError(try Cloud.validatePasswordChange(current: "", new: "abcdefgh", confirmation: "abcdefgh"))
+    XCTAssertThrowsError(try Cloud.validatePasswordChange(current: "old", new: "short", confirmation: "short"))
+    XCTAssertThrowsError(try Cloud.validatePasswordChange(current: "old", new: "abcdefgh", confirmation: "abcdefgi"))
+    XCTAssertThrowsError(try Cloud.validatePasswordChange(current: "abcdefgh", new: "abcdefgh", confirmation: "abcdefgh"))
+    XCTAssertNoThrow(try Cloud.validatePasswordChange(current: "old", new: "abcdefgh", confirmation: "abcdefgh"))
+    do {
+      try await Cloud().updatePassword(owner: UUID(), current: "old", new: "abcdefgh", confirmation: "abcdefgh")
+      XCTFail("Guest must not change a password")
+    } catch { XCTAssertTrue(error is Notice) }
+  }
+}
