@@ -42,6 +42,15 @@ struct ExamShelf: View {
       }
       Section {
         Text(verbatim: track.modules.map(\.rawValue).joined(separator: " · ")).font(.subheadline)
+        if track.level == .B2 && track.exam == Track.beruf {
+          ForEach(BerufPractice.sets, id: \.examTitle) { set in
+            NavigationLink {
+              ModuleMock(edition: set)
+            } label: {
+              Label(set.examTitle, systemImage: "list.number")
+            }
+          }
+        }
         ForEach(31..<36, id: \.self) { number in
           let edition = DailyCourse(track: track, number: number)
           NavigationLink {

@@ -4,6 +4,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Add two original DTB B2 Beruf practice sets and a local text-only topic counter.
+- [ ] Review topic coverage from a permitted text-only sample before considering any external media. Test audio and writing feedback on a device.
 - [x] Document the [content engine proposal](CONTENT_ENGINE.md), including source boundaries, review and delivery.
 - [x] Pilot local extraction against 30 labeled rows from an editorial PDF, a scanned page and an image. Check duplicate runs and source locations.
 - [x] Checkpoint local sources and expand ZIP documents with duplicate detection.

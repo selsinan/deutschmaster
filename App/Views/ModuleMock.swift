@@ -1,7 +1,7 @@
 import SwiftUI
 
 struct ModuleMock: View {
-  let edition: DailyCourse
+  let edition: any PracticeEdition
   @AppStorage("translation") private var language = "TR"
   @EnvironmentObject private var store: StudyStore
   @StateObject private var player = DialoguePlayer()
@@ -20,7 +20,7 @@ struct ModuleMock: View {
       ForEach(modules, id: \.self) { module in
         let questions = edition.questions(for: module, language: language)
         Text(verbatim: module.rawValue).font(.title2.bold())
-        if module == .read || module == .readWrite { Text(verbatim: edition.lesson.text).panel() }
+        if module == .read || module == .readWrite { Text(verbatim: edition.passage(for: module)).panel() }
         if module.usesAudio { listening(module) }
         ForEach(questions.indices, id: \.self) { i in
           question(questions[i], at: i, module: module)

@@ -4,6 +4,10 @@
 
 ## 1. What Exists Now
 
+### DTB B2 Beruf practice
+
+The all-sections shelf includes two original compact sets on workplace bicycle servicing and museum audio guides. Each covers six modules with seven scored questions, three writing tasks and one speaking task. These are offline drills without official timing or scoring. The optional [Telegram topic counter](CONTENT_ENGINE.md) reads a single local JSON export. It has only been tested on synthetic messages.
+
 ### Local content engine
 
 [Local instructions and design](CONTENT_ENGINE.md) cover PDFKit, Vision OCR, CSV and optional ZIP expansion. SQLite tracks successful pages and retries incomplete sources. Local HTML and JSON inventories include duplicates, page issues and timestamped checkpoints. The synthetic pilot matched 30 of 30 rows and reused all three inputs on a second pass. All extracted evidence awaits review. No automatic publication, remote catalog or new daily schedule is active. The app and learner data are unchanged.

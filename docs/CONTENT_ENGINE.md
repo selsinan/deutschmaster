@@ -2,6 +2,16 @@
 
 **Durum** — Yerel çıkarım ve kontrol noktaları çalışıyor. Editör onayı, paket üretimi ve iOS dağıtımı tasarım aşamasında.
 
+## Telegram konu analizi
+
+İzin verilen tek kanalın yalnız metin içeren Telegram Desktop JSON çıktısını proje ve kaynak klasörlerinin dışında tut. Ekleri ve otomatik medya indirmeyi kapat. İlk örnekte kısa bir tarih aralığı seç.
+
+```bash
+python3 Scripts/telegram_topics.py "/yerel/ayrı/dizin/result.json"
+```
+
+Araç en fazla 64 MiB JSON okur. Ekleri açmaz, bağlantıları izlemez ve yalnız toplu sayıları yazdırır. Metinlerdeki anahtar sözcükleri sayar. Bir mesaj birden fazla konuyla eşleşebilir. Eklerin içeriği, özgün soru sayısı, güvenlik veya yayın izni bu sayılardan anlaşılamaz. Genel içerik motoru kötü amaçlı dosya tarayıcısı değildir. Güvenilmeyen arşivleri otomatik aktarıma dahil etme.
+
 ## Mac üzerinde yerel kullanım
 
 Python 3.10+ ve Swift araçları gerekir. Proje kökünden çalıştır.
