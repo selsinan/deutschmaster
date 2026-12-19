@@ -4,8 +4,10 @@ struct DTBReview: View {
   @Binding var attempt: MockAttempt
   let save: () -> Void
 
+  var paper: BerufExam? = nil
+
   var body: some View {
-    let result = DTBResult(attempt)
+    let result = DTBResult(attempt, paper: paper)
     VStack(alignment: .leading, spacing: 10) {
       Text("Beceri puanları").font(.headline)
       Text(L("Lesen") + " · \(result.reading.formatted()) / 60")
@@ -23,8 +25,14 @@ struct DTBReview: View {
         "Hedef · Toplam en az 144. En az üç beceride 36 ve kalan beceride en az 24. Öz değerlendirme resmî sonuç vermez."
       ).font(.footnote)
     }.panel()
-    ratings("Yazma · s. 40–41, 48", DTBResult.writing)
-    ratings("Konuşma · s. 42–43, 49", DTBResult.speaking)
+    if paper != nil {
+      Text("Yazmada görevleri, anlatımın akışını, dil doğruluğunu ve kelime çeşitliliğini değerlendir. Konuşmada ayrıca telaffuza ve akıcılığa dikkat et.").font(.footnote)
+      ratings("Schreiben", DTBResult.writing)
+      ratings("Sprechen", DTBResult.speaking)
+    } else {
+      ratings("Yazma · s. 40–41, 48", DTBResult.writing)
+      ratings("Konuşma · s. 42–43, 49", DTBResult.speaking)
+    }
   }
 
   func ratings(_ title: String, _ rows: [DTBResult.Criterion]) -> some View {

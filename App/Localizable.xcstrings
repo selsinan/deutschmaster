@@ -1,6 +1,144 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Örnek veya kontrol noktaları": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Örnek veya kontrol noktaları"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Example or review points"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Beispiel oder Prüfpunkte"
+          }
+        }
+      }
+    },
+    "Tam denemeler · DTB B2 Beruf": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tam denemeler · DTB B2 Beruf"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Full practice exams · DTB B2 Beruf"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vollständige Modelltests · DTB B2 Beruf"
+          }
+        }
+      }
+    },
+    "125 dk yazılı · 16 dk ikili konuşma. Özgün deneme, resmî sınav değildir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "125 dk yazılı · 16 dk ikili konuşma. Özgün deneme, resmî sınav değildir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "125 min written · 16 min paired speaking. Original practice material, not an official exam."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "125 Min. schriftlich · 16 Min. Paarprüfung. Eigenständig erstellter Modelltest, keine offizielle Prüfung."
+          }
+        }
+      }
+    },
+    "Önce soruları oku. Her kaydı bir kez dinleyebilirsin. Sesler cihazda üretilir.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Önce soruları oku. Her kaydı bir kez dinleyebilirsin. Sesler cihazda üretilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Read the questions first. You can listen to each clip once. Speech is generated on your device."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lies zuerst die Aufgaben. Du kannst jede Aufnahme einmal hören. Die Stimmen werden auf deinem Gerät erzeugt."
+          }
+        }
+      }
+    },
+    "Bir eşle sırayla konuşun. Hazırlık süresi yok. Uygulama ses kaydetmez.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir eşle sırayla konuşun. Hazırlık süresi yok. Uygulama ses kaydetmez."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Take turns with a partner. There is no preparation time. The app does not record audio."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sprecht zu zweit im Wechsel. Es gibt keine Vorbereitungszeit. Die App nimmt keinen Ton auf."
+          }
+        }
+      }
+    },
+    "Yazmada görevleri, anlatımın akışını, dil doğruluğunu ve kelime çeşitliliğini değerlendir. Konuşmada ayrıca telaffuza ve akıcılığa dikkat et.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yazmada görevleri, anlatımın akışını, dil doğruluğunu ve kelime çeşitliliğini değerlendir. Konuşmada ayrıca telaffuza ve akıcılığa dikkat et."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Assess task completion, coherence, accuracy and vocabulary range in writing. For speaking, also consider pronunciation and fluency."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bewerte beim Schreiben Aufgabenerfüllung, Zusammenhang, Korrektheit und Wortschatz. Achte beim Sprechen auch auf Aussprache und Flüssigkeit."
+          }
+        }
+      }
+    },
     "Bu adımı değerlendiremedim.": {
       "extractionState": "manual",
       "localizations": {

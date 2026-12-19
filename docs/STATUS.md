@@ -4,6 +4,12 @@
 
 ## 1. What Exists Now
 
+### Full original DTB B2 Beruf exams
+
+Select B2 and DTB B2 Beruf in the exam shelf. Textilservice Nord and Stadtgarten Catering each contain 58 numbered tasks across five written sections (45 + 20 + 20 + 5 + 35 minutes), followed by three paired speaking activities (16 minutes). These are independent practice papers following the [telc format](https://www.telc.net/sprachpruefungen/deutsch/dtb-deutsch-test-fuer-den-beruf/deutsch-test-fuer-den-beruf-b2/) and [BAMF sample structure](https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Berufsbezsprachf-ESF-BAMF/BSK-Konzepte/b2-modelltest-bsk.pdf?__blob=publicationFile&v=10). They need no imported files. The compact sets and existing imported PDF scoring are preserved.
+
+Each stage starts manually and uses an absolute deadline. Local progress, answers, drafts and completed listening clips are keyed by user and edition. Each of 14 German device-synthesized clips is started manually and allows one complete playback. Pacing differs from a continuous exam recording. Speaking uses partner prompts without recording. Answer keys score 52 objective items (126 points). Six written responses and the paired oral tasks require self-assessment before an estimated total out of 240 appears. The app supplies review notes, transcripts and limited writing checks. This is not a certified result.
+
 ### DTB B2 Beruf practice
 
 The all-sections shelf includes two original compact sets on workplace bicycle servicing and museum audio guides. Each covers six modules with seven scored questions, three writing tasks and one speaking task. These are offline drills without official timing or scoring. The optional [Telegram topic counter](CONTENT_ENGINE.md) reads a single local JSON export. It has only been tested on synthetic messages.

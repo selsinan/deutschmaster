@@ -4,6 +4,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Add two original full DTB B2 Beruf exams with timed sections, one-play listening, local resume, independent scoring and paired speaking prompts.
+- [ ] Run both papers with a German instructor and a pair of B2 learners to calibrate difficulty, device speech timing and writing rubrics.
 - [x] Add two original DTB B2 Beruf practice sets and a local text-only topic counter.
 - [ ] Review topic coverage from a permitted text-only sample before considering any external media. Test audio and writing feedback on a device.
 - [x] Document the [content engine proposal](CONTENT_ENGINE.md), including source boundaries, review and delivery.

@@ -19,6 +19,7 @@ struct LocalPaper: Identifiable {
 }
 
 struct ExamShelf: View {
+  @EnvironmentObject private var store: StudyStore
   private let initial: Track
   @State private var selection: Track?
   init(track: Track) { initial = track }
@@ -39,6 +40,21 @@ struct ExamShelf: View {
         }
       } footer: {
         Text("Bu seçim çalışma planını değiştirmez.")
+      }
+      if track.level == .B2 && track.exam == Track.beruf {
+        Section {
+          ForEach(BerufExam.all) { paper in
+            NavigationLink {
+              BerufExamView(paper: paper, owner: store.owner).id(store.owner + paper.id)
+            } label: {
+              Label(paper.title, systemImage: "doc.text.clock")
+            }
+          }
+        } header: {
+          Text("Tam denemeler · DTB B2 Beruf")
+        } footer: {
+          Text("125 dk yazılı · 16 dk ikili konuşma. Özgün deneme, resmî sınav değildir.")
+        }
       }
       Section {
         Text(verbatim: track.modules.map(\.rawValue).joined(separator: " · ")).font(.subheadline)

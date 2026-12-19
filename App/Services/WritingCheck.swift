@@ -80,6 +80,19 @@ struct WritingAssessment {
     let evidence = ("studie ergebnis befund daten zeig umfrage", "Die Daten zeigen, dass …")
     let objection = ("aber jedoch dagegen einwand zwar allerdings dennoch", "Allerdings …")
     switch prompt {
+    case let p where p.contains("Frau Urban"):
+      return [("entschuldig bedauer leid", "Bitte entschuldigen Sie …"),
+              ("etikett vertausch verwechsl", "Die Etiketten wurden …"),
+              ("kurier austausch abhol", "Unser Kurier …"),
+              ("eingang zugang tür", "Welcher Eingang ist geöffnet?"),
+              ("rabatt nachlass", "Zum gewünschten Preisnachlass …")]
+    case let p where p.contains("Frau Lenz"):
+      return [("rückfahrt abholung doppelt", "Die Abholung wurde …"),
+              ("aufbau pauschale angebot", "Laut Angebot …"),
+              ("rechnung korrig reduz", "Eine korrigierte Rechnung …"),
+              ("frist zahl überweis", "Bitte warten Sie mit der Zahlung …")]
+    case let p where p.contains("Wählen Sie A oder B"):
+      return [view, reason, objection, ("beispiel etwa", "Zum Beispiel …")]
     case let p where p.contains("keine Einladung"):
       return [
         ("hallo geehrt liebe guten entschuldig leid", "Guten Tag, es tut mir leid, dass …"),

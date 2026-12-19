@@ -34,8 +34,9 @@ struct DTBResult {
   ]
   let reading, listening, language: Double
   let written, oral: Double?
-  init(_ attempt: MockAttempt) {
+  init(_ attempt: MockAttempt, paper: BerufExam? = nil) {
     func subtotal(_ range: ClosedRange<Int>) -> Double {
+      if let paper { return paper.score(attempt.answers, in: range) }
       let groups = MockExam.dtb.groups.filter { range.contains($0.id) }
       return MockExam.dtb.score(attempt.answers, in: groups)
     }
