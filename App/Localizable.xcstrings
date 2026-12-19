@@ -1,6 +1,98 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Google ile devam et": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google ile devam et"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Continue with Google"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mit Google fortfahren"
+          }
+        }
+      }
+    },
+    "veya": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "veya"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "or"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "oder"
+          }
+        }
+      }
+    },
+    "Google ile giriş tamamlanamadı. Tekrar dene.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Google ile giriş tamamlanamadı. Tekrar dene."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t sign in with Google. Try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung mit Google fehlgeschlagen. Versuche es erneut."
+          }
+        }
+      }
+    },
+    "Apple ile giriş tamamlanamadı. Tekrar dene.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Apple ile giriş tamamlanamadı. Tekrar dene."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn’t sign in with Apple. Try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anmeldung mit Apple fehlgeschlagen. Versuche es erneut."
+          }
+        }
+      }
+    },
     "Yükleniyor…": {
       "extractionState": "manual",
       "localizations": {
@@ -33955,19 +34047,19 @@
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydolursan Supabase e-posta adresini, hesap kimliğini ve kullanıcı adını işler. Doğrulama ve parola yenileme iletileri e-posta hizmeti üzerinden gönderilir. Bulut eşitlemesini açarsan kartlar, ilerleme, deneme yanıtları, yazı ve diyaloglar da Supabase’e kaydedilir. Eşitlemeyi Profil’den kapatmak yeni aktarımları durdurur. Önceki bulut kaydı korunur."
+            "value": "Kaydolursan Supabase e-posta adresini, hesap kimliğini ve kullanıcı adını işler. Apple veya Google ile giriş yaparsan seçtiğin sağlayıcı kimliğini doğrular ve hesap tanımlayıcını, e-posta adresini ve izin verdiğin profil bilgilerini Supabase ile paylaşır. Apple ile e-postanı gizlersen bir yönlendirme adresi kullanılır. Doğrulama ve parola yenileme iletileri e-posta hizmeti üzerinden gönderilir. Bulut eşitlemesini açarsan kartlar, ilerleme, deneme yanıtları, yazı ve diyaloglar da Supabase’e kaydedilir. Eşitlemeyi Profil’den kapatmak yeni aktarımları durdurur. Önceki bulut kaydı korunur."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "If you sign up, Supabase processes your email address, account ID and username. An email service delivers verification and password reset messages. Optional cloud sync stores cards, progress, practice answers, writing and dialogues in Supabase. Turning sync off in Profile stops future transfers. Your existing cloud copy remains."
+            "value": "If you sign up, Supabase processes your email address, account ID and username. If you sign in with Apple or Google, the provider verifies your identity and shares your account identifier, email address and any profile details you authorize with Supabase. Apple uses a relay address if you hide your email. An email service delivers verification and password reset messages. Optional cloud sync stores cards, progress, practice answers, writing and dialogues in Supabase. Turning sync off in Profile stops future transfers. Your existing cloud copy remains."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Bei der Registrierung verarbeitet Supabase deine E-Mail-Adresse, Kontokennung und deinen Benutzernamen. Ein E-Mail-Dienst versendet Nachrichten zur Bestätigung und zum Zurücksetzen des Passworts. Die optionale Cloud-Synchronisierung speichert Karten, Fortschritte, Prüfungsantworten, Texte und Dialoge bei Supabase. Du kannst sie im Profil ausschalten. Die bestehende Cloud-Kopie bleibt erhalten."
+            "value": "Bei der Registrierung verarbeitet Supabase deine E-Mail-Adresse, Kontokennung und deinen Benutzernamen. Bei der Anmeldung mit Apple oder Google prüft der Anbieter deine Identität und teilt deine Kontokennung, deine E-Mail-Adresse und die von dir freigegebenen Profildaten mit Supabase. Wenn du deine E-Mail-Adresse verbirgst, verwendet Apple eine Weiterleitungsadresse. Ein E-Mail-Dienst versendet Nachrichten zur Bestätigung und zum Zurücksetzen des Passworts. Die optionale Cloud-Synchronisierung speichert Karten, Fortschritte, Prüfungsantworten, Texte und Dialoge bei Supabase. Du kannst sie im Profil ausschalten. Die bestehende Cloud-Kopie bleibt erhalten."
           }
         }
       }

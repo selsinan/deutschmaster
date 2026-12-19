@@ -8,6 +8,10 @@ struct Start: View {
   @State private var step = 0
   private let words = ["die Karte", "das Brötchen", "bezahlen"]
   var body: some View {
+    ZStack { content }.studyChange(login)
+  }
+
+  @ViewBuilder private var content: some View {
     if finished && UserDefaults.standard.bool(forKey: "resumeGuest") {
       LumiStartup(completed: 1).onAppear { store.enter() }
     } else if login || finished || store.recoveryLink != nil {
@@ -43,7 +47,9 @@ struct Start: View {
             Button("Doğrudan seviyemi seç") { start() }
             Button("Hesabımla giriş yap") { login = true }
           } else if step <= 3 {
-            if let card = Lexicon.suggest(words[step - 1]) { CardDetail(card: card).cardStack() }
+            if let card = Lexicon.suggest(words[step - 1]) {
+              CardDetail(card: card).cardStack().studyCard(card.id)
+            }
             Button("Devam") { step += 1 }.primaryAction()
           } else if step == 4 {
             Text("Ich komme mit den Bus.").font(.title2)
@@ -61,7 +67,7 @@ struct Start: View {
             Button("Ücretsiz devam et") { start() }.primaryAction()
             Button("Giriş veya kayıt") { login = true }
           }
-        }.sensoryFeedback(.success, trigger: step == 6)
+        }.studyChange(step).sensoryFeedback(.success, trigger: step == 6)
       }
     }
   }

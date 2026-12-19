@@ -37,6 +37,7 @@ struct AccountView: View {
               code = ""
             }
           } else {
+            SocialSignIn(busy: $busy, problem: $problem)
             Picker("Üyelik", selection: $signup) {
               Text("Giriş").tag(false)
               Text("Kayıt").tag(true)
@@ -59,7 +60,8 @@ struct AccountView: View {
           }.primaryAction()
         }.textFieldStyle(.roundedBorder).textInputAutocapitalization(.never)
           .autocorrectionDisabled().panel()
-        Button("Çevrimdışı çalış") { store.enter() }
+          .studyChange(signup).studyChange(verifying)
+        Button("Çevrimdışı çalış") { store.enter() }.buttonStyle(.bordered).controlSize(.large)
         Text("Misafir çalışmaları bu cihazda saklanır. Arkadaşlarla paylaşım için hesap gerekir.")
           .font(.footnote).foregroundStyle(.secondary)
         NavigationLink("Gizlilik politikası") { PrivacyPolicyView() }

@@ -34,6 +34,13 @@ def signed_bundle(bundle, distribution):
         verify(not profile.get("ProvisionedDevices") and not profile.get("ProvisionsAllDevices")
                and profile["Entitlements"].get("beta-reports-active")
                and not entitlements.get("get-task-allow"), f"{identifier} is not a store build")
+    apple = "com.apple.developer.applesignin"
+    if bundle.suffix == ".app":
+        verify(entitlements.get(apple) == ["Default"]
+               and "Default" in profile["Entitlements"].get(apple, []),
+               f"{identifier} Sign in with Apple")
+    else:
+        verify(apple not in entitlements, f"{identifier} unexpected Sign in with Apple")
     groups = entitlements["keychain-access-groups"]
     verify(groups[0] == prefix + "." + identifier, f"{identifier} private Keychain group")
     privacy = plist(bundle / "PrivacyInfo.xcprivacy")

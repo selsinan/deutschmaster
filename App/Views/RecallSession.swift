@@ -36,12 +36,13 @@ struct RecallSession: View {
       if let card = queue.first {
         HStack {
           Text(L("{0} kart kaldı", queue.count)).font(.subheadline.bold())
+            .contentTransition(.numericText())
           Spacer()
-          Text("\(step + 1) / 4").monospacedDigit()
+          Text("\(step + 1) / 4").monospacedDigit().contentTransition(.numericText())
         }
         ProgressView(value: Double(length - queue.count), total: Double(max(1, length)))
         if step == 0 {
-          CardDetail(card: card).cardStack()
+          CardDetail(card: card).cardStack().studyCard(card.id)
             .onAppear { store.book.openCard(card.id) }
           Button("Devam") {
             step = 1
@@ -55,6 +56,7 @@ struct RecallSession: View {
             : step == 2 ? gap(card).text : card.meaning(lang)
           Text(prompt).font(.title2.bold()).fixedSize(horizontal: false, vertical: true)
             .frame(maxWidth: .infinity, alignment: .leading).padding(.vertical, 28)
+            .studyCard(step)
             .contentShape(Rectangle())
             .gesture(
               DragGesture(minimumDistance: 38).onEnded { gesture in
@@ -70,7 +72,7 @@ struct RecallSession: View {
             Label(
               answer, systemImage: evaluation ? "checkmark.circle.fill" : "arrow.uturn.backward"
             )
-            .font(.headline)
+            .font(.headline).transition(.scale(scale: 0.9).combined(with: .opacity))
             if !evaluation {
               Text("Bu kart tur sonunda yeniden gelecek.")
               DisclosureGroup("Röntgeni aç") {
@@ -135,7 +137,11 @@ struct RecallSession: View {
         }
         if daily { NextSkill() }
       }
-    }.navigationTitle("Wort-Karte").onAppear {
+    }
+    .studyChange(step)
+    .studyChange(evaluation)
+    .studyChange(queue.first?.id)
+    .navigationTitle("Wort-Karte").onAppear {
       if !started {
         queue =
           daily

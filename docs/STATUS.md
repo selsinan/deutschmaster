@@ -1,12 +1,22 @@
 # Project Status & Known Gaps (`docs/STATUS.md`)
 
-*Last updated: 2026-12-19 · Version: `1.0` (Build `3`) · Active branch: `codex/ios-test`*
+*Last updated: 2026-12-19 · Version: `1.0` (Build `4`) · Active branch: `codex/ios-test`*
 
 ## 1. What Exists Now
 
-### TestFlight preparation
+### Sign-in and interactions · 1.0 (4)
 
-The app and widget share version 1.0 (3). The sign-in and Profile screens link to an offline privacy policy in Turkish, English and German. Profile no longer shows an unrelated subscription link or beta pricing copy. The policy includes the third-party speech notices. The privacy manifest now includes game data. The export declaration reflects the current use of Apple system cryptography.
+Apple sign-in uses the system sheet, a per-request nonce and the existing Supabase session and Keychain flow. Apple is enabled in the live project and the signed app profile. Google uses a system web authentication session with PKCE. Each button appears only when the corresponding provider is enabled. Email sign-in, recovery and local guest study remain available. No provider secret is bundled.
+
+The live `20261219042329 mitkarte_social_signin` migration creates a profile for an account already confirmed at insertion. The existing email update trigger stays in place. The post-deploy check found zero confirmed accounts missing a profile and no new advisor warnings. Isolated SQL tests covered nickname conflicts and repeat application.
+
+Today uses native task zoom from iOS 18 and system prominent glass buttons from iOS 26. The introduction, sign-in form, daily counters and recall cards use short state changes. Reduce Motion suppresses custom movement and zoom. Earlier iOS versions retain system navigation and prominent buttons.
+
+The iOS check ran 168 Swift tests with one optional publisher fixture skipped and zero failures, plus 15 passing Python tests and an unsigned simulator build. The signed Release app and widget passed local checks. The iPhone 13 mini reported 1.0 (4) after an in-place install and the app process was running after launch. This build has not been uploaded to TestFlight. The three public privacy pages match the updated in-app account disclosure (support repository `8b8377f`).
+
+### TestFlight preparation · 1.0 (3)
+
+The previous TestFlight build uses version 1.0 (3) for the app and widget. The sign-in and Profile screens link to an offline privacy policy in Turkish, English and German. Profile no longer shows an unrelated subscription link or beta pricing copy. The policy includes the third-party speech notices. The privacy manifest now includes game data. The export declaration reflects the current use of Apple system cryptography.
 
 The [support](https://selsinan.github.io/mitkarte-support/) and [privacy](https://selsinan.github.io/mitkarte-support/privacy.html) pages are live in a separate repository. HTTPS checks matched all six localized pages and their stylesheet. Localized store descriptions, TestFlight instructions and review notes are prepared separately from the source repository.
 
@@ -158,7 +168,7 @@ Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one 
   - Open-Meteo city weather (configurable during first-launch setup or in `Profil`) driving both `Lumi` outfits (`sweater`, `shirt`, `umbrella`, `scarf`) and `Nachrichten`'s default region.
   - `Tages-Karte` Home/Lock Screen widget, `Almanca artikel bul` AppIntent/Shortcut, and CoreSpotlight noun indexing.
 - **Mock exams** use five 8-minute original sets per track, plus the existing B2 telc and professional drills. Reading and listening use answer keys and evidence. Writing is self-assessed. File import and browsing are disabled, preserving existing local files.
-- **Supabase Auth, Sync & Social:** Email/password + OTP/PKCE verification, Keychain `SessionLease` rotation, opt-in 3-way `ProgressSync` (4 MiB limit), guest-to-account import, friend requests, card inbox sharing, and account deletion.
+- **Supabase Auth, Sync & Social:** Apple and Google sign-in, email/password + OTP/PKCE verification, Keychain `SessionLease` rotation, opt-in 3-way `ProgressSync` (4 MiB limit), guest-to-account import, friend requests, card inbox sharing, and account deletion.
 
 ## 2. How to Run & Verify
 

@@ -47,7 +47,9 @@ SQL files live in `Backend/`. Use Supabase migrations for hosted changes and `ps
 | `Backend/account_privacy.sql` | Apply after `setup.sql`, `friends.sql` and rollout of clients that use `find_profile`. Restricts profile reads, handles nickname collisions, enables blocking and reporting. | Stage first. Old clients cannot discover new contacts through direct profile search after rollout. |
 | Backend/word_duels.sql | Adds the friend match table and word_duel RPC after account_privacy.sql. | Stage with two test accounts before rollout. |
 | Backend/word_duels.test.sql | Checks invitations, turns, replay, participant isolation and block cleanup. | Disposable local cluster only. |
-| `Backend/social_hardening.sql` | Apply last. Restricts trigger execution, indexes reverse lookups and evaluates the caller ID once per statement in social policies. | Stage first. Reapply after rerunning earlier social policy migrations. |
+| `Backend/social_hardening.sql` | Apply before social_signin.sql. Restricts trigger execution, indexes reverse lookups and evaluates the caller ID once per statement in social policies. | Stage first. Reapply after rerunning earlier social policy migrations. |
+| `Backend/social_signin.sql` | Adds a confirmed-insert trigger after account privacy and hardening. Leaves existing profiles and email confirmation intact. | Apply once per environment. |
+| `Backend/social_signin.test.sql` | Checks direct confirmation, delayed confirmation, collision handling and trigger permissions. | Disposable local cluster only. |
 | `Backend/social_hardening.test.sql` | Checks trigger access, confirmation, sharing, third-party isolation and removal. | Disposable local cluster only. |
 | `Backend/account_privacy.test.sql` | Synthetic RLS tests after the privacy migration. | **NEVER run on live Supabase.** |
 | `Backend/progress.sql` | Idempotent migration (`create table if not exists`, `drop policy if exists`, `create or replace function`): adds `study_progress` table and `save_progress` optimistic-concurrency RPC. | **Yes** (transactional `begin; ... commit;`). |
@@ -64,6 +66,8 @@ Use three **empty, disposable local PostgreSQL databases** (one connection each)
 3. Account privacy suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/friends.sql` → `Backend/account_privacy.sql` twice → `Backend/account_privacy.test.sql`. When sharing a temporary cluster, create the test roles only once.
 
 4. In the account privacy test database, apply `Backend/word_duels.sql` twice, then `Backend/social_hardening.sql` twice. Run `Backend/social_hardening.test.sql` and `Backend/word_duels.test.sql`. For a combined run, apply all migrations before loading fixtures, then run the hardening, privacy, duel and progress tests in order. The progress test requires `Backend/progress.sql`.
+
+5. In the same disposable database, run `Backend/social_signin.sql` twice, then `Backend/social_signin.test.sql` and the existing profile and hardening tests.
 
 ### Free plan monitoring
 
@@ -86,6 +90,13 @@ Cloud sync downloads a full snapshot on each sync attempt. At 50 kB per download
 4. Configure custom SMTP and rate limits in Supabase before external beta/production traffic (Supabase's default mailer only delivers to project team members).
 5. Ensure Redirect URL `mitkarte://auth/callback` is registered in *Supabase → Authentication → URL Configuration*.
 
+### Sign-in providers
+
+- Enable Sign in with Apple on the main App ID and refresh the app profile. Keep the widget on `WidgetSharing.entitlements`. In Supabase Authentication → Providers → Apple, allow the actual iOS bundle ID from the signed app. The native flow uses a nonce and needs no web OAuth secret. Keep email verification enabled. See [Supabase native Apple sign-in](https://supabase.com/docs/guides/auth/social-sign-in/auth-apple).
+- For [Google](https://supabase.com/docs/guides/auth/social-sign-in/auth-google), use a Web application client in Google Auth Platform. Register `https://<project-ref>.supabase.co/auth/v1/callback` at Google. Store the client ID and secret only in the Supabase provider form. The return URL from Supabase to iOS is `mitkarte://auth/callback`. The app uses the system authentication session and a per-attempt PKCE verifier.
+- Verify provider availability with the public auth settings, then use designated test accounts to check cancellation, fresh login, sign-out and repeat login. A different Apple relay email can lead to a separate account. Confirm the same profile and saved progress on repeat login. Check guest access with no network. Do not copy tokens or email addresses into logs.
+- To withdraw a provider, switch it off in Supabase. Re-open the account screen to refresh the buttons. Keep existing profiles, email access and saved sessions intact. The additional insert trigger can remain in place.
+
 ### Release checks
 
 Archive with the Release configuration for generic iOS. Use an App Store Connect **export** with automatic signing and `manageAppVersionAndBuildNumber` disabled when comparing an exact IPA with the archive. Keep the export, distribution logs and provisioning profiles outside the repository. Run the following locally on the Mac.
@@ -94,7 +105,7 @@ Archive with the Release configuration for generic iOS. Use an App Store Connect
 python3 Scripts/check_release.py "/path/to/MitKarte.xcarchive" "/path/to/DeutschMaster.ipa"
 ```
 
-The script checks signatures, matching app and widget versions, private and shared Keychain groups, distribution profile type, dSYM UUIDs, language resources, privacy manifests, permission descriptions, the Supabase key type and a short list of prohibited resources. Reassess the encryption declaration, data uses and SDK list when dependencies change. Check the [Apple SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/) and the [submission requirements](https://developer.apple.com/support/upcoming-requirements/).
+The script checks signatures, native Apple sign-in on the main app, matching app and widget versions, private and shared Keychain groups, distribution profile type, dSYM UUIDs, language resources, privacy manifests, permission descriptions, the Supabase key type and a short list of prohibited resources. Reassess the encryption declaration, data uses and SDK list when dependencies change. Check the [Apple SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/) and the [submission requirements](https://developer.apple.com/support/upcoming-requirements/).
 
 Use the [support](https://selsinan.github.io/mitkarte-support/) and [privacy](https://selsinan.github.io/mitkarte-support/privacy.html) URLs for Turkish. English uses `index-en.html` and `privacy-en.html`. German uses `index-de.html` and `privacy-de.html`. Update the separate public pages and in-app copy together. Never include a tester link, credentials, personal contact details or a review password in the public repositories.
 

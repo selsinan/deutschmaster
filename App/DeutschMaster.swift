@@ -33,6 +33,9 @@ struct DeutschMaster: App {
           Selector().launchCheckpoint("level")
         }
       }
+      .studyChange(languageChosen)
+      .studyChange(store.starting)
+      .studyChange(store.active)
       .modifier(Reactions())
       .onChange(of: !languageChosen || store.starting ? nil : snapshot, initial: true) { _, value in
         guard let value else { return }
@@ -195,8 +198,12 @@ extension View {
       .background(
         Color(uiColor: .secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 22))
   }
-  func primaryAction() -> some View {
-    buttonStyle(.borderedProminent).controlSize(.large).buttonBorderShape(.capsule)
+  @ViewBuilder func primaryAction() -> some View {
+    if #available(iOS 26.0, *) {
+      buttonStyle(.glassProminent).controlSize(.large).buttonBorderShape(.capsule)
+    } else {
+      buttonStyle(.borderedProminent).controlSize(.large).buttonBorderShape(.capsule)
+    }
   }
 }
 
@@ -222,6 +229,8 @@ private struct DashboardPage<Content: View>: View {
 }
 
 struct Dashboard: View {
+  @Namespace private var goalSpace
+  @Environment(\.accessibilityReduceMotion) private var reduceMotion
   @Environment(\.locale) private var locale
   @EnvironmentObject var store: StudyStore
   let track: Track
@@ -258,7 +267,7 @@ struct Dashboard: View {
       .frame(minWidth: 44, maxWidth: .infinity, minHeight: 50)
       .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
       .contentShape(Rectangle())
-    }.buttonStyle(.plain)
+    }.buttonStyle(StudyPressStyle())
       .accessibilityLabel(Text(LocalizedStringKey(skill?.rawValue ?? "Günün kartları")))
       .accessibilityValue(done ? Text("Tamamlandı") : Text(""))
   }
@@ -305,9 +314,9 @@ struct Dashboard: View {
         scenarioMenu(lessons, current: current)
         let completed = store.book.completedGoalCount
         Text(L("Günlük görevler · {0} / 5", completed.formatted(.number.locale(locale))))
-          .monospacedDigit()
+          .monospacedDigit().contentTransition(.numericText()).studyChange(completed)
         ProgressView(value: Double(completed), total: Double(ProgressBook.dailyGoals.count))
-          .tint(.mint)
+          .tint(.mint).studyChange(completed)
         if let key = store.book.nextGoal {
           Button {
             selectedGoal = key
@@ -329,6 +338,7 @@ struct Dashboard: View {
               Color(red: 0.1, green: 0.13, blue: 0.36), Color(red: 0.24, green: 0.18, blue: 0.66),
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
+        .goalSource(in: goalSpace)
       LumiPlan(track: track)
       VStack(alignment: .leading, spacing: 10) {
         Text("Kart alıştırmaları").font(.headline)
@@ -350,11 +360,13 @@ struct Dashboard: View {
       }.panel()
     }.navigationTitle("MitKarte").navigationBarTitleDisplayMode(.inline)
       .navigationDestination(item: $selectedGoal) { key in
-        if let skill = Skill(rawValue: key) {
-          SkillDestination(skill: skill, track: track)
-        } else {
-          RecallSession()
-        }
+        Group {
+          if let skill = Skill(rawValue: key) {
+            SkillDestination(skill: skill, track: track)
+          } else {
+            RecallSession()
+          }
+        }.goalTransition(in: goalSpace, reduceMotion: reduceMotion)
       }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {

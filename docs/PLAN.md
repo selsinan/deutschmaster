@@ -4,6 +4,10 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Add native Apple sign-in and Google web sign-in with PKCE. Use server availability for both options, keep email and offline study available.
+- [x] Enable Apple for the iOS app and Supabase. Handle already-confirmed accounts without rewriting existing profiles.
+- [x] Animate the Today task transition, onboarding, recall steps, progress and button presses. Respect Reduce Motion.
+- [ ] Complete the owner-managed Google Web client setup, then check first and repeat sign-in, cancellation and account deletion for both providers on hardware. Check Apple authorization revocation before store submission.
 - [x] Separate daily tasks from the catalog, group study activities, give Games a tab and unify the four skill destinations.
 - [x] Add an original three-round word duel with accepted friends. Validate racks, turn order and participant isolation locally.
 - [x] Deploy account privacy and word duels. Verify an accepted invite and two alternating moves on the iPhone 13 mini and iPhone 14.
@@ -120,9 +124,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [ ] **Expand Built-In Core Lexicon & Content QA**
   - *Files:* `App/Models/Content.swift`, `App/Models/LessonLibrary.swift`, `Tests/LearningLibraryTests.swift`.
   - *Done when:* Built-in offline starter lexicon grows beyond 97 entries across A1–C2 so users have deeper out-of-the-box pools before downloading external PDFs, with editorial review of exam formats.
-- [ ] **Sign in with Apple & Universal iPad Layout**
-  - *Files:* `App/Views/Accounts.swift`, `App/Services/Cloud.swift`, `DeutschMaster.xcodeproj` (`TARGETED_DEVICE_FAMILY = "1,2"`).
-  - *Done when:* Users can authenticate via Sign in with Apple against Supabase, and iPad split/sheet layouts are verified for built-in mock exams.
+- [ ] **Universal iPad Layout**
+  - *Files:* `DeutschMaster.xcodeproj` (`TARGETED_DEVICE_FAMILY = "1,2"`).
+  - *Done when:* Verify iPad split and sheet layouts for built-in mock exams.
 
 ## Device checks for the card and vocabulary changes
 
