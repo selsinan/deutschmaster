@@ -10,7 +10,15 @@ Today now shows Lumi, the optional countdown, daily tasks, relevant recommendati
 
 Word duels use three rounds of ten letters drawn from 18 original racks. Each player builds a different German word per round from the supplied clues. A letter scores one point and a pass scores zero. Matched cards supply meanings and examples. The server validates turns and stores only accepted words or passes, the selected boards and match metadata. Each friendship retains one open match and the latest completed result. Blocking or removing a friend deletes their matches together.
 
-The duel RPC needs Backend/word_duels.sql after Backend/account_privacy.sql. Local PostgreSQL tests used synthetic accounts. No hosted database changes, push notifications or live two-phone tests were performed. Games badges count invitations and turns requiring a response. Returning to the foreground or opening Games refreshes the count for signed-in friends. Only the lobby and match screens poll while visible.
+Signed builds from `85275bf` updated the iPhone 13 mini and iPhone 14 in place. The testers confirmed a working duel on both phones. An aggregate server check confirmed an accepted match and two moves. Games badges count invitations and turns requiring a response. Returning to the foreground or opening Games refreshes the count for signed-in friends. Only the lobby and match screens poll while visible. There are no push notifications.
+
+### Supabase rollout on 19 December 2026
+
+The hosted project recorded `20261219025315 mitkarte_account_privacy`, `20261219025334 mitkarte_word_duels` and `20261219025906 mitkarte_social_hardening` in order. Profile, friendship and sync row counts were preserved. All seven public tables have RLS. Clients cannot call the confirmation trigger directly. Three new foreign key indexes and nine updated policies cleared the missing-index and per-row Auth checks. The local disposable PostgreSQL run applied these three migrations twice and tested sharing in both directions, privacy, sync, duel turns and concurrent submissions.
+
+The health check was clear. Remaining warnings cover seven [authenticated functions](https://supabase.com/docs/guides/database/database-linter?lint=0029_authenticated_security_definer_function_executable) used by the app or policies, and [leaked password protection](https://supabase.com/docs/guides/auth/password-security#password-strength-and-leaked-password-protection), which requires Pro. Reports and matches intentionally have no client table privileges or permissive policies. Retain the new indexes while traffic is low.
+
+Email signup, confirmation and custom SMTP were enabled. The project limit was 30 emails per hour. The existing site URL `mitkarte://auth/callback` is now explicitly allowed as a redirect. Two earlier recovery requests returned HTTP 500, followed by HTTP 200. Verification of delivery and password reset with a disposable mailbox is still pending. The database measured about 12 MB on Free. For pilot sizing see [the operating notes](PROCESS.md#free-plan-monitoring).
 
 Verification on 19 December 2026 passed 164 Swift tests and 15 Python tests. The external publisher-PDF fixture was skipped. The unsigned Debug build launched on the iPhone 17e simulator. A separate simulator copy with synthetic data displayed the Turkish study menu and duel, the German dashboard and the English games list. Local PostgreSQL checks covered two competing submissions of the same turn. Exactly one succeeded.
 
@@ -164,7 +172,7 @@ python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/
 - Verify widget refresh and display on a signed device. Check memory use on repeated audio turns, interruptions and permission denial.
 
 ### Backend & Testing Gaps
-- Account protections require a staged rollout of `Backend/account_privacy.sql` after compatible clients ship. Local tests cover nickname collisions, profile visibility, blocking, reporting and sync. No production migration has been run. Establish report handling and retention before enabling moderation.
+- Local tests cover nickname collisions, profile visibility, blocking, reporting and sync. Establish report handling and retention before enabling moderation. Verify reconnect, pass, final results and block cleanup on disposable accounts.
 - Confirm cloud sync and private note isolation with separate test accounts. The existing study archive still uses UserDefaults.
 - **No ViewModel Unit Tests or Automated CI:** `Package.swift` excludes `App/ViewModels/`, `DeutschMaster.xcodeproj` has no `XCTest` target, and there is no `.github/workflows` CI pipeline yet.
 

@@ -39,7 +39,7 @@ The unsigned build is a compile check. To exercise Keychain login or the daily w
 
 ## 3. Database Migrations & SQL Testing (Supabase)
 
-SQL files live in `Backend/` and are applied manually via the Supabase SQL Editor (or `psql` in disposable local Postgres):
+SQL files live in `Backend/`. Use Supabase migrations for hosted changes and `psql` in disposable local Postgres for tests.
 
 | File | Role | Safe on Production? |
 | :--- | :--- | :--- |
@@ -47,6 +47,8 @@ SQL files live in `Backend/` and are applied manually via the Supabase SQL Edito
 | `Backend/account_privacy.sql` | Apply after `setup.sql`, `friends.sql` and rollout of clients that use `find_profile`. Restricts profile reads, handles nickname collisions, enables blocking and reporting. | Stage first. Old clients cannot discover new contacts through direct profile search after rollout. |
 | Backend/word_duels.sql | Adds the friend match table and word_duel RPC after account_privacy.sql. | Stage with two test accounts before rollout. |
 | Backend/word_duels.test.sql | Checks invitations, turns, replay, participant isolation and block cleanup. | Disposable local cluster only. |
+| `Backend/social_hardening.sql` | Apply last. Restricts trigger execution, indexes reverse lookups and evaluates the caller ID once per statement in social policies. | Stage first. Reapply after rerunning earlier social policy migrations. |
+| `Backend/social_hardening.test.sql` | Checks trigger access, confirmation, sharing, third-party isolation and removal. | Disposable local cluster only. |
 | `Backend/account_privacy.test.sql` | Synthetic RLS tests after the privacy migration. | **NEVER run on live Supabase.** |
 | `Backend/progress.sql` | Idempotent migration (`create table if not exists`, `drop policy if exists`, `create or replace function`): adds `study_progress` table and `save_progress` optimistic-concurrency RPC. | **Yes** (transactional `begin; ... commit;`). |
 | `Backend/confirm-signup.html` | Tricolor/trilingual OTP email template (`{{ .Token }}`) pasted into *Supabase → Authentication → Emails → Confirm sign up*. | Yes (Dashboard config). |
@@ -61,7 +63,13 @@ Use three **empty, disposable local PostgreSQL databases** (one connection each)
 
 3. Account privacy suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/friends.sql` → `Backend/account_privacy.sql` twice → `Backend/account_privacy.test.sql`. When sharing a temporary cluster, create the test roles only once.
 
-4. In the account privacy test database, run Backend/word_duels.sql twice and then Backend/word_duels.test.sql. A pre-migration server returns the existing upgrade notice when a signed-in player opens the lobby. Other games require no server update.
+4. In the account privacy test database, apply `Backend/word_duels.sql` twice, then `Backend/social_hardening.sql` twice. Run `Backend/social_hardening.test.sql` and `Backend/word_duels.test.sql`. For a combined run, apply all migrations before loading fixtures, then run the hardening, privacy, duel and progress tests in order. The progress test requires `Backend/progress.sql`.
+
+### Free plan monitoring
+
+Check the organization's [usage quotas](https://supabase.com/pricing) before expanding the pilot. Count [unique signed-in users and token refreshes](https://supabase.com/docs/guides/platform/manage-your-usage/monthly-active-users) once per user per billing cycle. Offline guests do not use Auth. Monitor database size, [uncached egress](https://supabase.com/docs/guides/platform/manage-your-usage/egress) and hourly email delivery separately.
+
+Cloud sync downloads a full snapshot on each sync attempt. At 50 kB per download and three downloads per day for 30 days, 1,000 users would consume about 4.5 GB before game and other traffic. This is a planning example. Use aggregate usage during the pilot to refine it. Avoid logging archives, user identities or words. Recheck SMTP throughput before batch invitations.
 
 ### Migration & Rollback Rules
 - Write all new migrations idempotently inside `BEGIN; ... COMMIT;` blocks like `Backend/progress.sql`.

@@ -6,7 +6,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 - [x] Separate daily tasks from the catalog, group study activities, give Games a tab and unify the four skill destinations.
 - [x] Add an original three-round word duel with accepted friends. Validate racks, turn order and participant isolation locally.
-- [ ] Stage the duel migration after account privacy. Verify invite, reconnect, play, pass, results and block cleanup on two signed-in iPhones before production rollout.
+- [x] Deploy account privacy and word duels. Verify an accepted invite and two alternating moves on the iPhone 13 mini and iPhone 14.
+- [ ] Verify reconnect, pass, final results and block cleanup on two phones with disposable accounts.
 - [x] Capitalize only the first character of the welcome name using the selected language.
 - [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
 - [x] Verify the signed iPhone 14 update reaches the active dashboard using the current launch PID.
@@ -94,7 +95,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 ## P2 — App Store Readiness & Supabase Hardening
 
 - [x] Implement block, unblock and card reporting, exact nickname lookup, confirmation collision handling and indexes. Test the migration locally.
-- [ ] Roll out compatible clients, then apply `Backend/account_privacy.sql` and test two accounts. Define review and deletion procedures for reports.
+- [x] Apply `Backend/social_hardening.sql` after the privacy rollout. Verify trigger privileges, RLS and indexes. Check SMTP and allow the exact app callback.
+- [ ] Verify recovery email delivery and the return to MitKarte with a disposable account. Monitor monthly egress and database size during the pilot.
+- [ ] Define review and deletion procedures for reports.
 - [x] Declare optional account and progress data in the privacy manifest.
 - [ ] Verify bundled SDK privacy requirements and run Organizer validation before release.
 - [x] Share only the UI language and built-in noun ID with the widget via a dedicated Keychain group.
