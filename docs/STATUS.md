@@ -12,7 +12,9 @@ The [support](https://selsinan.github.io/mitkarte-support/) and [privacy](https:
 
 The release check passed 164 Swift and 15 Python tests, with the optional publisher-PDF fixture skipped. The unsigned simulator build, signed Release archive and Apple Distribution export succeeded. `Scripts/check_release.py` verified the app and widget profiles and matched the app, widget and Whisper dSYMs.
 
-Xcode Organizer created the Turkish-primary MitKarte record in App Store Connect and confirmed upload of 1.0 (3). Apple processing, Beta App Review, the 20-person external group invitation and public store review are separate stages. The owner will supply private review contact and test account details directly in App Store Connect.
+Three guest UI tests passed on a dedicated iPhone simulator in Turkish, English and German. The local release folder contains six 1320 × 2868 RGB screenshots per language. The privacy screen was checked separately in each language.
+
+Xcode Organizer created the Turkish-primary MitKarte record in App Store Connect and uploaded 1.0 (3). TestFlight finished processing the build and showed `Ready to Submit`. The internal test group has automatic distribution disabled. The external group was created with a public link capped at 20 testers, verified at 0 of 20. The link stays out of Git. The owner will supply private review contact and test account details directly in App Store Connect. An approved build is still required for external testing.
 
 ### Navigation and friend games
 

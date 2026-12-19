@@ -102,7 +102,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] Add an offline privacy policy, publish trilingual support and privacy pages, and prepare localised TestFlight and App Store copy.
 - [x] Archive 1.0 (3), export an Apple Distribution IPA and verify signatures, profiles, dSYM UUIDs and localizations.
 - [x] Create the MitKarte app record and upload 1.0 (3) for TestFlight using Xcode Organizer.
-- [ ] Complete external beta review, verify the capped TestFlight link and test installation from TestFlight.
+- [x] Verify TestFlight processing and capture six store screenshots per language in isolated guest simulator sessions.
+- [x] Create internal and external groups and verify the external invitation limit of 20.
+- [ ] Complete the private review fields, add build 3 to the external group, pass Beta App Review and verify installation via TestFlight.
 - [ ] Confirm the App Store privacy answers, age rating, content rights, review access and availability before a separately authorised public submission.
 - [x] Share only the UI language and built-in noun ID with the widget via a dedicated Keychain group.
 - [ ] Check the Home Screen widget after language, track, day and account changes on a signed device.
