@@ -1,16 +1,6 @@
 import SwiftUI
 
-enum Mode: String, CaseIterable {
-  case wheel = "Glücksrad"
-  case deck = "Fiil çekimleri"
-  case prep = "Edatlar"
-  case writing = "Schreiben"
-  case article = "Artikel"
-  case match = "Kelime & Anlam"
-  case chunks = "Karışık hece"
-  case synonym = "Eş anlamlılar ve deyimler"
-  case daily = "Günlük tekrar"
-  case errors = "Yanlışlar"
+private extension PracticeMode {
   var symbol: String {
     switch self {
     case .wheel: return "circle.hexagongrid.fill"
@@ -20,36 +10,42 @@ enum Mode: String, CaseIterable {
     case .article: return "character.book.closed.fill"
     case .match: return "arrow.left.arrow.right"
     case .chunks: return "square.grid.3x3.fill"
-    default: return "quote.bubble.fill"
+    case .synonym: return "quote.bubble.fill"
+    case .daily: return "calendar"
+    case .errors: return "arrow.counterclockwise"
     }
   }
 }
 
 struct Games: View {
   let track: Track
+  @EnvironmentObject private var store: StudyStore
+  @EnvironmentObject private var duels: DuelSession
   var body: some View {
-    Page {
-      Text(track.name).font(.headline).foregroundStyle(.secondary)
-      LazyVGrid(columns: [GridItem(.adaptive(minimum: 148), spacing: 14)], spacing: 14) {
-        ForEach(Array(Mode.allCases.prefix(8)), id: \.self) { mode in
-          NavigationLink {
-            switch mode {
-            case .wheel: Spinner()
-            case .prep, .writing: Completion(writing: mode == .writing, job: track.job)
-            default: Practice(mode: mode)
+    List {
+      NavigationLink {
+        DuelLobby().id(store.owner)
+      } label: {
+        StudyMenuLabel(title: "Kelime düellosu", icon: "person.2.fill",
+          detail: "Bir arkadaşınla sırayla kelime kur")
+      }.badge(duels.pending(in: store))
+      ForEach(PracticeMode.Category.allCases, id: \.self) { category in
+        Section(LocalizedStringKey(category.rawValue)) {
+          ForEach(category.games, id: \.self) { mode in
+            NavigationLink {
+              switch mode {
+              case .wheel: Spinner()
+              case .prep, .writing: Completion(writing: mode == .writing, job: track.job)
+              default: Practice(mode: mode)
+              }
+            } label: {
+              StudyMenuLabel(title: mode.rawValue, icon: mode.symbol, detail: mode.game?.hint)
             }
-          } label: {
-            VStack(alignment: .leading, spacing: 20) {
-              Image(systemName: mode.symbol).font(.title).foregroundStyle(.indigo)
-              Text(LocalizedStringKey(mode.rawValue)).font(.headline).multilineTextAlignment(
-                .leading
-              ).fixedSize(
-                horizontal: false, vertical: true)
-            }.frame(minHeight: 110, alignment: .topLeading).panel()
-          }.buttonStyle(.plain)
+          }
         }
       }
-    }.navigationTitle("Oyunlar")
+    }.studyList().navigationTitle("Oyunlar")
+      .task { if !store.contacts.isEmpty { await duels.run(store) } }
   }
 }
 
@@ -92,7 +88,7 @@ struct Completion: View {
             .footnote)
         }
       }
-    }.navigationTitle(writing ? L("Schreiben") : L("Edatlar"))
+    }.navigationTitle(L(writing ? PracticeMode.writing.rawValue : PracticeMode.prep.rawValue))
       .onAppear { if items.isEmpty { reset() } }
   }
 

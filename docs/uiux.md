@@ -10,10 +10,13 @@ Read alongside [`docs/BRAND.md`](BRAND.md) whenever building or editing views in
   3. `!store.active` → `Start` (6-step interactive onboarding or `AccountView` login/signup).
   4. `store.track == nil` → `Selector` (2-step CEFR level → exam track picker).
   5. `MainTabs(track:)` (`.id(track.key)` resets navigation state cleanly on track switch):
-     - **Tab 1 — `Bugün` (`Dashboard`):** `Morning` Lumi check-in, due grammar rules, Hero daily-goal card (`Günün kartları`), Mock Exams, Cards/News shortcuts, Redemittel, `Sprachbausteine`, and the 4 exam skills (`Lesen`, `Hören`, `Schreiben`, `Sprechen`).
-     - **Tab 2 — `Hayat ve Sınav` (`Decks`):** Full study catalog + 12 `Alltags-Karten` missions.
-     - **Tab 3 — `Röntgen` (`GrammarHome`):** Grammar diagnostics, rules, and error-notebook drills.
-     - **Tab 4 — `Profil` (`ProfileView`):** Cloud sync / guest import, stats, `Gelenler` inbox (with tab badge `mail.count + pending.count`), language & theme pickers, Lumi tone, German TTS voice/speed, weather city, JSON error-notebook backup, support, and account deletion.
+     - **Bugün** keeps Lumi first, then the optional countdown, today's five tasks, relevant suggestions, the exam plan and review history. A single prominent button opens the next task. All five tasks remain independently accessible.
+     - **Çalışma** groups cards, phrases, news and 12 everyday dialogues above exam practice for the current track. The dialogue count includes stamps only for those 12 missions.
+     - **Dil bilgisi** opens grammar lessons, cloze practice and the error notebook.
+     - **Oyunlar** groups eight solo activities by goal. The separate friend duel needs two signed-in players. Guests can use all eight solo games.
+     - **Profil** contains learning settings, the active track, account, friends, card sharing, preferences, backups and support. Its badge counts pending requests and shared cards.
+
+Each tab has its own NavigationStack. Keep a single permanent menu entry per activity. A task in the daily or exam plan can open that activity in place. Use StudyMenuLabel for catalog rows and SkillDestination for skill routes. Keep German task IDs separate from the translated controls.
 
 ## 2. Core SwiftUI Layout Primitives
 

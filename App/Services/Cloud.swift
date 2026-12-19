@@ -87,6 +87,8 @@ struct Cloud {
       switch code {
       case "PGRST202" where route == "rest/v1/rpc/find_profile": throw Compatibility.oldLookup
       case "PGRST202", "PGRST205": throw Notice("Bu özellik için sunucu güncellemesi gerekiyor.")
+      case "MD001": throw Notice("Oyun değişti. Güncel durumu görmek için yenile.")
+      case "MD002": throw Notice("İpuçlarından birine uyan bir kelime kur.")
       case "weak_password":
         throw Notice(
           "Sunucu parolayı kabul etmedi. Daha uzun ve farklı karakterler içeren bir parola dene.")
@@ -224,5 +226,37 @@ extension Cloud {
       throw error
     }
     _ = try? await fresh.call("auth/v1/logout?scope=local", "POST")
+  }
+}
+
+extension Cloud {
+  func wordDuels(owner: UUID, action: DuelAction, game: WordDuel? = nil) async throws -> [WordDuel] {
+    var body: [String: Any] = [:]
+    if let game {
+      body["p_id"] = game.id.uuidString
+      body["p_ply"] = game.plays.count
+    }
+    switch action {
+    case .list: body["p_action"] = "list"
+    case .invite(let id):
+      body["p_action"] = "invite"
+      body["p_peer"] = id.uuidString
+    case .accept: body["p_action"] = "accept"
+    case .cancel: body["p_action"] = "cancel"
+    case .resign: body["p_action"] = "resign"
+    case .pass: body["p_action"] = "pass"
+    case .play(let word):
+      guard let game, game.accepted, game.turn == owner, game.choices.contains(word) else {
+        throw Notice("İpuçlarından birine uyan bir kelime kur.")
+      }
+      body["p_action"] = "play"
+      body["p_word"] = word
+    }
+    let data = try await call("rest/v1/rpc/word_duel", "POST", body)
+    let games = try JSONDecoder().decode([WordDuel].self, from: data)
+    guard games.allSatisfy({ $0.valid(for: owner) }) else {
+      throw Notice("Oyun verisi okunamadı. Uygulamayı güncelle.")
+    }
+    return games
   }
 }

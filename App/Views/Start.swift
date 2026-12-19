@@ -68,47 +68,6 @@ struct Start: View {
   func start() { store.enter() }
 }
 
-struct Decks: View {
-  let track: Track
-  @EnvironmentObject private var store: StudyStore
-  var body: some View {
-    List {
-      Section("Çalışma") {
-        NavigationLink("Kelime kartları") { Library() }
-        NavigationLink("Kalıp cümleler") { PhraseLibrary(track: track) }
-        NavigationLink("Oyunlar") { Games(track: track) }
-        NavigationLink("Nachrichten") { News(track: track) }
-      }
-      Section(track.name) {
-        NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
-        NavigationLink("Sprachbausteine") { SprachTrainer() }
-        NavigationLink("Lesen") { TaskView(skill: .read, track: track) }
-        NavigationLink("Hören") { TaskView(skill: .listen, track: track) }
-        NavigationLink("Schreiben") { WritingStudio(track: track) }
-        NavigationLink("Sprechen") { SpeakingStudio(track: track) }
-        if let plan = Mission.all.last {
-          NavigationLink("Gemeinsam etwas planen") { MissionView(mission: plan) }
-        }
-        if track.level == .A1 { NavigationLink("Start Deutsch · A1") { BasicExam() } }
-      }
-      Section("Alltags-Karten") {
-        ForEach(Mission.all.dropLast()) { mission in
-          NavigationLink {
-            MissionView(mission: mission)
-          } label: {
-            HStack {
-              Label(topicTitle(mission.title), systemImage: mission.icon)
-              if store.book.stamps?[mission.id] != nil {
-                Image(systemName: "checkmark.seal.fill").foregroundStyle(.teal)
-              }
-            }
-          }
-        }
-      }
-    }.studyList().navigationTitle("Hayat ve Sınav")
-  }
-}
-
 struct BasicExam: View {
   @State private var values: [String: String] = [:]
   @State private var symbol = "cup.and.saucer.fill"

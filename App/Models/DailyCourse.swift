@@ -598,9 +598,11 @@ enum Skill: String, CaseIterable {
 }
 
 extension ProgressBook {
-  var nextGoal: String? {
-    (["daily"] + Skill.allCases.map(\.rawValue)).first { !tasks.contains($0) }
-  }
+  // Persisted task IDs stay independent of the display language.
+  static let dailyGoals = ["daily"] + Skill.allCases.map(\.rawValue)
+  var needsActiveRecall: Bool { attempts > 0 && Double(hits) / Double(attempts) < 0.75 }
+  var completedGoalCount: Int { tasks.intersection(Self.dailyGoals).count }
+  var nextGoal: String? { Self.dailyGoals.first { !tasks.contains($0) } }
 }
 
 struct PlanDay {

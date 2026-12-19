@@ -4,11 +4,21 @@
 
 ## 1. What Exists Now
 
+### Navigation and friend games
+
+Today now shows Lumi, the optional countdown, daily tasks, relevant recommendations and progress. Practice owns the news and exam catalog. Games has a dedicated tab with eight offline activities and a separate online word duel. The same skill opens from the daily card, study menu, exam plan or end of a lesson. Localized labels keep the original saved task IDs.
+
+Word duels use three rounds of ten letters drawn from 18 original racks. Each player builds a different German word per round from the supplied clues. A letter scores one point and a pass scores zero. Matched cards supply meanings and examples. The server validates turns and stores only accepted words or passes, the selected boards and match metadata. Each friendship retains one open match and the latest completed result. Blocking or removing a friend deletes their matches together.
+
+The duel RPC needs Backend/word_duels.sql after Backend/account_privacy.sql. Local PostgreSQL tests used synthetic accounts. No hosted database changes, push notifications or live two-phone tests were performed. Games badges count invitations and turns requiring a response. Returning to the foreground or opening Games refreshes the count for signed-in friends. Only the lobby and match screens poll while visible.
+
+Verification on 19 December 2026 passed 164 Swift tests and 15 Python tests. The external publisher-PDF fixture was skipped. The unsigned Debug build launched on the iPhone 17e simulator. A separate simulator copy with synthetic data displayed the Turkish study menu and duel, the German dashboard and the English games list. Local PostgreSQL checks covered two competing submissions of the same turn. Exactly one succeeded.
+
 The welcome banner capitalizes the first character of the nickname using the app language. Stored account names and guest greetings remain unchanged.
 
 ### Dashboard shortcuts, vocabulary and accounts
 
-The latest check passed 156 Swift and 15 Python tests, with one optional local PDF test skipped. Both simulator and signed Debug device builds succeeded. The in-place iPhone 14 update reached the active dashboard with a matching launch PID. No account data was used for password tests.
+The earlier device check covered 156 Swift and 15 Python tests, with one optional local PDF test skipped. Both simulator and signed Debug device builds succeeded. The in-place iPhone 14 update reached the active dashboard with a matching launch PID. No account data was used for password tests.
 
 The leading speaker shortcut opens the same voice settings as Profile. An enabled upcoming exam banner sits just below Lumi. A separate simulator guest with a 1 April 2027 exam displayed the banner above the daily scenario.
 
@@ -93,7 +103,7 @@ Verification on Xcode 27.3 passed all 138 Swift tests with the ten original word
 
 Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one skipped publisher-PDF integration test and six passing Python tests. The signed Debug build launched on iPhone 13 mini. Both processes ran and the app and widget signatures have separate private groups and one matching daily-card group. The signed iPhone 17e simulator build reached language selection twice without the unsigned build’s Keychain warning. The policy, progress and account privacy SQL suites passed in disposable PostgreSQL databases.
 
-- Today opens with the Lumi morning card directly below the compact navigation title, followed by the goal and next action. Lumi prioritizes missed words and due rules, then recommends active recall below 75% lifetime card accuracy or the next incomplete skill. A visible future exam date adds a rolling seven-day plan with mock exams, unfinished skills and light recall on the last two days.
+- Today opens with the Lumi morning card directly below the compact navigation title, followed by the goal and next action. Lumi prioritizes missed words and due rules, then considers learning goals and active recall below 75% lifetime card accuracy. The daily card presents the next incomplete task. A visible future exam date adds a rolling seven-day plan with mock exams, unfinished skills and light recall on the last two days.
 - The library filters by article, level and known word type. Favorites use the optional account sync. Personal card notes live in protected, backup-excluded files per owner, keyed by track and word. They never enter cards, the widget or the sync archive.
 - Each of the 250 synonym pairs has two German usage examples and a contrast note. Incorrect cloze answers open the corrected sentence and rule. Missed card drills requeue mistakes until answered correctly or the learner leaves.
 - The 7/30-day chart counts distinct answered cards per local day from the start of tracking. Existing period totals still use latest timestamps. Same-day recall resumes the queue and step, and exercise shelves remember the selected item within the same scenario. Audio, unfinished input and exam playback are not replayed.

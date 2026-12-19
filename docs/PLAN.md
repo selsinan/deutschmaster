@@ -4,6 +4,9 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Separate daily tasks from the catalog, group study activities, give Games a tab and unify the four skill destinations.
+- [x] Add an original three-round word duel with accepted friends. Validate racks, turn order and participant isolation locally.
+- [ ] Stage the duel migration after account privacy. Verify invite, reconnect, play, pass, results and block cleanup on two signed-in iPhones before production rollout.
 - [x] Capitalize only the first character of the welcome name using the selected language.
 - [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
 - [x] Verify the signed iPhone 14 update reaches the active dashboard using the current launch PID.

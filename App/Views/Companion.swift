@@ -283,7 +283,6 @@ struct ProfileView: View {
             }.count)
         )
         Button("Sınav değiştir") { store.track = nil }
-        NavigationLink("Deneme sınavları") { ExamShelf(track: track) }
       }
       Section {
         NavigationLink {

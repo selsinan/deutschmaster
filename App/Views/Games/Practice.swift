@@ -4,7 +4,7 @@ struct Practice: View {
   @EnvironmentObject var store: StudyStore
   @Environment(\.dynamicTypeSize) private var typeSize
   @AppStorage("translation") private var language = "TR"
-  let mode: Mode
+  let mode: PracticeMode
   @State private var round = Round()
   @State private var reveal = false
   @State private var run = UUID()
@@ -133,7 +133,7 @@ struct Quiz: View {
   @AppStorage("translation") private var lang = "TR"
   @EnvironmentObject var store: StudyStore
   let card: Card
-  let mode: Mode
+  let mode: PracticeMode
   let options: [Card]
   let next: (Bool) -> Void
   @State private var choices: [String] = []

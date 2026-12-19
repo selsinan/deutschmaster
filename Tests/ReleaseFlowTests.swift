@@ -13,6 +13,38 @@ final class ReleaseFlowTests: XCTestCase {
     book.tasks.remove("Hören")
     XCTAssertEqual(book.nextGoal, "Hören")
   }
+  func testTodayCountsKnownTasksAcrossLanguageChanges() {
+    var book = ProgressBook()
+    book.tasks = ["daily", "Lesen", "old-task"]
+    XCTAssertEqual(book.completedGoalCount, 2)
+    XCTAssertEqual(book.nextGoal, "Hören")
+    book.tasks.formUnion(ProgressBook.dailyGoals)
+    XCTAssertEqual(book.completedGoalCount, 5)
+    XCTAssertNil(book.nextGoal)
+    XCTAssertTrue(book.tasks.contains("old-task"))
+  }
+
+  func testActiveRecallThreshold() {
+    var book = ProgressBook()
+    XCTAssertFalse(book.needsActiveRecall)
+    book.attempts = 4
+    book.hits = 3
+    XCTAssertFalse(book.needsActiveRecall)
+    book.hits = 2
+    XCTAssertTrue(book.needsActiveRecall)
+  }
+
+  func testGamesAndDialoguesHaveDistinctHomes() throws {
+    let games = PracticeMode.Category.allCases.flatMap(\.games)
+    XCTAssertEqual(games.count, 8)
+    XCTAssertEqual(Set(games), Set(PracticeMode.allCases).subtracting([.daily, .errors]))
+    XCTAssertTrue(PracticeMode.Category.words.games.contains(.synonym))
+    let plan = try XCTUnwrap(Mission.planning)
+    XCTAssertEqual(plan.id, "Gemeinsam etwas planen")
+    XCTAssertEqual(Mission.everyday.count, 12)
+    XCTAssertEqual(Set(Mission.everyday.map(\.id) + [plan.id]), Set(Mission.all.map(\.id)))
+  }
+
   func testCorrections() throws {
     for (input, word, meaning) in [
       ("stüxk", "das Stück", "parça"), ("ünerraschung", "die Überraschung", "sürpriz"),

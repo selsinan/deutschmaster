@@ -185,6 +185,24 @@ final class UpdateTests: XCTestCase {
     {
       XCTAssertNotNil(catalogue[key], key)
     }
+    let navigation = ["Bugün", "Çalışma", "Röntgen", "Oyunlar", "Profil"]
+    for locale in ["tr", "en", "de"] {
+      let titles = navigation.compactMap { catalogue[$0]?.localizations[locale]?.stringUnit.value }
+      XCTAssertEqual(Set(titles).count, navigation.count, locale)
+    }
+    for key in ["Kartlar", "Kalıp cümleler", "Günlük Almanca", "Günlük diyaloglar", "Nachrichten",
+                "Deneme sınavları", "Tamamlandı", "Sınav çalışması", "Gemeinsam etwas planen",
+                "Start Deutsch · A1"] + Skill.allCases.map(\.rawValue) + Skill.allCases.map(\.info) {
+      XCTAssertNotNil(catalogue[key], key)
+    }
+    for group in PracticeMode.Category.allCases {
+      XCTAssertNotNil(catalogue[group.rawValue])
+      for mode in group.games {
+        XCTAssertNotNil(catalogue[mode.rawValue], mode.rawValue)
+        let hint = try XCTUnwrap(mode.game?.hint)
+        XCTAssertNotNil(catalogue[hint], hint)
+      }
+    }
     let synonym = catalogue["Eş anlamlılar ve deyimler"]?.localizations
     XCTAssertEqual(synonym?["tr"]?.stringUnit.value, "Eş anlamlılar ve deyimler")
     XCTAssertEqual(synonym?["en"]?.stringUnit.value, "Synonyms and idioms")

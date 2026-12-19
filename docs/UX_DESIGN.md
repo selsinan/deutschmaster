@@ -4,6 +4,18 @@ Structured in three Mobbin-style layers — **Screens**, **UI Elements**, and **
 
 ---
 
+## Current navigation decisions
+
+Use the [iOS navigation guidance](https://developer.apple.com/videos/play/wwdc2022/10001/) and the [current tab map](uiux.md) when applying this audit. The [Duolingo flow index](https://mobbin.com/apps/duolingo-ios-688f6e68-12be-4b63-80b7-8377c8482911/f76880b7-ae51-40ca-afa0-83de574bd138/flows) separates lessons from practice. The [Babbel flow index](https://mobbin.com/apps/babbel-ios-024a4727-2f5b-41ec-9a08-0779d4000244/df064f97-e2a2-4359-a090-5388edcec76c/flows) groups games and its magazine under Explore. MitKarte gives games their own tab in response to findability feedback. The review covered public screens, available previews and the flow index.
+
+| User intent | Entry point | Expected behavior |
+| --- | --- | --- |
+| Resume today | Bugün → next task | Open the activity directly and retain the other tabs’ positions. |
+| Read news or find an exam | Çalışma → Haberler or Deneme sınavları | Each has one permanent entry. A scheduled mock can also open from the plan. |
+| Play or review expressions | Oyunlar → Eş anlamlılar ve deyimler | Show all solo games in two groups with a short instruction each. |
+| Play with a friend | Oyunlar → Kelime düellosu | Choose an accepted friend, confirm the invite, then take turns. |
+| Review language structure | Dil bilgisi → Dil bilgisi ve kelime | Show cloze practice before the level map. |
+
 ## 1. Screens (Ekran Envanteri — Taksonomi ve İyileştirmeler)
 
 Organized by standard mobile screen taxonomy (`New User Experience`, `Account Management`, `Communication`, `Social`, `Content`, `Actions`, `Data`, `Utility`; `Commerce & Finance` is intentionally omitted for free `v0.2.0`).
@@ -41,7 +53,7 @@ Organized by standard mobile screen taxonomy (`New User Experience`, `Account Ma
 ### 1.5 Content
 | Category | MitKarte Screen (`Source`) | Current UX & Identified Issues | Planned Improvements |
 | :--- | :--- | :--- | :--- |
-| **Browse & Discover** | `Decks` (`Start.swift`), `Games` (`Games.swift`), `PhraseLibrary`, `WordListLibrary` | Clean grouped lists and 2-column game grid. Missing progress counts and 1-line game subtitles. | Add trailing counts (`X / 12`, due count) and brief game subtitles. |
+| **Browse & Discover** | StudyHub, Games | Shared icon and text rows with optional guidance. | Keep the 12 everyday dialogues together and show progress on their entry. |
 | **Class & Lesson Detail** | `ExerciseShelf`, `ListeningStudio`, `WritingStudio`, `MissionView`, `Booklet`, `RegionalNews` | Strong `StudyText` tap-to-add-card, `Metin`/`PDF` reflow, and RSS-only `Nachrichten`. `MissionView` prep speaker buttons lacked `44×44` hit targets. | Fix `MissionView` `44×44` speaker buttons (**Quick Win**); debounce `Writing` draft saves (`PLAN.md` P1). |
 
 ### 1.6 Actions
@@ -53,7 +65,7 @@ Organized by standard mobile screen taxonomy (`New User Experience`, `Account Ma
 ### 1.7 Data
 | Category | MitKarte Screen (`Source`) | Current UX & Identified Issues | Planned Improvements |
 | :--- | :--- | :--- | :--- |
-| **Dashboard** | `Dashboard` (`App/DeutschMaster.swift`) | **1.** Bare `Kalıp cümleler` / `Sprachbausteine` links broke `.panel()` rhythm.<br>**2.** `Günlük hedef · X / 5` didn't show which of the 5 tasks were done inside the Hero card.<br>**3.** Expanded `Morning` pushes Hero down on first daily open. | **1.** Pair `Kalıp cümleler` & `Sprachbausteine` in a 2-column `.panel()` row (**Quick Win**).<br>**2.** Add 5-item goal checklist pills inside Hero (**Quick Win**).<br>**3.** Keep `Morning` compact by default. |
+| **Dashboard** | Dashboard | Compact Lumi, daily action and progress. | Keep generic catalog links in their owning tabs. |
 | **Progress & Recall** | `RecallSession`, `GrammarHome`, `DTBReview`, `TimedMock` | `RecallSession` swipe gesture was bound only to `Text(prompt)` and FSRS buttons didn't preview next intervals. | Attach swipe to full `.cardStack()` and show computed FSRS interval on each rating button (**Quick Win**). |
 
 ### 1.8 Utility
@@ -69,7 +81,7 @@ Organized by standard mobile screen taxonomy (`New User Experience`, `Account Ma
 
 | Element | Where Used | Current State & Gaps | Improvement Rule |
 | :--- | :--- | :--- | :--- |
-| **`Page` & `.panel()`** | `App/DeutschMaster.swift` | Consistent `maxWidth: 640`, `cornerRadius: 22`, `padding: 18`. However, some views mix bare `NavigationLink`s between `.panel()` blocks (`Dashboard` `L238-243`). | Every navigable row inside `Page` must use either `.panel()` or a consistent compact action-chip / grouped-panel container — never bare blue links floating between cards. |
+| **Page and panel** | DeutschMaster.swift | Shared layout for tasks and cards. | Group secondary actions and use native lists for navigation. |
 | **`LanguagePicker`** | `Cards`, `CardEditor`, `GrammarHome`, `PhraseLibrary`, `RecallSession`, `Commute`, `ProfileView` | Duplicated as a full-width segmented control inside 6 study screens, competing with primary content. | Keep `LanguagePicker` in `LanguageStart` and `Profil → Görünüm` (and optionally as a compact toolbar globe menu on study screens) instead of occupying top body space. |
 | **Primary CTA (`.primaryAction()`)** | App-wide | Capsule `.borderedProminent` buttons work well, but in `Dashboard` (`Morning` + Hero + `Yanlışları tekrarla`) and `SpeakingStudio`, multiple actions compete for attention. | Enforce **one** `.primaryAction()` per screen state; secondary actions use `.bordered` or `.borderless`. |
 | **Progress & Completion Indicators** | `Dashboard`, `RecallSession`, `ListeningStudio`, `TimedMock` | Mix of linear `ProgressView`, `X / Y` text, `checkmark.circle.fill`, and `checkmark.seal.fill`. | Standardize: `.indigo` for in-progress, `.teal`/`.green` for completed, `.orange` for over-target time, `.red` for `< 2 min` warning or errors; always pair with `.monospacedDigit()`. |
@@ -95,7 +107,7 @@ Adapted from modern language-learning flow architecture (e.g., Duolingo's clear 
 
 #### B. Home (`Bugün`) & Track Switching
 1. **Daily Check-In (`Morning` + `Lumi`)** — Mood/energy pace (`5 dk` / `15 dk` / `25 dk`) + inline German correction diff + weather outfit. *(Exists; collapse by default after check-in or keep compact above Hero)*
-2. **Daily 5-Task Overview (`Dashboard` Hero)** — Active scenario switcher (`Senaryo X / Y` or `Bugünün yeni alıştırması`) + `0 / 5` goal + `Günün kartları`. *(Exists; surface all 5 task pills inside Hero)*
+2. **Daily 5-Task Overview (`Dashboard` Hero)** — Active scenario switcher (`Senaryo X / Y` or `Bugünün yeni alıştırması`) + `0 / 5` goal + `Günün kartları`. *(Complete. All five controls use the selected language.)*
 3. **Switching Course / Exam Track (`Selector` via `Profil → Sınav değiştir`)** — Isolated progress per `level:exam`. *(Exists; consider a quick track pill in `Dashboard` header)*
 
 #### C. Starting & Completing a Study Session (Core Loops)
@@ -115,7 +127,7 @@ Adapted from modern language-learning flow architecture (e.g., Duolingo's clear 
 
 #### E. Practice Hub (`Kartlar`, `Röntgen`, `Oyunlar`, `Nachrichten`)
 1. **Mistakes Queue (`Yanlışları tekrarla` + `Hata defteri`)** — Failed words + 1/3/7/14-day grammar rule queue. *(Exists)*
-2. **Vocabulary & Word Lists (`Library`, `WordListLibrary`, `NotebookScanner`)** — Browse/search deck, download 10 official PDF word lists, or scan handwritten notebook pages with Vision face-rejection + spelling review. *(Exists)*
+2. **Vocabulary** — Browse the deck, review completed cards or scan notebook pages with spelling review. Publisher PDF lists have been retired.
 3. **Games (`Glücksrad`, `Artikel`, `Edatlar`, `Fiil çekimleri`, `Synonyme & Deyimler`)** — Bite-sized drills with illustrated Lumi idioms. *(Exists)*
 4. **RSS News Digest (`Nachrichten`)** — Weather-linked region → Copyright-safe single-page RSS digest → Tap words / `Bugünün kelimeleri` → Safari source links. *(Exists)*
 
@@ -144,7 +156,7 @@ To keep MitKarte calm, private, and exam-focused (`docs/BRAND.md`), the followin
 1. **Quick Wins (High Impact, Low Risk):**
    - Fix `MissionView` `44×44` speaker buttons & accessibility labels.
    - Remove redundant inline `LanguagePicker()` from study screens (`Cards`, `GrammarHome`, `PhraseLibrary`, `RecallSession`).
-   - Standardize `Dashboard` bare links (`Kalıp cümleler`, `Sprachbausteine`) into `.panel()` surfaces and add the 5-item goal breakdown inside the Hero card.
+   - Keep daily tasks in the dashboard and catalog entries in the study, grammar and games tabs.
    - Widen `RecallSession` article drag target to the full card surface and display FSRS next-interval labels on rating buttons.
 2. **Structural UX Upgrades:**
    - Compact/collapsible `Morning` check-in on `Dashboard` so the primary Hero CTA (`Günün kartları`) sits above the fold.

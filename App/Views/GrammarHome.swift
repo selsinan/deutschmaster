@@ -60,6 +60,11 @@ struct GrammarHome: View {
       Picker("Seviye", selection: Binding(get: { level }, set: { chosen = $0 })) {
         ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }
+      NavigationLink {
+        SprachTrainer()
+      } label: {
+        Label("Sprachbausteine", systemImage: "puzzlepiece.extension.fill")
+      }
       if !ClozeText.workplace(level).isEmpty {
         NavigationLink {
           SprachTrainer(workLevel: level).id(level)
@@ -68,7 +73,6 @@ struct GrammarHome: View {
         }
       }
       AcademyMap(level: level)
-      NavigationLink("Sprachbausteine") { SprachTrainer() }
       Section("Hata defteri") {
         if store.book.rules?.isEmpty != false { Text("Yanlış yaptığın kurallar burada görünür.") }
         ForEach(GrammarRule.rules) { rule in

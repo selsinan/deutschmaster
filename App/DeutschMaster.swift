@@ -82,22 +82,32 @@ struct DeutschMaster: App {
 
 struct MainTabs: View {
   @EnvironmentObject var store: StudyStore
+  @Environment(\.scenePhase) private var phase
+  @StateObject private var duels = DuelSession()
   let track: Track
   var body: some View {
     TabView {
       NavigationStack { Dashboard(track: track) }.tabItem {
         Label("Bugün", systemImage: "sun.max.fill")
       }
-      NavigationStack { Decks(track: track) }.tabItem {
-        Label("Hayat ve Sınav", systemImage: "square.stack.3d.up")
+      NavigationStack { StudyHub(track: track) }.tabItem {
+        Label("Çalışma", systemImage: "book.closed.fill")
       }
       NavigationStack { GrammarHome() }.tabItem {
         Label("Röntgen", systemImage: "text.magnifyingglass")
       }
+      NavigationStack { Games(track: track) }.tabItem {
+        Label("Oyunlar", systemImage: "gamecontroller.fill")
+      }.badge(duels.pending(in: store))
       NavigationStack { ProfileView(track: track) }.tabItem {
         Label("Profil", systemImage: "person.crop.circle")
       }.badge(store.mail.count + store.pending.count)
-    }.task { await store.sync() }
+    }.environmentObject(duels)
+      .task { await store.sync() }
+      .task(id: phase == .active ? store.contacts.map(\.id) : []) {
+        guard phase == .active, !store.contacts.isEmpty else { return }
+        await duels.run(store)
+      }
   }
 }
 
@@ -212,51 +222,47 @@ private struct DashboardPage<Content: View>: View {
 }
 
 struct Dashboard: View {
-  @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.locale) private var locale
-  @AppStorage("learningGoal") private var goal = "exam"
   @EnvironmentObject var store: StudyStore
   let track: Track
   @State private var period = Calendar.Component.day
   @State private var selectedGoal: String?
-  @ViewBuilder private func destination(_ key: String) -> some View {
-    if let skill = Skill(rawValue: key) {
-      if skill == .write {
-        WritingStudio(track: track)
-      } else if skill == .speak {
-        SpeakingStudio(track: track)
-      } else {
-        TaskView(skill: skill, track: track)
-      }
-    } else {
-      RecallSession()
-    }
-  }
   private var goalChecklist: some View {
-    let items: [(key: String, label: Text)] =
-      [("daily", Text("Kartlar"))]
-      + Skill.allCases.map { ($0.rawValue, Text(verbatim: $0.rawValue)) }
-    let columns = typeSize.isAccessibilitySize
-      ? [GridItem(.flexible())]
-      : [GridItem(.adaptive(minimum: typeSize >= .xLarge ? 112 : 76), spacing: 6)]
-    return LazyVGrid(columns: columns) {
-      ForEach(items, id: \.key) { item in
-        let done = store.book.tasks.contains(item.key)
-        Button {
-          selectedGoal = item.key
-        } label: {
-          VStack(spacing: 3) {
-            Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.subheadline)
-            item.label.font(.caption).fixedSize(horizontal: false, vertical: true)
-          }.frame(maxWidth: .infinity, minHeight: 44).contentShape(Rectangle()).foregroundStyle(
-            done ? Color.mint : Color.white.opacity(0.75)
-          )
-          .accessibilityElement(children: .combine)
-          .accessibilityAddTraits(done ? .isSelected : [])
-        }.buttonStyle(.plain)
+    ViewThatFits(in: .horizontal) {
+      HStack(spacing: 4) {
+        ForEach(ProgressBook.dailyGoals, id: \.self) { key in
+          taskButton(key, stacked: true)
+        }
+      }
+      VStack(spacing: 5) {
+        ForEach(ProgressBook.dailyGoals, id: \.self) { key in
+          taskButton(key, stacked: false)
+        }
       }
     }
   }
+
+  private func taskButton(_ key: String, stacked: Bool) -> some View {
+    let skill = Skill(rawValue: key)
+    let done = store.book.tasks.contains(key)
+    let layout = stacked ? AnyLayout(VStackLayout(spacing: 4)) : AnyLayout(HStackLayout(spacing: 10))
+    return Button {
+      selectedGoal = key
+    } label: {
+      layout {
+        Image(systemName: done ? "checkmark.circle.fill" : skill?.icon ?? "rectangle.stack.fill")
+          .foregroundStyle(done ? Color.mint : Color.white)
+        Text(LocalizedStringKey(skill?.rawValue ?? "Kartlar"))
+          .font(stacked ? .caption : .body).fixedSize(horizontal: stacked, vertical: true)
+      }
+      .frame(minWidth: 44, maxWidth: .infinity, minHeight: 50)
+      .background(.white.opacity(0.1), in: RoundedRectangle(cornerRadius: 12))
+      .contentShape(Rectangle())
+    }.buttonStyle(.plain)
+      .accessibilityLabel(Text(LocalizedStringKey(skill?.rawValue ?? "Günün kartları")))
+      .accessibilityValue(done ? Text("Tamamlandı") : Text(""))
+  }
+
   @ViewBuilder private func scenarioMenu(_ lessons: [Lesson], current: Int) -> some View {
     let day = store.book.publication
     let daily = store.book.recommendsNewExercise
@@ -297,9 +303,11 @@ struct Dashboard: View {
         Label(track.name, systemImage: track.job ? "briefcase.fill" : "graduationcap.fill").font(
           .headline)
         scenarioMenu(lessons, current: current)
-        Text(
-          L("Günlük görevler · {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
-        ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
+        let completed = store.book.completedGoalCount
+        Text(L("Günlük görevler · {0} / 5", completed.formatted(.number.locale(locale))))
+          .monospacedDigit()
+        ProgressView(value: Double(completed), total: Double(ProgressBook.dailyGoals.count))
+          .tint(.mint)
         if let key = store.book.nextGoal {
           Button {
             selectedGoal = key
@@ -322,75 +330,6 @@ struct Dashboard: View {
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
       LumiPlan(track: track)
-      if goal == "life",
-        let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
-          ?? Mission.all.first
-      {
-        NavigationLink(L("Günün görevi · ") + topicTitle(first.title)) {
-          MissionView(mission: first)
-        }
-      } else if goal == "grammar" {
-        NavigationLink {
-          LevelRuleCards(level: track.level)
-        } label: {
-          Label(
-            L("Gramer kartları") + " · " + track.level.rawValue, systemImage: "rectangle.stack.fill"
-          ).font(.headline).panel()
-        }
-      }
-      NavigationLink {
-        ExamShelf(track: track)
-      } label: {
-        HStack {
-          Label("Deneme sınavları", systemImage: "doc.text.magnifyingglass").font(.headline)
-          Spacer()
-          Image(systemName: "chevron.right")
-        }.panel()
-      }
-      HStack {
-        NavigationLink {
-          Library()
-        } label: {
-          Label("Kartlar", systemImage: "rectangle.stack").panel()
-        }
-        NavigationLink {
-          News(track: track)
-        } label: {
-          Label("Nachrichten", systemImage: "newspaper").panel()
-        }
-      }
-      HStack {
-        NavigationLink {
-          PhraseLibrary(track: track)
-        } label: {
-          Label("Kalıp cümleler", systemImage: "quote.bubble.fill").panel()
-        }
-        NavigationLink {
-          SprachTrainer()
-        } label: {
-          Label("Sprachbausteine", systemImage: "puzzlepiece.extension.fill").panel()
-        }
-      }
-      Text("Sınav çalışması").font(.title2.bold())
-      ForEach(Skill.allCases, id: \.self) { skill in
-        NavigationLink {
-          destination(skill.rawValue)
-        } label: {
-          HStack(spacing: 16) {
-            Image(systemName: skill.icon).font(.title2).foregroundStyle(.indigo).frame(
-              width: 44, height: 44
-            ).background(.indigo.opacity(0.12), in: Circle())
-            VStack(alignment: .leading) {
-              Text(LocalizedStringKey(skill.rawValue)).font(.headline)
-              Text(LocalizedStringKey(skill.info)).font(.subheadline).foregroundStyle(.secondary)
-            }
-            Spacer()
-            Image(
-              systemName: store.book.tasks.contains(skill.rawValue)
-                ? "checkmark.circle.fill" : "chevron.right")
-          }.panel()
-        }.buttonStyle(.plain)
-      }
       VStack(alignment: .leading, spacing: 10) {
         Text("Kart alıştırmaları").font(.headline)
         Picker("Dönem", selection: $period) {
@@ -411,7 +350,11 @@ struct Dashboard: View {
       }.panel()
     }.navigationTitle("MitKarte").navigationBarTitleDisplayMode(.inline)
       .navigationDestination(item: $selectedGoal) { key in
-        destination(key)
+        if let skill = Skill(rawValue: key) {
+          SkillDestination(skill: skill, track: track)
+        } else {
+          RecallSession()
+        }
       }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) {

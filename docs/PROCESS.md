@@ -45,6 +45,8 @@ SQL files live in `Backend/` and are applied manually via the Supabase SQL Edito
 | :--- | :--- | :--- |
 | `Backend/setup.sql` | Initial bootstrap: `profiles`, `register_nick()` auth trigger, `friends`, `inbox`, RLS policies, `delete_my_account()` RPC. | **Once only** on a brand-new project. |
 | `Backend/account_privacy.sql` | Apply after `setup.sql`, `friends.sql` and rollout of clients that use `find_profile`. Restricts profile reads, handles nickname collisions, enables blocking and reporting. | Stage first. Old clients cannot discover new contacts through direct profile search after rollout. |
+| Backend/word_duels.sql | Adds the friend match table and word_duel RPC after account_privacy.sql. | Stage with two test accounts before rollout. |
+| Backend/word_duels.test.sql | Checks invitations, turns, replay, participant isolation and block cleanup. | Disposable local cluster only. |
 | `Backend/account_privacy.test.sql` | Synthetic RLS tests after the privacy migration. | **NEVER run on live Supabase.** |
 | `Backend/progress.sql` | Idempotent migration (`create table if not exists`, `drop policy if exists`, `create or replace function`): adds `study_progress` table and `save_progress` optimistic-concurrency RPC. | **Yes** (transactional `begin; ... commit;`). |
 | `Backend/confirm-signup.html` | Tricolor/trilingual OTP email template (`{{ .Token }}`) pasted into *Supabase → Authentication → Emails → Confirm sign up*. | Yes (Dashboard config). |
@@ -58,6 +60,8 @@ Use three **empty, disposable local PostgreSQL databases** (one connection each)
 2. Cloud Sync RPC suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/progress.sql` → `Backend/progress.test.sql`.
 
 3. Account privacy suite: run `Backend/check.sql` → `Backend/setup.sql` → `Backend/friends.sql` → `Backend/account_privacy.sql` twice → `Backend/account_privacy.test.sql`. When sharing a temporary cluster, create the test roles only once.
+
+4. In the account privacy test database, run Backend/word_duels.sql twice and then Backend/word_duels.test.sql. A pre-migration server returns the existing upgrade notice when a signed-in player opens the lobby. Other games require no server update.
 
 ### Migration & Rollback Rules
 - Write all new migrations idempotently inside `BEGIN; ... COMMIT;` blocks like `Backend/progress.sql`.

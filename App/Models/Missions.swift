@@ -30,6 +30,9 @@ struct Mission: Identifiable {
         models: fields[3])
     }
   }()
+  static let planning = all.first { $0.id == "Gemeinsam etwas planen" }
+  static let everyday = all.filter { $0.id != planning?.id }
+
   static func boundedReply(_ reply: String, permitted: String) -> Bool {
     let tokens = reply.lowercased().split { !$0.isLetter && !$0.isNumber }
     let known = Set(permitted.lowercased().split { !$0.isLetter && !$0.isNumber })

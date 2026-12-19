@@ -76,7 +76,21 @@ struct Passage: UIViewRepresentable {
   }
 }
 
-struct TaskView: View {
+// Daily tasks, study menu, exam plans and follow-up links share the same destinations.
+struct SkillDestination: View {
+  let skill: Skill
+  let track: Track
+
+  var body: some View {
+    switch skill {
+    case .read, .listen: TaskView(skill: skill, track: track)
+    case .write: WritingStudio(track: track)
+    case .speak: SpeakingStudio(track: track)
+    }
+  }
+}
+
+private struct TaskView: View {
   @EnvironmentObject var store: StudyStore
   let skill: Skill
   let track: Track
@@ -182,11 +196,7 @@ struct NextSkill: View {
     Group {
       if let target, let track = store.track {
         NavigationLink(L("Sıradaki · {0}", L(target.rawValue))) {
-          switch target {
-          case .read, .listen: TaskView(skill: target, track: track)
-          case .write: WritingStudio(track: track)
-          case .speak: SpeakingStudio(track: track)
-          }
+          SkillDestination(skill: target, track: track)
         }.primaryAction()
       } else if store.book.nextGoal == nil {
         Label("Günlük hedef tamamlandı", systemImage: "checkmark.seal.fill")
