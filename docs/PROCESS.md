@@ -11,6 +11,21 @@
   - Keep `Package.swift` (`StudyCore` exclusions/sources) aligned whenever adding directories under `App/`.
   - Before pulling on test machines with local signing edits: inspect `git diff -- DeutschMaster.xcodeproj/project.pbxproj`, prefer `Local.xcconfig` over editing `project.pbxproj`, and use `git pull --ff-only`.
 
+### Parallel development for MitKarte
+
+Use separate checkouts or cloud sessions. Select the assigned branch explicitly in each session. Both branches start from the same project revision. Each session needs its own authorized repository connection.
+
+| Branch | Default scope |
+| --- | --- |
+| `codex/ios-app` | SwiftUI, services, sync, backend, Xcode project and related tests |
+| `codex/learning-content` | Original lessons, vocabulary, grammar, exam exercises and content tests |
+
+1. Check the current branch and working tree. Fetch the latest remote refs. Inspect open PRs targeting `codex/ios-test` for overlapping files. If a local branch has diverged, inspect both sides before reconciling and preserve local changes.
+2. Keep one task per PR. Agree on a single editor for shared models, the string catalog, project settings and shared status files when both tasks touch them. Put independent content and tests in separate files where feasible.
+3. Target **`codex/ios-test`** explicitly when opening a PR. Record the goal, files touched, tests run or blocked and next step in the PR body. Keep private notes, credentials and licensed source materials out of public descriptions and commits.
+4. After the first PR lands, merge the updated integration branch into the other work branch and repeat the affected checks before merging. Use a merge commit for reusable branches to preserve ancestry. If a branch was deleted after merge, recreate it from the updated integration branch.
+5. For a new session, read the assigned branch's open PR or latest commit plus only the relevant document listed in AGENTS.md. Use STATUS for shipped behavior and PLAN for backlog changes.
+
 ## 2. Verification & Quality Gates (Local & CI)
 
 Run the non-destructive verification script before every merge or handoff:
