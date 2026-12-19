@@ -8,3 +8,6 @@ xcuserdata/
 Local.xcconfig
 
 __pycache__/
+
+# Local editorial sources, extracted text and reports
+.content-engine/

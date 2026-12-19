@@ -4,9 +4,9 @@
 
 ## 1. What Exists Now
 
-### Content engine proposal
+### Local content engine
 
-[Content engine design](CONTENT_ENGINE.md) covers editorial PDF and image extraction, review, stable IDs, offline delivery and rollback. This is a design document. No ingest service, remote catalog or new daily publication schedule is active.
+[Local instructions and design](CONTENT_ENGINE.md) cover PDFKit, Vision OCR, CSV and optional ZIP expansion. SQLite tracks successful pages and retries incomplete sources. Local HTML and JSON inventories include duplicates, page issues and timestamped checkpoints. The synthetic pilot matched 30 of 30 rows and reused all three inputs on a second pass. All extracted evidence awaits review. No automatic publication, remote catalog or new daily schedule is active. The app and learner data are unchanged.
 
 ### Grammar and dialogue follow-up · 2026-12-19
 

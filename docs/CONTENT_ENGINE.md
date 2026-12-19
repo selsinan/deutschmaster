@@ -1,6 +1,22 @@
 # MitKarte içerik motoru
 
-**Durum** — Tasarım önerisi. İlk hedef, bir PDF ve bir görselden gözden geçirilmiş kelime kartları üretip çevrimdışı bir test paketinde açmak. Üretim ortamı veya otomatik yayın henüz yok.
+**Durum** — Yerel çıkarım ve kontrol noktaları çalışıyor. Editör onayı, paket üretimi ve iOS dağıtımı tasarım aşamasında.
+
+## Mac üzerinde yerel kullanım
+
+Python 3.10+ ve Swift araçları gerekir. Proje kökünden çalıştır.
+
+```bash
+python3 Scripts/content_engine.py --demo
+python3 Scripts/content_checkpoint.py --ingest --expand-zips "/kaynak/klasörü"
+python3 Scripts/content_checkpoint.py --snapshot "/kaynak/klasörü"
+```
+
+- İlk komut özgün 30 satırı metin PDF’i, taranmış PDF ve PNG üzerinden doğrular. İkinci komut klasörü işler ve tarihli durum kaydı alır. Son komut OCR çalıştırmadan mevcut durumu kaydeder.
+- ZIP açmak isteğe bağlıdır. Bu seçenek kaynak dizininde her arşivin yanına ayrı bir `ZIP-Export-…` dizini ve içinde özgün adları eşleyen gizli bir kayıt oluşturur. Mevcut çıktısı değişen arşivin üzerine yazmaz. İç içe arşivleri, bağlantıları ve şifreli üyeleri atlar. Bir arşiv en çok 1.000 giriş ve açılmış halde 512 MiB olabilir. ZIP seçeneği olmadan arşivler atlanır, önceki çıktılar normal dosya olarak taranır.
+- PDF, JPEG, PNG ve CSV desteklenir. PDFKit metni yetersizse Vision cihazda çalışır. Kişi algılanan taramalar incelemeye aktarılmaz. Genel metin satırları otomatik kelime kartına dönüşmez. Yalnızca tanınan çift dilli tablolardan ayrı kelime adayları çıkarılır.
+- Sonuçlar Git dışında tutulan `.content-engine/<klasör özeti>/` dizinindedir. SQLite her başarılı sayfayı saklar. Aynı klasör, içerik ve çıkarıcı sürümünde tamamlananlar atlanır. Eksik sayfalar yeniden denenir. Kısmi sonuç veya hata çıkış kodu 1 üretir. Aynı klasörde bir seferde tek aktarım çalıştır.
+- `checkpoint.html` ve `checkpoint.json` güncel durumu, `checkpoints/` tarihli kayıtları gösterir. Bunlar dosya adları ve durum bilgisi içerir. Metinlerin yedeği değildir. `report.html` ilk 500 satırı gösterir. Veritabanını, raporları ve kaynakları paylaşma. Hak durumu başlangıçta bilinmiyor. Hiçbir kayıt otomatik yayımlanmaz.
 
 ## Kullanıcıya ne kazandırır?
 
