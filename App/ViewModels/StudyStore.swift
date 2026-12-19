@@ -121,7 +121,9 @@ final class StudyStore: ObservableObject {
     {
       choose(saved)
     }
-    react(.happy, L("Hoş geldin, {0}!", person?.nick ?? L("misafir")))
+    let language = UserDefaults.standard.string(forKey: "translation") ?? "TR"
+    let name = person.map { welcomeName($0.nick, language: language) } ?? L("misafir")
+    react(.happy, L("Hoş geldin, {0}!", name))
   }
   func deleteAccount() async {
     flushDraft()

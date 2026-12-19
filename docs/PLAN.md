@@ -4,6 +4,7 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Capitalize only the first character of the welcome name using the selected language.
 - [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
 - [x] Verify the signed iPhone 14 update reaches the active dashboard using the current launch PID.
 - [x] Open voice settings from Today and move the enabled exam countdown below Lumi.

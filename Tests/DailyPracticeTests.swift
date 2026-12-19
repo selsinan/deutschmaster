@@ -4,6 +4,14 @@ import XCTest
 @testable import StudyCore
 
 final class DailyPracticeTests: XCTestCase {
+  func testWelcomeNameUsesTheAppLanguage() {
+    XCTAssertEqual(welcomeName("burcu", language: "TR"), "Burcu")
+    XCTAssertEqual(welcomeName("ipek", language: "TR"), "İpek")
+    XCTAssertEqual(welcomeName("ışıl", language: "TR"), "Işıl")
+    XCTAssertEqual(welcomeName("iris", language: "DE"), "Iris")
+    XCTAssertEqual(welcomeName("burcu_ABC", language: "EN"), "Burcu_ABC")
+  }
+
   func testConversationKeepsContextAndValidGerman() {
     let tired = DailyChat.local("Ich fühle mich müde.")
     XCTAssertEqual(tired.original, tired.correction)

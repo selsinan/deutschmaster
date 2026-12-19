@@ -4,6 +4,8 @@
 
 ## 1. What Exists Now
 
+The welcome banner capitalizes the first character of the nickname using the app language. Stored account names and guest greetings remain unchanged.
+
 ### Dashboard shortcuts, vocabulary and accounts
 
 The latest check passed 156 Swift and 15 Python tests, with one optional local PDF test skipped. Both simulator and signed Debug device builds succeeded. The in-place iPhone 14 update reached the active dashboard with a matching launch PID. No account data was used for password tests.

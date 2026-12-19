@@ -25,3 +25,8 @@ func topicTitle(_ original: String) -> String {
   guard title != key else { return original }
   return numbered ? title + " · " + parts[1] : title
 }
+
+func welcomeName(_ nickname: String, language: String) -> String {
+  let locale = Locale(identifier: language.lowercased())
+  return String(nickname.prefix(1)).uppercased(with: locale) + nickname.dropFirst()
+}
