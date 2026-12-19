@@ -197,6 +197,7 @@ final class UpdateTests: XCTestCase {
     var keys =
       Mission.all.map(\.title) + (Gap.topics + Gap.letters).map(\.title)
       + ClozeText.texts.map(\.title)
+      + Level.allCases.flatMap { ClozeText.workplace($0).map(\.title) }
     for level in Level.allCases {
       for exam in level.exams {
         let track = Track(level: level, exam: exam)

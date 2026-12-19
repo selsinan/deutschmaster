@@ -4,6 +4,10 @@
 
 ## 1. What Exists Now
 
+### Workplace German · A1–B2
+
+Grammar → German at work opens four original messages at each of A1, A2, B1 and B2. The 64 gaps use existing rule IDs and the same answer review and error notebook as the original 20 general texts. Topic labels are localized in Turkish, English and German. All exercises are bundled and work independently of editorial source files.
+
 ### Full original DTB B2 Beruf exams
 
 Select B2 and DTB B2 Beruf in the exam shelf. Textilservice Nord and Stadtgarten Catering each contain 58 numbered tasks across five written sections (45 + 20 + 20 + 5 + 35 minutes), followed by three paired speaking activities (16 minutes). These are independent practice papers following the [telc format](https://www.telc.net/sprachpruefungen/deutsch/dtb-deutsch-test-fuer-den-beruf/deutsch-test-fuer-den-beruf-b2/) and [BAMF sample structure](https://www.bamf.de/SharedDocs/Anlagen/DE/Integration/Berufsbezsprachf-ESF-BAMF/BSK-Konzepte/b2-modelltest-bsk.pdf?__blob=publicationFile&v=10). They need no imported files. The compact sets and existing imported PDF scoring are preserved.

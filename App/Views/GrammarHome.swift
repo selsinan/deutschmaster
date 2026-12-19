@@ -54,6 +54,13 @@ struct GrammarHome: View {
       Picker("Seviye", selection: Binding(get: { level }, set: { chosen = $0 })) {
         ForEach(Level.allCases, id: \.self) { Text($0.rawValue).tag($0) }
       }
+      if !ClozeText.workplace(level).isEmpty {
+        NavigationLink {
+          SprachTrainer(workLevel: level).id(level)
+        } label: {
+          Label(L("İş yerinde Almanca") + " · " + level.rawValue, systemImage: "briefcase")
+        }
+      }
       AcademyMap(level: level)
       NavigationLink("Sprachbausteine") { SprachTrainer() }
       Section("Hata defteri") {
@@ -150,22 +157,29 @@ struct RulePractice: View {
 }
 
 struct SprachTrainer: View {
+  let texts: [ClozeText]
+  let workLevel: Level?
+  init(workLevel: Level? = nil) {
+    self.workLevel = workLevel
+    let selected = workLevel.map { ClozeText.workplace($0) } ?? []
+    texts = selected.isEmpty ? ClozeText.texts : selected
+  }
   @EnvironmentObject var store: StudyStore
   @State private var index = 0
   @State private var entries: [Int: String] = [:]
   @State private var checked = false
   @State private var options: [String: [String]] = [:]
   @Environment(\.dynamicTypeSize) private var typeSize
-  var item: ClozeText { ClozeText.texts[index] }
+  var item: ClozeText { texts[index] }
   var body: some View {
     Page {
       Picker("Konu", selection: $index) {
-        ForEach(ClozeText.texts.indices, id: \.self) { i in
-          Text(topicTitle(ClozeText.texts[i].title)).tag(i)
+        ForEach(texts.indices, id: \.self) { i in
+          Text(topicTitle(texts[i].title)).tag(i)
         }
       }.onChange(of: index) { _, _ in reset() }
-      ProgressView(value: Double(index + 1), total: Double(ClozeText.texts.count)) {
-        Text(verbatim: "\(index + 1) / \(ClozeText.texts.count)").monospacedDigit()
+      ProgressView(value: Double(index + 1), total: Double(texts.count)) {
+        Text(verbatim: "\(index + 1) / \(texts.count)").monospacedDigit()
       }
       Text(item.lines[0]).font(.headline)
       ForEach(item.ids.indices, id: \.self) { i in
@@ -211,7 +225,7 @@ struct SprachTrainer: View {
           : entries.count < item.ids.count ? L("Cevapları göster") : L("Kontrol et")
       ) {
         if checked {
-          index = (index + 1) % ClozeText.texts.count
+          index = (index + 1) % texts.count
           reset()
           return
         }
@@ -224,7 +238,7 @@ struct SprachTrainer: View {
         }
         store.feedback(correct)
       }.primaryAction()
-    }.navigationTitle("Sprachbausteine")
+    }.navigationTitle(workLevel == nil ? L("Sprachbausteine") : L("İş yerinde Almanca"))
       .onAppear { if options.isEmpty { reset() } }
   }
   func reset() {
