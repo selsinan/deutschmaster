@@ -7,7 +7,11 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] Add native Apple sign-in and Google web sign-in with PKCE. Use server availability for both options, keep email and offline study available.
 - [x] Enable Apple for the iOS app and Supabase. Handle already-confirmed accounts without rewriting existing profiles.
 - [x] Animate the Today task transition, onboarding, recall steps, progress and button presses. Respect Reduce Motion.
-- [ ] Complete the owner-managed Google Web client setup, then check first and repeat sign-in, cancellation and account deletion for both providers on hardware. Check Apple authorization revocation before store submission.
+- [x] Archive 1.0 (4) and verify the exported distribution IPA locally while 1.0 (3) awaits review.
+- [x] Verify the signed 1.0 (4) app version and running process on the iPhone 13 mini.
+- [ ] Install 1.0 (4) in place on the iPhone 14 when reachable. Verify the app version and launch.
+- [x] Confirm Google, Apple and email are enabled in live provider settings after Google configuration.
+- [ ] Check first and repeat sign-in, cancellation and account deletion for both providers on hardware. Check Apple authorization revocation before store submission.
 - [x] Separate daily tasks from the catalog, group study activities, give Games a tab and unify the four skill destinations.
 - [x] Add an original three-round word duel with accepted friends. Validate racks, turn order and participant isolation locally.
 - [x] Deploy account privacy and word duels. Verify an accepted invite and two alternating moves on the iPhone 13 mini and iPhone 14.
@@ -109,7 +113,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] Verify TestFlight processing and capture six store screenshots per language in isolated guest simulator sessions.
 - [x] Create internal and external groups and verify the external invitation limit of 20.
 - [x] Save trilingual TestFlight metadata, build test instructions, review notes and the private review contact in App Store Connect.
-- [ ] Complete review sign-in, add build 3 to the external group, pass Beta App Review and verify installation via TestFlight.
+- [x] Confirm 1.0 (3) is assigned to MitKarte Arkadaşlar and submitted to TestFlight App Review.
+- [ ] After Apple approval, verify external distribution, the capped invitation and installation via TestFlight.
 - [ ] Confirm the App Store privacy answers, age rating, content rights, review access and availability before a separately authorised public submission.
 - [x] Share only the UI language and built-in noun ID with the widget via a dedicated Keychain group.
 - [ ] Check the Home Screen widget after language, track, day and account changes on a signed device.

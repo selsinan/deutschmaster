@@ -6,13 +6,13 @@
 
 ### Sign-in and interactions · 1.0 (4)
 
-Apple sign-in uses the system sheet, a per-request nonce and the existing Supabase session and Keychain flow. Apple is enabled in the live project and the signed app profile. Google uses a system web authentication session with PKCE. Each button appears only when the corresponding provider is enabled. Email sign-in, recovery and local guest study remain available. No provider secret is bundled.
+Apple sign-in uses the system sheet, a per-request nonce and the existing Supabase session and Keychain flow. Apple is enabled in the live project and the signed app profile. Google uses a system web authentication session with PKCE. The live settings advertise Apple, Google and email sign-in. Each social button appears only when the corresponding provider is enabled. First and repeat sign-in still need a user check on hardware. Email sign-in, recovery and local guest study remain available. No provider secret is bundled.
 
 The live `20261219042329 mitkarte_social_signin` migration creates a profile for an account already confirmed at insertion. The existing email update trigger stays in place. The post-deploy check found zero confirmed accounts missing a profile and no new advisor warnings. Isolated SQL tests covered nickname conflicts and repeat application.
 
 Today uses native task zoom from iOS 18 and system prominent glass buttons from iOS 26. The introduction, sign-in form, daily counters and recall cards use short state changes. Reduce Motion suppresses custom movement and zoom. Earlier iOS versions retain system navigation and prominent buttons.
 
-The iOS check ran 168 Swift tests with one optional publisher fixture skipped and zero failures, plus 15 passing Python tests and an unsigned simulator build. The signed Release app and widget passed local checks. The iPhone 13 mini reported 1.0 (4) after an in-place install and the app process was running after launch. This build has not been uploaded to TestFlight. The three public privacy pages match the updated in-app account disclosure (support repository `8b8377f`).
+The iOS check ran 168 Swift tests with one optional publisher fixture skipped and zero failures, plus 15 passing Python tests and an unsigned simulator build. The signed Release app and widget passed local checks. Xcode archived version 1.0 (4) and exported a local Apple Distribution IPA. The release checker verified both packages, Apple sign-in entitlements and all three sets of debug symbols. The iPhone 13 mini reported 1.0 (4) after an in-place install. A follow-up launch check confirmed the app process was running. The iPhone 14 is included in the development profile but Xcode could not reach it over Wi-Fi. This build has not been uploaded to TestFlight. The three public privacy pages match the updated in-app account disclosure (support repository `8b8377f`).
 
 ### TestFlight preparation · 1.0 (3)
 
@@ -26,7 +26,7 @@ Three guest UI tests passed on a dedicated iPhone simulator in Turkish, English 
 
 Xcode Organizer created the Turkish-primary MitKarte record in App Store Connect and uploaded 1.0 (3). TestFlight finished processing the build and showed `Ready to Submit`. The internal test group has automatic distribution disabled. The external group was created with a public link capped at 20 testers, verified at 0 of 20. The link stays out of Git.
 
-App Store Connect saved the beta descriptions, feedback address, localized privacy links and build test instructions for Turkish, English and German. The review contact and notes were saved separately. The external group wizard still requests sign-in information. Only the owner enters demo credentials directly in Apple’s private form. Beta review has not yet been submitted.
+App Store Connect saved the beta descriptions, feedback address, localized privacy links and build test instructions for Turkish, English and German. The review contact and notes were saved separately. A fresh check of the external group's Builds tab showed 1.0 (3) as `Waiting for Review`. The external build was submitted to TestFlight App Review. Apple approval is pending. Until approval, testers see `No Builds Available` and the public link cannot accept anyone. Keep the pending submission in place. After approval check whether automatic distribution started or the build needs Start Testing.
 
 ### Navigation and friend games
 
