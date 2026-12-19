@@ -4,10 +4,8 @@ struct LumiStartup: View {
   let completed: Int
   @Environment(\.accessibilityReduceMotion) private var reduced
   @Environment(\.verticalSizeClass) private var height
-  private var lists: Int { WordList.allCases.count }
   private var status: LocalizedStringKey {
-    if completed < lists { return "Kelime listeleri kontrol ediliyor…" }
-    if completed == lists { return "Kartların hazırlanıyor…" }
+    if completed == 0 { return "Kartların hazırlanıyor…" }
     return "Çalışman açılıyor…"
   }
 
@@ -25,7 +23,7 @@ struct LumiStartup: View {
           }
         Text(verbatim: "MitKarte")
           .font(.system(.largeTitle, design: .rounded, weight: .bold))
-        ProgressView(value: Double(completed), total: Double(lists + 2)) {
+        ProgressView(value: Double(completed), total: 2) {
           Text(status)
         }
         .progressViewStyle(StartupBar())

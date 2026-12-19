@@ -25,7 +25,7 @@ struct RecallSession: View {
     defaults.set(
       [
         "day": ProgressBook.dayID(Date()), "ids": queue.map(\.id),
-        "step": step, "length": length,
+        "step": step, "length": length, "deck": daily ? store.book.drop : [],
       ], forKey: resumeKey)
   }
   var daily = true
@@ -149,12 +149,16 @@ struct RecallSession: View {
           let available = daily ? store.today : selectedOnly ? queue : store.cards
           let lookup = Dictionary(
             available.map { ($0.id, $0) }, uniquingKeysWith: { first, _ in first })
-          let remaining = ids.compactMap { lookup[$0] }.filter {
+          var remaining = ids.compactMap { lookup[$0] }.filter {
             !store.book.learned.contains($0.id)
+          }
+          if daily {
+            let previous = Set(saved["deck"] as? [String] ?? Array(store.book.drop.prefix(saved["length"] as? Int ?? 5)))
+            remaining += available.filter { !previous.contains($0.id) && !ids.contains($0.id) }
           }
           if let first = remaining.first {
             queue = remaining
-            length = max(queue.count, saved["length"] as? Int ?? queue.count)
+            if !daily { length = max(queue.count, saved["length"] as? Int ?? queue.count) }
             if first.id == ids.first, let savedStep = saved["step"] as? Int,
               (1...3).contains(savedStep)
             {

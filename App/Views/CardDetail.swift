@@ -63,7 +63,7 @@ struct CardDetail: View {
           Text("(\(item.translation(lang)))").font(.subheadline).foregroundStyle(.secondary)
         }
       }
-      if let context = card.context, !context.isEmpty {
+      if let context = card.context, !context.isEmpty, !WordList.isPageReference(context) {
         DisclosureGroup("Kaynak cümle") { Text(context) }
       }
     }.buttonStyle(.borderless)

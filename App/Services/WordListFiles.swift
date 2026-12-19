@@ -10,9 +10,28 @@ struct WordListFiles {
     folder: FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
       .appendingPathComponent("WordLists"))
   func pdf(_ source: WordList) -> URL {
-    folder.appendingPathComponent(source.url.lastPathComponent)
+    folder.appendingPathComponent(source.cacheName)
   }
   func records(_ source: WordList) -> URL { pdf(source).appendingPathExtension("json") }
+  // Never enumerate or clear the parent directory. Only retire known app-owned copies.
+  func retirePublisherCache() throws {
+    let manager = FileManager.default
+    guard manager.fileExists(atPath: folder.path),
+      try folder.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink == false
+    else { return }
+    for source in WordList.allCases {
+      let json = records(source)
+      for file in [pdf(source), json] + ["v2", "v3"].map({ json.appendingPathExtension($0) }) {
+        var directory: ObjCBool = false
+        if manager.fileExists(atPath: file.path, isDirectory: &directory), !directory.boolValue {
+          try manager.removeItem(at: file)
+        }
+      }
+    }
+  }
+
+  #if os(macOS)
+  // Historical parser for local regression fixtures only. No iOS import path.
   private func excludeFromBackup() {
     #if os(iOS)
       var directory = folder
@@ -60,15 +79,6 @@ struct WordListFiles {
   }
 
   #if canImport(PDFKit)
-    func download(_ source: WordList) async throws {
-      let (url, response) = try await URLSession.shared.download(from: source.url)
-      defer { try? FileManager.default.removeItem(at: url) }
-      guard (response as? HTTPURLResponse)?.statusCode == 200 else {
-        throw URLError(.badServerResponse)
-      }
-      try ingest(url, source: source)
-    }
-
     // PDFKit can return a whole row as one line. Split at the physical column gap
     // only if PDF character offsets agree with the extracted UTF-16 text.
     private func tableCells(_ page: PDFPage, box: CGRect) -> [WordTable.Cell] {
@@ -226,5 +236,6 @@ struct WordListFiles {
       try save(entries, source: source)
       try? Data().write(to: records(source).appendingPathExtension("v3"), options: .atomic)
     }
+  #endif
   #endif
 }

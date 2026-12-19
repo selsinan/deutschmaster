@@ -95,7 +95,7 @@ struct RegionalNews: View {
           }
         }.panel()
 
-        let words = GermanFeed.studyCards(items, vocabulary: store.vocabulary)
+        let words = GermanFeed.studyCards(items)
         if !words.isEmpty {
           VStack(alignment: .leading, spacing: 10) {
             Text("Bugünün kelimeleri").font(.headline)

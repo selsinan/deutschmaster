@@ -229,6 +229,17 @@ struct ExamCountdown: Codable, Equatable {
   }
 }
 
+enum DailyCardLimit: Int, CaseIterable {
+  case five = 5, ten = 10, fifteen = 15
+
+  static func read(owner: String, defaults: UserDefaults = .standard) -> Self {
+    Self(rawValue: defaults.integer(forKey: owner + "/dailyCardLimit")) ?? .five
+  }
+  func save(owner: String, defaults: UserDefaults = .standard) {
+    defaults.set(rawValue, forKey: owner + "/dailyCardLimit")
+  }
+}
+
 struct ProgressBook: Codable, Equatable {
   // For current calendar periods only the latest occurrence per card is needed.
   struct Activity: Codable, Equatable {
@@ -346,17 +357,22 @@ struct ProgressBook: Codable, Equatable {
   var drafts: [String: String] = [:]
   var lessonIndex = 0
   var tasks: Set<String> = []
-  mutating func refresh(_ pool: [Card], now: Date, lessonCount: Int = 0, level: Level? = nil)
+  mutating func refresh(
+    _ pool: [Card], now: Date, lessonCount: Int = 0, level: Level? = nil,
+    limit: DailyCardLimit = .five
+  )
     -> Bool
   {
     if libraryStart == nil { libraryStart = now }
-    if let lastDay, Calendar.current.isDate(now, inSameDayAs: lastDay) { return false }
-    manualScenario = nil
-    if lessonCount > 0 {
-      if !(0..<lessonCount).contains(lessonIndex) {
-        lessonIndex = 0
-      } else if lastDay != nil {
-        lessonIndex = (lessonIndex + 1) % lessonCount
+    let sameDay = lastDay.map { Calendar.current.isDate(now, inSameDayAs: $0) } ?? false
+    if !sameDay {
+      manualScenario = nil
+      if lessonCount > 0 {
+        if !(0..<lessonCount).contains(lessonIndex) {
+          lessonIndex = 0
+        } else if lastDay != nil {
+          lessonIndex = (lessonIndex + 1) % lessonCount
+        }
       }
     }
     let eligible = pool.filter { !learned.contains($0.id) && (level?.includes($0.level) ?? true) }
@@ -366,12 +382,27 @@ struct ProgressBook: Codable, Equatable {
     let fresh = eligible.filter { reviews[$0.id] == nil }
     let later = eligible.filter { (reviews[$0.id]?.due ?? .distantPast) > now }
       .sorted { (reviews[$0.id]?.due ?? now) < (reviews[$1.id]?.due ?? now) }
-    // Give unseen cards priority in the daily five. The full review session
+    // Give unseen cards priority in the daily deck. The full review session
     // remains available for due material, including manually added cards.
     let unseen = fresh.filter { !shown.contains($0.id) }
     let old = fresh.filter { shown.contains($0.id) }
     let candidates = level == nil ? due + unseen + old + later : unseen + due + old + later
-    drop = candidates.prefix(5).map(\.id)
+    if sameDay {
+      // Preserve the order and completed slots. Fill retired PDF slots before extending the deck.
+      let available = Set(pool.map(\.id))
+      let reserved = Set(drop).union(learned)
+      var additions = candidates.map(\.id).filter { !reserved.contains($0) }.makeIterator()
+      var resized = drop.prefix(limit.rawValue).compactMap { id in
+        available.contains(id) || learned.contains(id) ? id : additions.next()
+      }
+      while resized.count < limit.rawValue, let id = additions.next() { resized.append(id) }
+      if resized != drop {
+        drop = resized
+        seen = shown.union(drop)
+      }
+      return false
+    }
+    drop = candidates.prefix(limit.rawValue).map(\.id)
     seen = shown.union(drop)
     if eligible.allSatisfy({ seen?.contains($0.id) == true }) { seen = Set(drop) }
     lastDay = now

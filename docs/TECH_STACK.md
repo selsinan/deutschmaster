@@ -17,7 +17,7 @@
 - `Speech` — `SFSpeechRecognizer` (`de-DE` on-device & per-clip user-approved server fallback).
 - `FoundationModels` — On-device `SystemLanguageModel` / `LanguageModelSession` for Lumi tutoring, news summaries, lexicography, writing feedback, and speaking coaching.
 - `Vision` & `VisionKit` — `VNDocumentCameraViewController`, `VNRecognizeTextRequest`, `VNDetectFaceRectanglesRequest`, `VNDetectHumanRectanglesRequest`.
-- `PDFKit` — Exam booklet rendering (`PDFView`) and coordinate-aware vocabulary table extraction (`WordListFiles`).
+- `PDFKit` — Exam booklet rendering (`PDFView`) and macOS-only vocabulary regression fixtures (`WordListFiles`).
 - `WebKit` — Non-persistent `WKWebView` for publisher news articles (`NewsReader`).
 - `WidgetKit`, `AppIntents`, `CoreSpotlight` — Lock/Home Screen `Tages-Karte` widget, `Almanca artikel bul` Siri/Shortcuts intent, and Spotlight indexing for built-in nouns.
 - `Security` & `CryptoKit` — Keychain storage (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`), PKCE `S256` challenges, SHA-256 PDF/audio fingerprinting, and SHA-1 Whisper model verification.
@@ -37,7 +37,6 @@
 | **Supabase (`*.supabase.co`)** | Optional Auth (`/auth/v1/*`), Postgres REST (`/rest/v1/*`), and RPCs (`save_progress`, `delete_my_account`) | Publishable key (`apikey`) + short-lived JWT Bearer token rotated via Keychain refresh token (`SessionLease`). Strict RLS on `profiles`, `friends`, `inbox`, `study_progress`. |
 | **Open-Meteo** | Optional city search (`geocoding-api.open-meteo.com`) & current weather (`api.open-meteo.com`) for Lumi outfits | No API key, no GPS/Location permission; sends only user-typed city query or city-center lat/lon. *(Check commercial ToS/attribution before paid/commercial release.)* |
 | **Google News RSS** | Regional German headlines (`news.google.com/rss/...`) | Ephemeral `URLSession` (`httpCookieStorage = nil`), strict host check (`news.google.com`), 3 MB cap, blocks `<!DOCTYPE` / `<!ENTITY`. |
-| **Publisher Vocab PDFs** | On-demand download of 10 word-list PDFs (`telc.net`, `vhs-lernportal.de`, `goethe.de`) | Downloaded once to `Application Support/WordLists` and parsed locally; manual Files `.pdf` import fallback supported. |
 
 ## 4. Local Persistence Layout
 
@@ -48,7 +47,7 @@
   - Scoped to service `"{bundleIdentifier}.{CloudHost}"` with accounts `"login"` (`SavedLogin`: user profile + refresh token) and `"email"` (`EmailLink`: PKCE verifier). Device-only (`WhenUnlockedThisDeviceOnly`).
 - **Filesystem:**
   - `Documents/PracticePapers/{pdf_sha256}/` — User-imported `paper.pdf`, `title.txt`, `audio.mp3`, `audio02.mp3`…`audio12.mp3`.
-  - `Application Support/WordLists/` — Downloaded/imported publisher PDFs + parsed `*.pdf.json` `[WordEntry]` caches.
+  - `Application Support/WordLists/` — Legacy cache filenames only, removed on launch.
   - `Application Support/Whisper/ggml-base.bin` — Offline Whisper model.
   - `FileManager.default.temporaryDirectory/speaking-{uuid}.caf` — Ephemeral microphone clips (wiped after turn/cancel/background).
 

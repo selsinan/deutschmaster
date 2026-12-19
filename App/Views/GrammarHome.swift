@@ -2,11 +2,15 @@ import SwiftUI
 
 struct GrammarOverview: View {
   let rule: GrammarRule
+  var showChapter = true
   @AppStorage("translation") private var language = "TR"
   var body: some View {
     VStack(alignment: .leading, spacing: 8) {
-      Label("Konu özeti", systemImage: "book.closed").font(.subheadline.bold()).foregroundStyle(.indigo)
+      Label(showChapter ? (rule.chapter?.title(language) ?? L("Konu özeti")) : L("Konu özeti"), systemImage: "book.closed").font(.subheadline.bold()).foregroundStyle(.indigo)
       Text(verbatim: rule.overview(language)).fixedSize(horizontal: false, vertical: true)
+      if !rule.patternExample.isEmpty {
+        Text(verbatim: rule.patternExample).font(.subheadline.bold()).foregroundStyle(.indigo)
+      }
     }.frame(maxWidth: .infinity, alignment: .leading)
   }
 }
@@ -36,9 +40,11 @@ struct XRay: View {
       }
       if sentence == rule.sentence(0) {
         Text(verbatim: rule.plainExample(language)).foregroundStyle(.secondary)
-        Text(verbatim: rule.patternExample).font(.subheadline.bold()).foregroundStyle(.indigo)
       }
-      if showHint { Text(rule.explanation(language)).font(.callout) }
+      if showHint {
+        Text(rule.explanation(language)).font(.callout)
+        if sentence == rule.sentence(0) { Text(verbatim: rule.patternExample).font(.subheadline.bold()) }
+      }
     }
   }
 }
@@ -82,7 +88,7 @@ struct GrammarHome: View {
             }
           }
         }
-        if !store.book.missed.isEmpty {
+        if !store.book.reviewMistakes.isEmpty {
           NavigationLink("Kelime hataları") { Practice(mode: .errors) }
         }
       }

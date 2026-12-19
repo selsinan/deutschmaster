@@ -5,6 +5,14 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 ---
 
 - [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
+- [x] Offer per-owner daily card counts of 5, 10 and 15 in Profile, independent of the five skills.
+- [x] Retire publisher word lists, preserve personal cards and repair gaps in the daily deck.
+- [x] Group Academy lessons by grammar topic across A1–C2 and test coverage in TR, DE and EN.
+- [x] Check the built-in catalogue contract and add original examples for der Unfall and abnehmen.
+- [ ] Expand the original offline lexicon with reviewed senses and examples. Record origin and reuse rights before adding external material.
+- [x] Profile returning B2 guest startup and defer offscreen Today sections. Verify Lumi remains first in the simulator.
+- [ ] Profile the first launch after installation separately from relaunches, including simulator load and OS startup.
+- [ ] If the long launch screen recurs on hardware, capture a device launch trace including time before App.init.
 - [x] Build 16 original workplace cloze texts with 64 level-checked items and tr/en/de topic labels across A1–B2.
 - [x] Add two original full DTB B2 Beruf exams with timed sections, one-play listening, local resume, independent scoring and paired speaking prompts.
 - [ ] Run both papers with a German instructor and a pair of B2 learners to calibrate difficulty, device speech timing and writing rubrics.
@@ -101,7 +109,7 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [ ] Check the six-step tour, VoiceOver selections and large text on a small screen. Confirm that scrolling past a card leaves its opening count unchanged and expanding it counts once per day.
 - [x] Run Swift and Python tests for `f9f4e7b` and check the 20-text, 80-question grammar inventory.
 - [x] Build the simulator app and widget, verify the signed device build and launch on iPhone 13 mini.
-- [ ] Run `testPublisherFiles` with `MITKARTE_PDFS` pointing to the ten original PDFs.
+- [x] Run `testPublisherFiles` with `MITKARTE_PDFS` pointing to the ten original PDFs.
 
 - Check switching between all three practice modes on a small iPhone, including B2.
 - Verify the original A1 and B1 PDFs against the rebuilt lists and check that lesson labels and clipped fragments are absent.

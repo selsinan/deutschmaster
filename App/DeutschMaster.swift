@@ -39,6 +39,10 @@ struct DeutschMaster: App {
         if value.publish() { WidgetCenter.shared.reloadTimelines(ofKind: "MitKarteDailyArticle") }
       }
       .environment(\.locale, Locale(identifier: language.lowercased()))
+      .task {
+        // Retry on a subsequent launch if protected files are unavailable.
+        await Task.detached(priority: .utility) { try? WordListFiles.shared.retirePublisherCache() }.value
+      }
       .task(id: languageChosen) {
         guard languageChosen else { return }
         var papers = URL.documentsDirectory.appendingPathComponent("PracticePapers")
@@ -47,11 +51,7 @@ struct DeutschMaster: App {
           metadata.isExcludedFromBackup = true
           try? papers.setResourceValues(metadata)
         }
-        await store.loadVocabulary { step in
-          Task { @MainActor in
-            if store.starting { completed = max(completed, step) }
-          }
-        }
+        completed = 1
         guard !Task.isCancelled else { return }
         store.restoreLogin()
         weather.refresh()
@@ -200,6 +200,17 @@ struct Page<Content: View>: View {
   }
 }
 
+// Defer offscreen Today sections, including the chart, until they approach the viewport.
+private struct DashboardPage<Content: View>: View {
+  @ViewBuilder let content: () -> Content
+  var body: some View {
+    ScrollView {
+      LazyVStack(alignment: .leading, spacing: 18) { content() }
+        .frame(maxWidth: 640, alignment: .leading).padding()
+    }.background(StudyBackground())
+  }
+}
+
 struct Dashboard: View {
   @Environment(\.dynamicTypeSize) private var typeSize
   @Environment(\.locale) private var locale
@@ -277,7 +288,7 @@ struct Dashboard: View {
   }
 
   var body: some View {
-    Page {
+    DashboardPage {
       Morning(track: track)
       let lessons = Lesson.course(track)
       let current = lessons.indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
@@ -286,7 +297,7 @@ struct Dashboard: View {
           .headline)
         scenarioMenu(lessons, current: current)
         Text(
-          L("Günlük hedef   ·   {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
+          L("Günlük görevler · {0} / 5", store.book.tasks.count.formatted(.number.locale(locale))))
         ProgressView(value: Double(store.book.tasks.count), total: 5).tint(.mint)
         if let key = store.book.nextGoal {
           Button {
@@ -421,12 +432,16 @@ private extension View {
     #if DEBUG
     if ProcessInfo.processInfo.arguments.contains("-MitKarteLaunchCheck") {
       self.task {
-        do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
-        guard UIApplication.shared.applicationState == .active,
-          UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
-            .contains(where: { $0.keyWindow?.isHidden == false }) else { return }
-        let url = URL.cachesDirectory.appendingPathComponent("MitKarteLaunchCheck.txt")
-        try? Data("\(ProcessInfo.processInfo.processIdentifier) \(route)".utf8).write(to: url, options: .atomic)
+        // The first window may become active after the view task starts.
+        for _ in 0..<150 {
+          do { try await Task.sleep(for: .milliseconds(100)) } catch { return }
+          guard UIApplication.shared.applicationState == .active,
+            UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+              .contains(where: { $0.keyWindow?.isHidden == false }) else { continue }
+          let url = URL.cachesDirectory.appendingPathComponent("MitKarteLaunchCheck.txt")
+          try? Data("\(ProcessInfo.processInfo.processIdentifier) \(route)".utf8).write(to: url, options: .atomic)
+          return
+        }
       }
     } else {
       self

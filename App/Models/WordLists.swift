@@ -12,6 +12,13 @@ enum WordList: String, CaseIterable, Identifiable, Codable {
   case b500 = "500"
   case b400 = "400"
 
+  static func isPageReference(_ text: String) -> Bool {
+    allCases.contains { source in
+      let prefix = source.title + " · S. "
+      return text.hasPrefix(prefix) && Int(text.dropFirst(prefix.count)) != nil
+    }
+  }
+
   var id: String { rawValue }
   var level: Level {
     switch self {
@@ -33,24 +40,14 @@ enum WordList: String, CaseIterable, Identifiable, Codable {
     if self == .vhs { return "VHS-Lernportal B1" }
     return level == .B2 ? "B2 · Einfach besser " + rawValue : "Einfach gut! " + rawValue
   }
-  var url: URL {
-    if self == .dtz {
-      return URL(string: "https://www.goethe.de/resources/files/pdf209/dtz_wortliste.pdf")!
-    }
-    if self == .vhs {
-      return URL(
-        string:
-          "https://www.vhs-lernportal.de/wws/bin/4007498-4014834-3-dvv_wortschatzlisten_b1.pdf")!
-    }
+  var cacheName: String {
+    if self == .dtz { return "dtz_wortliste.pdf" }
+    if self == .vhs { return "4007498-4014834-3-dvv_wortschatzlisten_b1.pdf" }
     let series = level == .B2 ? "Einfach_besser" : "Einfach_gut"
-    let folder = level == .B2 ? series + "_100_400_500" : series
     let suffix =
       (self == .a1 || self == .b1)
       ? "alphabetisch" : language == "EN" ? "Englisch" : language == "TR" ? "Tuerkisch" : "Deutsch"
-    let file = series + "_" + rawValue + "_Wortschatzliste_" + suffix + ".pdf"
-    return URL(
-      string: "https://www.telc.net/fileadmin/user_upload/Downloads_Verlag/" + folder
-        + "/Wortschatzlisten/" + file)!
+    return series + "_" + rawValue + "_Wortschatzliste_" + suffix + ".pdf"
   }
 }
 
@@ -263,5 +260,15 @@ extension Card {
     if language == "TR", tr == en, context?.hasPrefix(WordList.a21.title) == true { return false }
     return WordTable.isHeadword(word) && WordTable.cleanGloss(value, language: language)
       && value.caseInsensitiveCompare(word) != .orderedSame
+  }
+}
+
+extension ProgressBook {
+  // Retain historical results, but never drill a retired PDF row as a standalone card.
+  var reviewMistakes: [Card] {
+    missed.values.compactMap { card in
+      guard let context = card.context, WordList.isPageReference(context) else { return card }
+      return personal.first { $0.id == card.id } ?? Lexicon.all.first { $0.id == card.id }
+    }
   }
 }

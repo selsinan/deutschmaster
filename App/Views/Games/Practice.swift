@@ -17,7 +17,7 @@ struct Practice: View {
     switch mode {
     case .deck: return store.cards.filter { $0.isVerb && !store.book.learned.contains($0.id) }
     case .daily: return store.today
-    case .errors: return store.book.missed.values.sorted { $0.id < $1.id }
+    case .errors: return store.book.reviewMistakes.sorted { $0.id < $1.id }
     case .article: return store.cards.filter { $0.article != nil }
     case .match: return store.cards.filter { $0.validForMeaningGame(language) }
     case .chunks: return store.cards.filter { $0.chunks.contains("-") }

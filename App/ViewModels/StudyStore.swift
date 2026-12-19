@@ -76,14 +76,9 @@ final class StudyStore: ObservableObject {
       morningTurn = nil
     }
   }
-  @Published var vocabulary = WordCollection()
-  func loadVocabulary(progress: @escaping @Sendable (Int) -> Void = { _ in }) async {
-    vocabulary = await Task.detached { WordListFiles.shared.read(progress: progress) }.value
-  }
   var cards: [Card] {
     guard let track else { return [] }
-    let base = Lexicon.pool(track, personal: book.personal.map(CardLookup.fillingBlanks))
-    return base + vocabulary.pool(for: track.level, excluding: base)
+    return Lexicon.pool(track, personal: book.personal.map(CardLookup.fillingBlanks))
   }
   var today: [Card] {
     let available = cards
@@ -187,12 +182,21 @@ final class StudyStore: ObservableObject {
       } ?? ProgressBook()
     refresh()
   }
+  var dailyLimit: DailyCardLimit {
+    get { DailyCardLimit.read(owner: owner) }
+    set {
+      guard newValue != dailyLimit else { return }
+      newValue.save(owner: owner)
+      refresh()
+    }
+  }
   func refresh() {
     guard let track else { return }
     if book.historyStart == nil { book.beginHistory(at: Date()) }
     refreshMorning()
     let pool = cards
-    if book.refresh(pool, now: Date(), lessonCount: Lesson.course(track).count, level: track.level)
+    if book.refresh(pool, now: Date(), lessonCount: Lesson.course(track).count,
+      level: track.level, limit: dailyLimit)
     {
       react(.playful, L("Bugün için {0} kart hazır.", book.drop.count))
     }

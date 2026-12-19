@@ -54,12 +54,13 @@ struct LumiPlan: View {
   var body: some View {
     VStack(alignment: .leading, spacing: 10) {
       Label("Lumi’nin önerisi", systemImage: "sparkles").font(.headline)
-      if !book.missed.isEmpty {
+      let mistakes = book.reviewMistakes
+      if !mistakes.isEmpty {
         Text(
           L(
             "Önce bu kelimeleri hatırla · {0}",
-            book.missed.values.map(\.word).sorted().prefix(3).joined(separator: ", ")))
-        NavigationLink(L("Yanlışları tekrarla ({0})", book.missed.count)) {
+            mistakes.map(\.word).sorted().prefix(3).joined(separator: ", ")))
+        NavigationLink(L("Yanlışları tekrarla ({0})", mistakes.count)) {
           Practice(mode: .errors)
         }
         .buttonStyle(.bordered)
@@ -69,7 +70,7 @@ struct LumiPlan: View {
         NavigationLink(L("Gramer tekrarı ({0})", rules.count)) {
           RulePractice(session: GrammarRun(start: first.id, rules: rules, reviews: book.rules))
         }.buttonStyle(.bordered)
-      } else if book.missed.isEmpty {
+      } else if mistakes.isEmpty {
         if book.attempts > 0 {
           Text(L("{0} doğru / {1} yanıt", book.hits, book.attempts)).font(.subheadline)
         }

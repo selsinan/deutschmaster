@@ -16,7 +16,11 @@ struct AcademyTopic: Identifiable {
   }
 
   static func course(_ level: Level) -> [Self] {
-    all.filter { $0.id.hasPrefix(level.rawValue + "_") }.sorted { $0.rule.position < $1.rule.position }
+    let topics = all.filter { $0.id.hasPrefix(level.rawValue + "_") }
+      .sorted { $0.rule.position < $1.rule.position }
+    var seen = Set<String>()
+    let chapters = topics.map { $0.rule.chapter?.id ?? $0.id }.filter { seen.insert($0).inserted }
+    return chapters.flatMap { chapter in topics.filter { ($0.rule.chapter?.id ?? $0.id) == chapter } }
   }
 
   var exercises: [AcademyExercise] {

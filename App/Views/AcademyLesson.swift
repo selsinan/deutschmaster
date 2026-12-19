@@ -5,15 +5,7 @@ struct AcademyMap: View {
   @EnvironmentObject private var store: StudyStore
   private var topics: [AcademyTopic] { AcademyTopic.course(level) }
 
-  private func unit(_ i: Int) -> String {
-    switch level {
-    case .A1: return [L("Kendini tanıt"), L("Nesneler ve sorular"), L("Günlük hayat")][i]
-    case .A2: return [L("Yer ve yön"), L("Fiiller ve edatlar"), L("Zaman ve koşul")][i]
-    case .B1: return [L("Fiiller ve edatlar"), L("Cümleleri bağla"), L("Amaç ve istek")][i]
-    case .B2: return [L("İsimler ve edatlar"), L("Görüşünü açıkla"), L("Resmî dil ve varsayımlar")][i]
-    case .C1, .C2: return [L("Cümleler arası ilişkiler"), L("Resmî anlatım")][i]
-    }
-  }
+  @AppStorage("translation") private var language = "TR"
 
   var body: some View {
     if !topics.isEmpty {
@@ -36,8 +28,10 @@ struct AcademyMap: View {
         }.padding(.vertical, 6)
         let nextID = topics.first { (store.book.academy?[$0.id]?.solved.count ?? 0) < 20 }?.id
         ForEach(Array(topics.enumerated()), id: \.element.id) { index, topic in
-          if index % 5 == 0 {
-            Text(L("Adım {0} · {1}", index / 5 + 1, unit(index / 5))).font(.headline).foregroundStyle(.indigo)
+          if let chapter = topic.rule.chapter,
+            index == 0 || topics[index - 1].rule.chapter?.id != chapter.id {
+            Text(verbatim: chapter.title(language)).font(.headline).foregroundStyle(.indigo)
+              .accessibilityAddTraits(.isHeader)
           }
           let entry = store.book.academy?[topic.id] ?? AcademyRecord()
           let pending =
@@ -79,6 +73,7 @@ private struct AcademyLesson: View {
   @State private var index = 0
   @State private var hits = 0
   @State private var missed = [AcademyExercise]()
+  @AppStorage("translation") private var language = "TR"
   let daily: Bool
   init(plan: [AcademyExercise], daily: Bool = false) {
     _plan = State(initialValue: plan)
@@ -90,7 +85,12 @@ private struct AcademyLesson: View {
         if intro {
           HStack {
             Lumi(mood: .curious).frame(width: 80, height: 80)
-            Text(daily ? L("Günlük çalışma · 5 dk") : first.topic.title).font(.title2.bold())
+            VStack(alignment: .leading, spacing: 5) {
+              if !daily, let chapter = first.topic.rule.chapter {
+                Text(verbatim: chapter.title(language)).font(.title2.bold()).accessibilityAddTraits(.isHeader)
+              }
+              Text(daily ? L("Günlük çalışma · 5 dk") : first.topic.title).font(.headline)
+            }
           }
           if daily {
             Text("Önce hataların ve zamanı gelen tekrarlar, sonra yeni konular.")
@@ -98,7 +98,7 @@ private struct AcademyLesson: View {
               Label(item.topic.title, systemImage: "circle.dotted")
             }
           } else {
-            GrammarOverview(rule: first.topic.rule).panel()
+            GrammarOverview(rule: first.topic.rule, showChapter: false).panel()
             VStack(alignment: .leading, spacing: 12) {
               XRay(showHint: false, rule: first.topic.rule, variant: 0)
               Button("Dinle", systemImage: "speaker.wave.2.fill") {

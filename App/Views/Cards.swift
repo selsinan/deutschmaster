@@ -274,7 +274,7 @@ struct CardEditor: View {
   }
   private var clean: String { Lexicon.clean(input) }
   private var lookupResult: CardLookup {
-    CardLookup(input, approved: approved, generated: generated, vocabulary: store.vocabulary,
+    CardLookup(input, approved: approved, generated: generated,
       sourceExample: example.isEmpty ? nil : example)
   }
   private var ready: Card? { lookupResult.ready }
@@ -568,7 +568,7 @@ struct CardEditor: View {
           if let existing = ready {
             guard existing.id == card.id else { return }
             approved =
-              CardLookup(source, approved: existing, generated: card, vocabulary: store.vocabulary)
+              CardLookup(source, approved: existing, generated: card)
               .ready
           }
           generated = card

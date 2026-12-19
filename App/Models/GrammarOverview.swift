@@ -61,7 +61,7 @@ extension GrammarRule {
     B1_REL|Hangi kişiden veya şeyden söz ettiğini virgülden sonra açıkla. Der ile kullanılan isim ikinci bölümde işi yapıyorsa tekrar der kullan ve fiili sona koy.|Add details after a comma to identify someone or something. If a der noun does the action in that part, use der again and put the verb last.|Erkläre nach dem Komma, wen oder was du meinst. Handelt ein männliches Nomen selbst, nimm der und stelle das Verb ans Ende.
     B1_TROTZ|Bir engele rağmen ne olduğunu anlatırken ikinci cümleye trotzdem ile başla. “Yine de” anlamına gelir ve hemen ardından fiil gelir.|Start a new sentence with trotzdem to say what happened anyway. Put the verb right after it.|Was passiert trotz eines Hindernisses? Beginne den zweiten Satz mit trotzdem. Gleich danach steht das Verb.
     B1_WUERDE|Bir isteğini yumuşak bir dille anlatırken ich würde gern kullan. Yapmak istediğin işin fiilini değiştirmeden sona koy.|Use ich würde gern to say politely what you would like to do. Put the action verb in its base form last.|Mit ich würde gern äußerst du höflich einen Wunsch. Die gewünschte Handlung steht in der Grundform am Ende.
-    B2_AB|Sonucu belirleyen şeyi von ile belirt. Abhängen ayrıldığı için düz cümlede ab sona gider. Von’dan sonra Dativ kullan.|Use von with the dative to name what determines the result. In a statement, abhängen splits and ab goes last.|Wovon hängt das Ergebnis ab? Nenne den entscheidenden Punkt mit von und Dativ. Ab steht am Ende.
+    B2_AB|“Neye bağlı?” sorusunu sor. Almancada abhängen fiili bu soruya von ile cevap verir. Von, ardından gelen ismi Dativ yapar. Bu yüzden der Preis, von dem Preis (vom Preis) olur. Düz cümlede hängt ikinci sıraya, ab en sona gelir. Yan cümlede birleşirler → weil es vom Preis abhängt.|Ask what the result depends on. Use abhängen with von and the dative. Der Preis becomes von dem Preis (vom Preis). In a statement, put hängt in second position and ab at the end. In a weil clause they join again → weil es vom Preis abhängt.|Wovon hängt etwas ab? Nach von steht der Dativ. Aus der Preis wird von dem Preis (vom Preis). Im Aussagesatz steht hängt an zweiter Stelle und ab am Ende. Im Nebensatz bleiben beide zusammen → weil es vom Preis abhängt.
     B2_IN|Neye para veya zaman ayırdığını investieren in ile anlat. Yatırımın hedefi in’den sonra Akkusativ biçiminde gelir.|Use investieren in to describe where you put money or time. The target after in takes the accusative.|Wofür setzt du Geld oder Zeit ein? Nach investieren in steht das Ziel im Akkusativ.
     B2_ADJ|Mit ile başlayan bir grupta önce artikeli değiştir. Dem veya der ile isim arasındaki sıfata -en ekle.|After mit, choose the dative article first. Add -en to the adjective between dem or der and the noun.|Wähle nach mit zuerst den Artikel im Dativ. Das Adjektiv zwischen dem oder der und dem Nomen bekommt -en.
     B2_GEN|Bir nedeni tek bir isimle anlatmak için wegen kullan. Resmî yazıda der ve das çoğunlukla des olur, isme de -s veya -es eklenir.|Use wegen to give a reason as a noun. In formal writing, der and das usually become des and the noun adds -s or -es.|Mit wegen nennst du einen Grund als Nomen. Im formellen Text werden der und das meist zu des. Das Nomen erhält oft -s oder -es.
@@ -97,4 +97,69 @@ extension GrammarRule {
     C2_KORRELAT|Bir şeyin özünü veya zorluğunu açıklarken darin ile devamında ne geleceğini haber ver. Virgülden sonra asıl açıklamayı yap.|Use darin to point forward to what something consists in. Give the actual explanation after the comma.|Darin kündigt an, worin etwas besteht. Nach dem Komma erklärst du den Inhalt genauer.
     C2_PASSIV|Geçmişte devam eden bir durumu anlatırken sein ile durum bildiren kelimeyi kullan, sona gewesen ekle. Burada önemli olan durumun sürmesidir.|To describe a lasting state in the perfect, use sein and a word describing the state. Finish with gewesen.|Für einen früheren Zustand im Perfekt nimm sein und das Wort für den Zustand. Am Ende steht gewesen.
     """
+}
+
+// Topic IDs remain the keys for review history. A heading can cover multiple levels.
+struct GrammarChapter: Identifiable {
+  let ids: [String]
+  let tr, en, de: String
+  var id: String { ids[0] }
+  func title(_ language: String) -> String {
+    language == "EN" ? en : language == "DE" ? de : tr
+  }
+
+  static let all: [Self] = headings.split(separator: "\n").compactMap { line in
+    let fields = line.components(separatedBy: "|")
+    guard fields.count == 4, !fields[0].isEmpty else { return nil }
+    return Self(ids: fields[0].components(separatedBy: " "), tr: fields[1], en: fields[2], de: fields[3])
+  }
+
+  private static let headings = """
+    A1_SEIN A1_BIST A1_HABEN A1_WOHNEN|Şimdiki zaman ve fiil çekimi|Present tense and verb forms|Präsens und Verbformen
+    A1_MEIN A1_UNG A1_EIN A1_KEIN|İsimler, artikeller ve olumsuzluk|Nouns, articles and negation|Nomen, Artikel und Verneinung
+    A1_WO A1_ODER|Soru sözcükleri ve seçenekler|Question words and alternatives|Fragewörter und Alternativen
+    A1_AUS A1_NACH A1_UHR|Yer, yön ve zaman edatları|Prepositions of place, direction and time|Lokale und temporale Präpositionen
+    A1_KANN A2_MUSS|Modal fiiller ve mastar|Modal verbs and the infinitive|Modalverben und Infinitiv
+    A1_TRENN|Ayrılabilen fiiller|Separable verbs|Trennbare Verben
+    A2_ACK A2_DAT|İsmin hâlleri · Akkusativ ve Dativ|Cases · accusative and dative|Kasus · Akkusativ und Dativ
+    A2_ORT A2_ZIEL|İki hâlli edatlar · konum ve yön|Two-way prepositions · location and direction|Wechselpräpositionen · Ort und Richtung
+    A2_ZU A2_GAST B1_AUSSTIEG|Dativ alan edatlar|Prepositions with the dative|Präpositionen mit Dativ
+    A2_MIT A2_VON A2_BEI A2_BEGINN B1_AN B1_LEIDEN B1_MUSEUM B1_SCHUTZ B1_FRAGEN B1_BESTANDEN B1_PFLICHT B2_AB B2_RECHNEN|Edatlı fiiller ve Dativ|Verbs with prepositions and the dative|Verben mit Präposition und Dativ
+    A2_ZWECK B1_UMSTIEG|Akkusativ ile amaç ve yön|Purpose and direction with the accusative|Zweck und Richtung mit Akkusativ
+    A2_FUER B1_AUF B1_PREP B1_BITTE B1_UM B1_UEBER B1_AERGER B1_ACHTEN B1_DANK B1_STELLE B1_GESPRAECH B1_KUEMMERN B1_AUSKUNFT B1_DENKEN B2_IN B2_ERSTATTUNG B2_HIERMIT B2_WARTEN B2_ENTSCHULDIGEN B2_PLAN|Edatlı fiiller ve Akkusativ|Verbs with prepositions and the accusative|Verben mit Präposition und Akkusativ
+    A2_LUST B1_VOR B1_TEAM|İsim ve sıfatlarla kullanılan edatlar|Prepositions with nouns and adjectives|Präpositionen bei Nomen und Adjektiven
+    A2_HAT A2_PERFEKT B2_MANGEL|Geçmiş zaman · Perfekt|Present perfect · haben and sein|Perfekt mit haben und sein
+    A2_KOMP|Sıfatlarda karşılaştırma|Comparative adjectives|Komparativ der Adjektive
+    A2_WENN|Koşul cümleleri|Conditional clauses|Konditionalsätze
+    B1_INTERESSE|Dönüşlü fiiller ve zamirler|Reflexive verbs and pronouns|Reflexive Verben und Pronomen
+    B1_WEIL B1_DASS|Yan cümleler · neden ve içerik|Subordinate clauses · reason and content|Nebensätze mit weil und dass
+    B1_OB B1_MITTEILEN B2_OB|Dolaylı sorular|Indirect questions|Indirekte Fragen
+    B1_ALS B1_SEIT B2_FRIST|Zaman ilişkileri|Time expressions|Zeitangaben
+    B1_ZU B1_DAMIT|Mastar grupları ve amaç cümleleri|Infinitive phrases and purpose clauses|Infinitivgruppen und Finalsätze
+    B1_REL C1_REL C1_BEZUG|İlgi cümleleri ve zamirleri|Relative clauses and pronouns|Relativsätze und Relativpronomen
+    B1_TROTZ B2_ZWAR B2_OBWOHL C1_KONZ|Karşıtlık bildiren bağlayıcılar|Connectors expressing contrast|Konnektoren für Gegensätze
+    B1_WUERDE B2_KII|Konjunktiv II · istek ve rica|Konjunktiv II · wishes and polite requests|Konjunktiv II · Wünsche und Bitten
+    B2_ADJ|Dativ ile sıfat çekimi|Adjective endings in the dative|Adjektivdeklination im Dativ
+    B2_GEN C2_KRAFT C2_UNGEACHTET|Genitiv alan edatlar|Prepositions with the genitive|Präpositionen mit Genitiv
+    B2_NOM|Fiillerin isimleşmesi|Turning verbs into nouns|Nominalisierung von Verben
+    B2_INDEM|Yöntem bildiren yan cümleler|Clauses describing how something is done|Modalsätze mit indem
+    B2_ANSICHT B2_DAFUER B2_DAGEGEN B2_FAZIT|Görüş bildirirken fiilin yeri|Verb position when stating opinions|Verbstellung bei der Meinungsäußerung
+    B2_REDE C1_REDE|Dolaylı anlatım · Konjunktiv I|Reported speech · Konjunktiv I|Indirekte Rede im Konjunktiv I
+    B2_PASSIV C1_GEWESEN|Edilgen çatı · eylem|Passive voice · actions|Vorgangspassiv
+    B2_ZUK C1_PART|Edilgen anlamlı mastar yapıları|Infinitive constructions with passive meaning|Passiversatz mit sein und zu
+    B2_HAETTE C2_IRREAL|Konjunktiv II · gerçekleşmemiş koşullar|Konjunktiv II · unreal past conditions|Konjunktiv II · irreale Bedingungen der Vergangenheit
+    C1_JE|Orantılı karşılaştırma|Proportional comparisons|Proportionalsätze
+    C1_OHNE C1_ANSTATT|Olumsuzluk ve alternatif bildiren yapılar|Expressing omission and alternatives|Nebensätze und Infinitivgruppen mit ohne und statt
+    C1_MODAL|Perfekt ile çift mastar|Double infinitives in the perfect tense|Ersatzinfinitiv im Perfekt
+    C2_KAUM|Ardışık olaylarda devrik yapı|Inversion in sequences of events|Inversion bei zeitlicher Abfolge
+    C2_VERGLEICH|Gerçek dışı karşılaştırmalar|Unreal comparisons|Irreale Vergleichssätze
+    C2_GESCHWEIGE C2_NICHT|Vurgu ve derecelendirme|Emphasis and gradation|Hervorhebung und Abstufung
+    C2_GEDENKEN|Genitiv nesnesi alan fiiller|Verbs with a genitive object|Verben mit Genitivobjekt
+    C2_KORRELAT|Yan cümleye işaret eden zarflar|Adverbs pointing to a following clause|Pronominaladverbien als Korrelate
+    C2_PASSIV|Edilgen çatı · geçmişteki durum|Passive voice · past states|Zustandspassiv in der Vergangenheit
+    """
+}
+
+extension GrammarRule {
+  var chapter: GrammarChapter? { GrammarChapter.all.first { $0.ids.contains(id) } }
 }

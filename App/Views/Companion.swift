@@ -255,6 +255,17 @@ struct ProfileView: View {
           Button("Giriş ve kayıt") { store.logout() }
         }
       }
+      Section {
+        Picker("Günlük kart sayısı", selection: $store.dailyLimit) {
+          ForEach(DailyCardLimit.allCases, id: \.self) { limit in
+            Text(verbatim: String(limit.rawValue)).tag(limit)
+          }
+        }.pickerStyle(.segmented)
+      } header: {
+        Text("Günlük kart sayısı")
+      } footer: {
+        Text("Bugünden itibaren geçerli. Yeterli kart yoksa mevcut kartlarla çalışırsın.")
+      }
       ExamDateSettings()
       Section(track.name) {
         Text(L("{0} doğru / {1} yanıt", store.book.hits, store.book.attempts))

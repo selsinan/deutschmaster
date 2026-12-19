@@ -6,7 +6,23 @@
 
 ### Launch and first use
 
-The iOS launch screen uses the existing LumiMark asset and an adaptive background. A new installation presents language selection before starting vocabulary and account restoration. Once the language is selected, a stable root hosts the loading task and Lumi progress. Speech synthesis initializes on first speech. In a Debug build, launching with `-MitKarteLaunchCheck` writes only the PID and visible screen category to `Library/Caches/MitKarteLaunchCheck.txt` after the screen is active. Compare the PID to the current launch to avoid treating stale files as success. The simulator reached both language selection and introduction. A signed Debug build reached the active dashboard on iPhone 14 with a matching PID. The earlier prolonged stall was not isolated to a single cause.
+The iOS launch screen uses the existing LumiMark asset and an adaptive background. A new installation presents language selection before starting account restoration. Once the language is selected, a stable root hosts the loading task and Lumi progress. Speech synthesis initializes on first speech. In a Debug build, launching with `-MitKarteLaunchCheck` writes only the PID and visible screen category to `Library/Caches/MitKarteLaunchCheck.txt` after the screen is active. Compare the PID to the current launch to avoid treating stale files as success. The simulator reached both language selection and introduction. A signed Debug build reached the active dashboard on iPhone 14 with a matching PID. The earlier prolonged stall was not isolated to a single cause.
+
+Today now uses a LazyVStack to defer offscreen sections. On the iPhone 17e simulator (Debug, B2 Beruf guest), median time from App.init to the first main queue callback after dashboard appearance fell from 847 to 624 ms. The portion after onAppear fell from 505 to 291 ms. Each build had one warm-up and three process relaunches in an isolated test app. This excludes OS startup and does not measure first pixels or establish the cause of the iPhone stall.
+
+On the final Debug build, three simulator launches reached the language screen with matching process IDs. From the return of simctl launch to the active-window marker, the first run after installation took 7.67 s and subsequent runs took 1.43 and 1.37 s. The debug probe now retries while the window activates. The slower first run remains open. No PDFs were found in the app bundle or simulator word-list cache.
+
+The final check passed 151 Swift tests, 15 Python tests and the unsigned simulator build. The optional macOS publisher fixture test passed before the temporary PDFs were removed and was skipped on the final run.
+
+### Daily pace
+
+Profile lets each owner choose 5 (default), 10 or 15 cards on this device. The setting applies across tracks when refreshed. Same-day changes preserve the existing prefix, tasks and lesson. Resume checkpoints include the original deck so additional cards can join an unfinished session. Completed tasks stay earned. The dashboard task counter still measures five skills. A limited pool can yield fewer cards.
+
+### Content quality and publisher cache retirement
+
+The app no longer downloads, imports or indexes publisher vocabulary tables. A background task removes only the ten known cache filenames and their JSON and version markers from Application Support/WordLists. Personal cards, review records, external files and PracticePapers remain in place. Old page labels are hidden from sentence previews. Fewer words are available for automatic lookup. Unknown words can still be added manually. The local macOS parser is retained for optional fixture tests.
+
+The 101 core cards each have two examples. New B1 entries for der Unfall and abnehmen include translations and inflections. The 115 level rules have 42 localized headings. Academy groups its 80 lessons by topic and keeps their original review IDs. ContentContractTests checks raw rows, localized chapter coverage, example lookup, cache cleanup and same-day card replacement. These checks do not certify every translation or license.
 
 ### Workplace German · A1–B2
 
@@ -74,9 +90,9 @@ Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one 
 - Language is selected once and editable in Profile. The daily checklist opens each skill, suggests the next incomplete step and counts submitted practice independently of scores. A daily speaking prompt accompanies reading, listening and writing. Cards use local examples and installed German translation packs on iOS 18+ when available.
 - **Onboarding & Trilingual UI:** First-launch language selector (`TR`, `EN`, `DE`), 6-step interactive card/grammar/speaking intro, guest mode, and CEFR `A1–C2` exam track selector (`~18.6k` lines of Swift across `App/`, `SpeechRuntime/`, `DailyWidget/`, and `Tests/`).
 - **Vocabulary & Spaced Repetition:**
-  - 97 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
-  - On-device PDF downloader & coordinate-aware parser for 10 official telc / VHS / Goethe DTZ word lists (`WordListFiles`).
-  - Typed, selected and scanned words require final spelling confirmation. Local lookups include expressions, imported glosses and matching offline example sentences. On supported devices Lumi fills missing data and estimates the word level. Unknown words can still be entered manually.
+  - 101 built-in lexicon entries + FSRS-5 4-step `RecallSession` + `Commute` hands-free audio drill.
+  - Offline word lists from the built-in catalogue, searchable by word and meaning.
+  - Typed, selected and scanned words require final spelling confirmation. Local lookups include expressions, built-in glosses and matching offline example sentences. On supported devices Lumi fills missing data and estimates the word level. Unknown words can still be entered manually.
   - Camera / photo `NotebookScanner` with Vision face/human rejection and mandatory spelling confirmation.
   - Searchable Phrasebook (`Kalıp cümleler`) and 58+ illustrated `Lumi` idioms & synonyms.
 - **Four Exam Skills & Daily Unlocks:**

@@ -5,16 +5,16 @@ import XCTest
 final class WordListTests: XCTestCase {
   func testCatalogue() {
     XCTAssertEqual(WordList.allCases.count, 10)
-    XCTAssertEqual(Set(WordList.allCases.map { $0.url.lastPathComponent }).count, 10)
+    XCTAssertEqual(Set(WordList.allCases.map { $0.cacheName }).count, 10)
     XCTAssertEqual(
-      WordList.a21.url.lastPathComponent, "Einfach_gut_A2.1_Wortschatzliste_Englisch.pdf")
+      WordList.a21.cacheName, "Einfach_gut_A2.1_Wortschatzliste_Englisch.pdf")
     XCTAssertEqual(
-      WordList.b1.url.lastPathComponent, "Einfach_gut_B1_Wortschatzliste_alphabetisch.pdf")
+      WordList.b1.cacheName, "Einfach_gut_B1_Wortschatzliste_alphabetisch.pdf")
     XCTAssertEqual(
-      WordList.b500.url.lastPathComponent, "Einfach_besser_500_Wortschatzliste_Tuerkisch.pdf")
+      WordList.b500.cacheName, "Einfach_besser_500_Wortschatzliste_Tuerkisch.pdf")
     XCTAssertEqual(WordList.b400.level, .B2)
-    XCTAssertEqual(WordList.dtz.url.host, "www.goethe.de")
-    XCTAssertEqual(WordList.vhs.url.host, "www.vhs-lernportal.de")
+    XCTAssertEqual(WordList.dtz.cacheName, "dtz_wortliste.pdf")
+    XCTAssertEqual(WordList.vhs.cacheName, "4007498-4014834-3-dvv_wortschatzlisten_b1.pdf")
   }
 
   func testPositionAndHeaderFiltering() {
@@ -149,7 +149,7 @@ final class ExpressionDeckTests: XCTestCase {
       defer { try? FileManager.default.removeItem(at: files.folder) }
       for source in WordList.allCases {
         let file = URL(fileURLWithPath: directory).appendingPathComponent(
-          source.url.lastPathComponent)
+          source.cacheName)
         try files.ingest(file, source: source)
         let entries = try XCTUnwrap(files.read().rows[source])
         XCTAssertGreaterThan(entries.count, 50, source.title)

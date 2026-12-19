@@ -1,6 +1,52 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Günlük kart sayısı": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Günlük kart sayısı"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily card count"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Karten pro Tag"
+          }
+        }
+      }
+    },
+    "Bugünden itibaren geçerli. Yeterli kart yoksa mevcut kartlarla çalışırsın.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünden itibaren geçerli. Yeterli kart yoksa mevcut kartlarla çalışırsın."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Applies from today. If fewer cards are available, you’ll study those cards."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gilt ab heute. Sind weniger Karten verfügbar, übst du mit diesen Karten."
+          }
+        }
+      }
+    },
     "İş yerinde Almanca": {
       "extractionState": "manual",
       "localizations": {
@@ -6211,25 +6257,25 @@
         }
       }
     },
-    "Günlük hedef   ·   {0} / 5": {
+    "Günlük görevler · {0} / 5": {
       "extractionState": "manual",
       "localizations": {
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Günlük hedef   ·   {0} / 5"
+            "value": "Günlük görevler · {0} / 5"
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Daily goal · {0} / 5"
+            "value": "Daily tasks · {0} / 5"
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tagesziel · {0} / 5"
+            "value": "Tagesaufgaben · {0} / 5"
           }
         }
       }

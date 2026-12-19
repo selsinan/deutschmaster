@@ -89,7 +89,7 @@ struct CardLookup {
     if copy.tr.isEmpty { copy.tr = match.tr }
     if copy.en.isEmpty { copy.en = match.en }
     if copy.de.isEmpty { copy.de = match.de }
-    if copy.example.isEmpty && !match.example.isEmpty && copy.usages.isEmpty { copy.example = match.example }
+    if copy.example.isEmpty && !match.example.isEmpty && (copy.sentences ?? []).isEmpty { copy.example = match.example }
     return copy
   }
 
@@ -143,11 +143,11 @@ struct CardLookup {
   }()
 
   static func firstExample(_ word: String) -> String? {
-    readingCard(word)?.example ?? examples[word.lowercased()]?.first?.de
+    Lexicon.canonical(word)?.example ?? readingCard(word)?.example ?? examples[word.lowercased()]?.first?.de
   }
 
   private static func supplement(_ card: Card, with generated: Card?) -> Card {
-    var result = card
+    var result = fillingBlanks(card)
     if let generated, generated.id == card.id {
       if result.en.isEmpty { result.en = generated.en }
       if result.de.isEmpty { result.de = generated.de }
