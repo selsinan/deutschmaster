@@ -4,6 +4,10 @@
 
 ## 1. What Exists Now
 
+### Launch and first use
+
+The iOS launch screen uses the existing LumiMark asset and an adaptive background. A new installation presents language selection before starting vocabulary and account restoration. Once the language is selected, a stable root hosts the loading task and Lumi progress. Speech synthesis initializes on first speech. In a Debug build, launching with `-MitKarteLaunchCheck` writes only the PID and visible screen category to `Library/Caches/MitKarteLaunchCheck.txt` after the screen is active. Compare the PID to the current launch to avoid treating stale files as success. The simulator reached both language selection and introduction. A signed Debug build reached the active dashboard on iPhone 14 with a matching PID. The earlier prolonged stall was not isolated to a single cause.
+
 ### Workplace German · A1–B2
 
 Grammar → German at work opens four original messages at each of A1, A2, B1 and B2. The 64 gaps use existing rule IDs and the same answer review and error notebook as the original 20 general texts. Topic labels are localized in Turkish, English and German. All exercises are bundled and work independently of editorial source files.

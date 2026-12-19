@@ -19,26 +19,28 @@ struct DeutschMaster: App {
   }
   var body: some Scene {
     WindowGroup {
-      Group {
-        if store.starting {
+      // Keep the startup task attached to a stable container across screen changes.
+      ZStack {
+        if !languageChosen {
+          LanguageStart().launchCheckpoint("language")
+        } else if store.starting {
           LumiStartup(completed: completed)
-        } else if !languageChosen {
-          LanguageStart()
         } else if !store.active {
-          Start()
+          Start().launchCheckpoint("intro")
         } else if let track = store.track {
-          MainTabs(track: track).id(track.key)
+          MainTabs(track: track).id(track.key).launchCheckpoint("dashboard")
         } else {
-          Selector()
+          Selector().launchCheckpoint("level")
         }
       }
       .modifier(Reactions())
-      .onChange(of: store.starting ? nil : snapshot, initial: true) { _, value in
+      .onChange(of: !languageChosen || store.starting ? nil : snapshot, initial: true) { _, value in
         guard let value else { return }
         if value.publish() { WidgetCenter.shared.reloadTimelines(ofKind: "MitKarteDailyArticle") }
       }
       .environment(\.locale, Locale(identifier: language.lowercased()))
-      .task {
+      .task(id: languageChosen) {
+        guard languageChosen else { return }
         var papers = URL.documentsDirectory.appendingPathComponent("PracticePapers")
         if FileManager.default.fileExists(atPath: papers.path) {
           var metadata = URLResourceValues()
@@ -50,6 +52,7 @@ struct DeutschMaster: App {
             if store.starting { completed = max(completed, step) }
           }
         }
+        guard !Task.isCancelled else { return }
         store.restoreLogin()
         weather.refresh()
       }
@@ -57,14 +60,14 @@ struct DeutschMaster: App {
         store.restoreLogin()
         Task { await store.receive(url) }
       }
-      .task(id: store.starting ? nil : language) {
-        guard !store.starting else { return }
+      .task(id: !languageChosen || store.starting ? nil : language) {
+        guard languageChosen, !store.starting else { return }
         await DictionaryIndex.update(language: language)
       }
       .environmentObject(store).environmentObject(weather)
       .onChange(of: phase) { _, next in
         if next != .active { store.flushDraft(); OfflineGermanSpeech.release() }
-        if next == .active {
+        if next == .active && languageChosen && !store.starting {
           store.refresh()
           store.scheduleCloud()
           weather.refresh()
@@ -409,5 +412,27 @@ struct Dashboard: View {
           }
         }
       }
+  }
+}
+
+private extension View {
+  // Opt-in smoke test for signed devices. Record only the visible route, never account data.
+  @ViewBuilder func launchCheckpoint(_ route: String) -> some View {
+    #if DEBUG
+    if ProcessInfo.processInfo.arguments.contains("-MitKarteLaunchCheck") {
+      self.task {
+        do { try await Task.sleep(for: .milliseconds(350)) } catch { return }
+        guard UIApplication.shared.applicationState == .active,
+          UIApplication.shared.connectedScenes.compactMap({ $0 as? UIWindowScene })
+            .contains(where: { $0.keyWindow?.isHidden == false }) else { return }
+        let url = URL.cachesDirectory.appendingPathComponent("MitKarteLaunchCheck.txt")
+        try? Data("\(ProcessInfo.processInfo.processIdentifier) \(route)".utf8).write(to: url, options: .atomic)
+      }
+    } else {
+      self
+    }
+    #else
+    self
+    #endif
   }
 }

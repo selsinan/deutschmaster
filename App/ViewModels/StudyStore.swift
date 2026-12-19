@@ -53,7 +53,7 @@ final class StudyStore: ObservableObject {
   var applying = false
   var readingExam = false
   var generation = UUID()
-  private let voice = AVSpeechSynthesizer()
+  private var voice: AVSpeechSynthesizer?
   var owner: String { person?.id.uuidString ?? "guest" }
   private var key: String { owner + "/" + (track?.key ?? "") }
   @Published var morningTurn: DailyChat?
@@ -165,7 +165,7 @@ final class StudyStore: ObservableObject {
     if let token = api.lease?.close() {
       Task { _ = try? await Cloud(token: token).call("auth/v1/logout?scope=local", "POST") }
     }
-    voice.stopSpeaking(at: .immediate)
+    voice?.stopSpeaking(at: .immediate)
     UserDefaults.standard.set(false, forKey: "resumeGuest")
     morningPace = nil
     morningTurn = nil
@@ -215,9 +215,9 @@ final class StudyStore: ObservableObject {
   func waitForSpeech() async {
     repeat {
       try? await Task.sleep(for: .milliseconds(150))
-    } while voice.isSpeaking && !Task.isCancelled
+    } while voice?.isSpeaking == true && !Task.isCancelled
   }
-  func stopSpeech() { voice.stopSpeaking(at: .immediate) }
+  func stopSpeech() { voice?.stopSpeaking(at: .immediate) }
   static var germanVoices: [AVSpeechSynthesisVoice] {
     AVSpeechSynthesisVoice.speechVoices().filter {
       $0.language == "de-DE" && !$0.voiceTraits.contains(.isNoveltyVoice)
@@ -251,7 +251,7 @@ final class StudyStore: ObservableObject {
       react(.sleepy, "Sessiz mod açık.")
       return
     }
-    voice.stopSpeaking(at: .immediate)
+    voice?.stopSpeaking(at: .immediate)
     let prose = SpeechText.prose(text)
     guard !prose.isEmpty else { return }
     Self.preparePlaybackSession()
@@ -265,7 +265,8 @@ final class StudyStore: ObservableObject {
     speech.voice = Self.preferredVoice(choices, language: language)
     let rate = language == "de-DE" ? Self.germanRate : AVSpeechUtteranceDefaultSpeechRate
     speech.rate = rate * (slow ? 0.82 : 1)
-    voice.speak(speech)
+    if voice == nil { voice = AVSpeechSynthesizer() }
+    voice?.speak(speech)
   }
   func react(_ mood: Mood, _ text: String) {
     banner = Reaction(mood: mood, text: L(text))

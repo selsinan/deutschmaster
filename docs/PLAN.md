@@ -4,6 +4,7 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Present first-run language selection ahead of vocabulary loading, defer speech initialization and verify startup beyond process creation.
 - [x] Build 16 original workplace cloze texts with 64 level-checked items and tr/en/de topic labels across A1–B2.
 - [x] Add two original full DTB B2 Beruf exams with timed sections, one-play listening, local resume, independent scoring and paired speaking prompts.
 - [ ] Run both papers with a German instructor and a pair of B2 learners to calibrate difficulty, device speech timing and writing rubrics.
