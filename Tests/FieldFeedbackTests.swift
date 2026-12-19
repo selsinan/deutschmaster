@@ -97,3 +97,41 @@ final class FieldFeedbackTests: XCTestCase {
       "ich habe")
   }
 }
+
+extension FieldFeedbackTests {
+  func testMissionChecks() throws {
+    for mission in Mission.all {
+      for (turn, model) in mission.models.enumerated() {
+        XCTAssertNil(mission.issue(model, turn: turn), model)
+        XCTAssertNotNil(mission.issue("Kglglgl", turn: turn))
+        XCTAssertNotNil(mission.issue("Ich spiele Fußball.", turn: turn))
+      }
+    }
+    let plan = try XCTUnwrap(Mission.all.first { $0.title == "Gemeinsam etwas planen" })
+    for answer in ["Um drei Uhr.", "15:30", "Morgen um 17 Uhr.", "Wie wäre es um halb vier?"] {
+      XCTAssertNil(plan.issue(answer, turn: 2), answer)
+    }
+    for answer in ["Wir trifft uns um drei Uhr", "Um 25:89", "Ein Buch.", "Wann treffen wir uns?"] {
+      XCTAssertNotNil(plan.issue(answer, turn: 2), answer)
+    }
+  }
+
+  func testSummariesAndPluralLookups() throws {
+    for topic in AcademyTopic.all {
+      for lang in ["TR", "EN", "DE"] {
+        let summary = topic.rule.overview(lang)
+        XCTAssertFalse(summary.isEmpty)
+        XCTAssertNotEqual(summary, topic.rule.explanation(lang), topic.id)
+      }
+    }
+    for term in ["Keks", "Kekse", "die Kekse", "Keksen"] {
+      let card = try XCTUnwrap(CardLookup(term).ready)
+      XCTAssertEqual(card.word, "der Keks")
+      XCTAssertTrue(card.example.contains("Kekse"))
+      XCTAssertTrue(card.tr.contains("kurabiye"))
+    }
+    let entry = WordEntry(word: "die Aubergine", forms: "Auberginen", gloss: "patlıcan", page: 1)
+    let collection = WordCollection([.a22: [entry]])
+    XCTAssertEqual(collection.lookup("Auberginen")?.word, entry.word)
+  }
+}

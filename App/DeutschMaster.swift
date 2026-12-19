@@ -5,6 +5,7 @@ import WidgetKit
 struct DeutschMaster: App {
   @AppStorage("translation") private var language = "TR"
   @AppStorage("languageChosen") private var languageChosen = false
+  @State private var completed = 0
   @StateObject private var weather = LocalWeather()
   @StateObject private var store = StudyStore()
   @Environment(\.scenePhase) private var phase
@@ -20,7 +21,7 @@ struct DeutschMaster: App {
     WindowGroup {
       Group {
         if store.starting {
-          ProgressView()
+          LumiStartup(completed: completed)
         } else if !languageChosen {
           LanguageStart()
         } else if !store.active {
@@ -32,7 +33,8 @@ struct DeutschMaster: App {
         }
       }
       .modifier(Reactions())
-      .onChange(of: snapshot, initial: true) { _, value in
+      .onChange(of: store.starting ? nil : snapshot, initial: true) { _, value in
+        guard let value else { return }
         if value.publish() { WidgetCenter.shared.reloadTimelines(ofKind: "MitKarteDailyArticle") }
       }
       .environment(\.locale, Locale(identifier: language.lowercased()))
@@ -43,7 +45,11 @@ struct DeutschMaster: App {
           metadata.isExcludedFromBackup = true
           try? papers.setResourceValues(metadata)
         }
-        await store.loadVocabulary()
+        await store.loadVocabulary { step in
+          Task { @MainActor in
+            if store.starting { completed = max(completed, step) }
+          }
+        }
         store.restoreLogin()
         weather.refresh()
       }
@@ -51,7 +57,10 @@ struct DeutschMaster: App {
         store.restoreLogin()
         Task { await store.receive(url) }
       }
-      .task(id: language) { await DictionaryIndex.update(language: language) }
+      .task(id: store.starting ? nil : language) {
+        guard !store.starting else { return }
+        await DictionaryIndex.update(language: language)
+      }
       .environmentObject(store).environmentObject(weather)
       .onChange(of: phase) { _, next in
         if next != .active { store.flushDraft(); OfflineGermanSpeech.release() }
@@ -266,6 +275,7 @@ struct Dashboard: View {
 
   var body: some View {
     Page {
+      Morning(track: track)
       let lessons = Lesson.course(track)
       let current = lessons.indices.contains(store.book.lessonIndex) ? store.book.lessonIndex : 0
       VStack(alignment: .leading, spacing: 14) {
@@ -297,7 +307,6 @@ struct Dashboard: View {
             ], startPoint: .topLeading, endPoint: .bottomTrailing),
           in: RoundedRectangle(cornerRadius: 26))
       LumiPlan(track: track)
-      Morning(track: track)
       CountdownBanner(track: track)
       if goal == "life",
         let first = Mission.all.dropLast().first(where: { store.book.stamps?[$0.id] == nil })
@@ -386,9 +395,10 @@ struct Dashboard: View {
         Divider()
         ReviewHistory()
       }.panel()
-    }.navigationTitle("MitKarte").navigationDestination(item: $selectedGoal) { key in
-      destination(key)
-    }
+    }.navigationTitle("MitKarte").navigationBarTitleDisplayMode(.inline)
+      .navigationDestination(item: $selectedGoal) { key in
+        destination(key)
+      }
       .toolbar {
         ToolbarItem(placement: .topBarLeading) { QuietButton() }
         ToolbarItem(placement: .topBarTrailing) {

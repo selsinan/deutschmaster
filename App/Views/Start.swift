@@ -9,7 +9,7 @@ struct Start: View {
   private let words = ["die Karte", "das Brötchen", "bezahlen"]
   var body: some View {
     if finished && UserDefaults.standard.bool(forKey: "resumeGuest") {
-      ProgressView().onAppear { store.enter() }
+      LumiStartup(completed: WordList.allCases.count + 1).onAppear { store.enter() }
     } else if login || finished || store.recoveryLink != nil {
       AccountView()
     } else {

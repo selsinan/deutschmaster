@@ -22,10 +22,11 @@ struct WordListFiles {
     #endif
   }
 
-  func read() -> WordCollection {
+  func read(progress: @Sendable (Int) -> Void = { _ in }) -> WordCollection {
     excludeFromBackup()
     var lists = [WordList: [WordEntry]]()
-    for source in WordList.allCases {
+    for (index, source) in WordList.allCases.enumerated() {
+      defer { progress(index + 1) }
       #if canImport(PDFKit)
         // Rebuild translated tables too. PDF text runs can interleave the two columns.
         if (source == .a1 || source == .b1 || source.language != "DE"),
@@ -46,7 +47,9 @@ struct WordListFiles {
       let valid = entries.filter { WordTable.isHeadword($0.word) }
       if !valid.isEmpty { lists[source] = valid }
     }
-    return WordCollection(lists)
+    let collection = WordCollection(lists)
+    progress(WordList.allCases.count + 1)
+    return collection
   }
 
   func save(_ entries: [WordEntry], source: WordList) throws {

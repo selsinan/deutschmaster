@@ -21,6 +21,9 @@ struct CardLookup {
   }()
 
   private static let readingWords: [String: Card] = [
+    "keks": Card(word: "der Keks", tr: "kurabiye, bisküvi", en: "cookie, biscuit",
+      de: "ein kleines süßes Gebäck", example: "Ich bringe ein paar Kekse mit.",
+      forms: "des Kekses · die Kekse", assignedLevel: .A1),
     "übung": Card(word: "die Übung", tr: "alıştırma, uygulama", en: "exercise, practice",
       de: "eine Aufgabe zum Üben", example: "Für die praktische Übung müssen Sie aber persönlich da sein.",
       forms: "der Übung · die Übungen", assignedLevel: .A1),
@@ -64,6 +67,7 @@ struct CardLookup {
   ]
 
   private static let aliases = [
+    "kekse": "keks", "die kekse": "keks", "keksen": "keks", "kekses": "keks",
     "übungen": "übung", "die übungen": "übung", "wirke": "wirken", "wirkst": "wirken",
     "wirkt": "wirken", "wirkte": "wirken", "gewirkt": "wirken", "verspäteten": "verspätet",
     "verspätete": "verspätet", "prüft": "prüfen", "geprüft": "prüfen", "teilgenommen": "teilnehmen"

@@ -98,8 +98,9 @@ private struct AcademyLesson: View {
               Label(item.topic.title, systemImage: "circle.dotted")
             }
           } else {
+            GrammarOverview(rule: first.topic.rule).panel()
             VStack(alignment: .leading, spacing: 12) {
-              XRay(rule: first.topic.rule, variant: 0)
+              XRay(showHint: false, rule: first.topic.rule, variant: 0)
               Button("Dinle", systemImage: "speaker.wave.2.fill") {
                 store.say(first.topic.exercises[0].sentence)
               }

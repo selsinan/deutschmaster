@@ -4,6 +4,20 @@
 
 ## 1. What Exists Now
 
+### Grammar and dialogue follow-up · 2026-12-19
+
+All 140 Swift tests passed with the ten publisher PDFs, including the 39 mission model answers and invalid input cases. All six Python tests and the unsigned simulator build passed in `bash Scripts/check_ios.sh`. Signed simulator and device builds succeeded. The updated app launched on the iPhone 13 mini. The final stamp flow still needs an end-to-end tap test.
+
+- Each of the 80 Academy topics has a short introductory overview in Turkish, English and German before its first example. Other rule cards use their existing explanation as the overview.
+- Kekse and related forms resolve to der Keks with a sentence. Imported complete plural nouns are indexed after exact headwords.
+- All 39 turns in the 13 missions now check the current goal, basic plausibility and selected grammar patterns before recording an answer. Unrecognized replies remain editable. This offline heuristic can miss valid alternatives and cannot check all German syntax. The final action closes the keyboard and supplies the weather object when rendering Lumi on the stamp.
+- The five preparation terms and three model answers per mission remain static. The daily shelves and phrase library have separate publication schedules.
+
+### Lumi startup · 2026-12-19
+
+- The opening screen places Lumi above the MitKarte name and a progress bar. Localized status text follows list checks, card preparation and session restoration. Missing lists count as checked. The bar measures completed steps rather than elapsed time.
+- The guest resume path uses the same screen. The app adds no minimum display time, respects Reduce Motion and defers widget publication and Spotlight indexing until startup finishes.
+
 ### iPhone feedback · 2026-12-19
 
 Verification on Xcode 27.3 passed all 138 Swift tests with the ten original word-list PDFs supplied via `MITKARTE_PDFS`, all six Python tests and the unsigned simulator build in `bash Scripts/check_ios.sh`. Both signed builds succeeded. The iPhone 17e simulator reached language selection. The iPhone 13 mini accepted the signed in-place update. After unlocking, the app launched and the app and widget processes were running. The installed personal deck and live sharing remain outside the automated checks.
@@ -19,7 +33,7 @@ Verification on Xcode 27.3 passed all 138 Swift tests with the ten original word
 
 Xcode 27.3 passed `bash Scripts/check_ios.sh` with 132 passing Swift tests, one skipped publisher-PDF integration test and six passing Python tests. The signed Debug build launched on iPhone 13 mini. Both processes ran and the app and widget signatures have separate private groups and one matching daily-card group. The signed iPhone 17e simulator build reached language selection twice without the unsigned build’s Keychain warning. The policy, progress and account privacy SQL suites passed in disposable PostgreSQL databases.
 
-- Today opens with the goal and next action. Lumi prioritizes missed words and due rules, then recommends active recall below 75% lifetime card accuracy or the next incomplete skill. A visible future exam date adds a rolling seven-day plan with mock exams, unfinished skills and light recall on the last two days.
+- Today opens with the Lumi morning card directly below the compact navigation title, followed by the goal and next action. Lumi prioritizes missed words and due rules, then recommends active recall below 75% lifetime card accuracy or the next incomplete skill. A visible future exam date adds a rolling seven-day plan with mock exams, unfinished skills and light recall on the last two days.
 - The library filters by article, level and known word type. Favorites use the optional account sync. Personal card notes live in protected, backup-excluded files per owner, keyed by track and word. They never enter cards, the widget or the sync archive.
 - Each of the 250 synonym pairs has two German usage examples and a contrast note. Incorrect cloze answers open the corrected sentence and rule. Missed card drills requeue mistakes until answered correctly or the learner leaves.
 - The 7/30-day chart counts distinct answered cards per local day from the start of tracking. Existing period totals still use latest timestamps. Same-day recall resumes the queue and step, and exercise shelves remember the selected item within the same scenario. Audio, unfinished input and exam playback are not replayed.

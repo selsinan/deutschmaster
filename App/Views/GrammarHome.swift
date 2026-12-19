@@ -1,6 +1,18 @@
 import SwiftUI
 
+struct GrammarOverview: View {
+  let rule: GrammarRule
+  @AppStorage("translation") private var language = "TR"
+  var body: some View {
+    VStack(alignment: .leading, spacing: 8) {
+      Label("Konu özeti", systemImage: "book.closed").font(.subheadline.bold()).foregroundStyle(.indigo)
+      Text(verbatim: rule.overview(language)).fixedSize(horizontal: false, vertical: true)
+    }.frame(maxWidth: .infinity, alignment: .leading)
+  }
+}
+
 struct XRay: View {
+  var showHint = true
   let rule: GrammarRule
   let variant: Int
   var input: String? = nil
@@ -26,7 +38,7 @@ struct XRay: View {
         Text(verbatim: rule.plainExample(language)).foregroundStyle(.secondary)
         Text(verbatim: rule.patternExample).font(.subheadline.bold()).foregroundStyle(.indigo)
       }
-      Text(rule.explanation(language)).font(.callout)
+      if showHint { Text(rule.explanation(language)).font(.callout) }
     }
   }
 }
@@ -77,7 +89,8 @@ struct GrammarHome: View {
               Label(rule.sentence(0), systemImage: "play.circle.fill")
             }.buttonStyle(.borderless)
             DisclosureGroup("Kural") {
-              XRay(rule: rule, variant: 0)
+              GrammarOverview(rule: rule)
+              XRay(showHint: false, rule: rule, variant: 0)
             }.font(.subheadline)
           }.padding(.vertical, 4)
         }
@@ -229,10 +242,9 @@ struct LevelRuleCards: View {
       ForEach(GrammarRule.cards(for: level)) { rule in
         VStack(alignment: .leading, spacing: 12) {
           Text(verbatim: rule.focus).font(.title3.bold()).foregroundStyle(.indigo)
-          Text(verbatim: rule.plainExample(language)).foregroundStyle(.secondary)
-          Text(verbatim: rule.patternExample).font(.subheadline.bold()).foregroundStyle(.indigo)
-          Text(rule.explanation(language))
-          ForEach(Array(rule.examplePrompts.prefix(2)), id: \.self) { prompt in
+          GrammarOverview(rule: rule)
+          XRay(showHint: false, rule: rule, variant: 0)
+          ForEach(Array(rule.examplePrompts.dropFirst().prefix(1)), id: \.self) { prompt in
             sample(prompt, rule)
           }
           if rule.examplePrompts.count > 2 {

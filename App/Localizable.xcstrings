@@ -1,6 +1,213 @@
 {
   "sourceLanguage": "tr",
   "strings": {
+    "Bu adımı değerlendiremedim.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adımı değerlendiremedim."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t check this step."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich konnte diesen Schritt nicht prüfen."
+          }
+        }
+      }
+    },
+    "Yanıtını anlayamadım. Kısa bir Almanca yanıt yaz.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanıtını anlayamadım. Kısa bir Almanca yanıt yaz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I couldn’t understand your answer. Write a short reply in German."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich konnte deine Antwort nicht verstehen. Antworte kurz auf Deutsch."
+          }
+        }
+      }
+    },
+    "Dil bilgisi · {0} → {1}": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dil bilgisi · {0} → {1}"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grammar · {0} → {1}"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grammatik · {0} → {1}"
+          }
+        }
+      }
+    },
+    "Buluşma saati eksik. Örneğin “Um drei Uhr.” yazabilirsin.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buluşma saati eksik. Örneğin “Um drei Uhr.” yazabilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Include a meeting time, for example “Um drei Uhr.”"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nenne eine Uhrzeit für das Treffen, zum Beispiel „Um drei Uhr.“"
+          }
+        }
+      }
+    },
+    "Bu adımın konusunu bulamadım. Hedefin “{0}”. Örneğe göz atıp tekrar dene.": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu adımın konusunu bulamadım. Hedefin “{0}”. Örneğe göz atıp tekrar dene."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I didn’t recognize the topic. Your goal is “{0}”. Check the example and try again."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ich habe das Thema nicht erkannt. Dein Ziel ist „{0}“. Schau dir das Beispiel an und versuche es noch einmal."
+          }
+        }
+      }
+    },
+    "Yanıtla ve bitir": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yanıtla ve bitir"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Answer and finish"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Antworten und abschließen"
+          }
+        }
+      }
+    },
+    "Kelime listeleri kontrol ediliyor…": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelime listeleri kontrol ediliyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Checking word lists…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wortlisten werden geprüft …"
+          }
+        }
+      }
+    },
+    "Kartların hazırlanıyor…": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartların hazırlanıyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preparing your cards…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Karten werden vorbereitet …"
+          }
+        }
+      }
+    },
+    "Çalışman açılıyor…": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çalışman açılıyor…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opening your study session…"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deine Lerneinheit wird geöffnet …"
+          }
+        }
+      }
+    },
     "Sıradaki konu": {
       "extractionState": "manual",
       "localizations": {

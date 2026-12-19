@@ -4,6 +4,11 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Show short three-language introductions before Academy examples and resolve explicit noun plurals including Kekse.
+- [x] Validate mission replies before advancing or issuing a stamp. Check the last turn with short time expressions and invalid input.
+- [ ] Review false positives and additional valid German alternatives in free-form mission replies on iPhone.
+- [x] Put the Lumi morning check-in first in Today, above the daily goal and study recommendations.
+- [x] Replace the opening spinner with Lumi and progress based on local vocabulary preparation. Reuse it for guest resume.
 - [x] Fix translated PDF column alignment and filter the meaning game in all three languages. Cover the reported fragments and correctly paired translations with regression tests.
 - [x] Add localized example meanings, German transformations, ordered Academy units and the remaining C1/C2 lessons.
 - [x] Separate friends and card sharing from exams, add local writing feedback and offer all-section practice for each supported track.

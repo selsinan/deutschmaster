@@ -3,6 +3,9 @@ import SwiftUI
 struct MissionView: View {
   let mission: Mission
   @EnvironmentObject private var store: StudyStore
+  @EnvironmentObject private var weather: LocalWeather
+  @State private var issue: String?
+  @FocusState private var composing: Bool
   @State private var turn = -1
   @State private var answers: [String] = []
   @State private var questions: [String] = []
@@ -58,9 +61,15 @@ struct MissionView: View {
           Button("Tekrar dinle") { store.say(questions[turn]) }
           TextField("Almanca yaz veya klavyeden dikte et", text: $typed, axis: .vertical)
             .autocorrectionDisabled().textFieldStyle(.roundedBorder)
+            .focused($composing)
             .onTapGesture { store.stopSpeech() }
+            .onChange(of: typed) { _, _ in issue = nil }
+          if let issue {
+            Label(issue, systemImage: "exclamationmark.circle").foregroundStyle(.orange)
+              .fixedSize(horizontal: false, vertical: true)
+          }
           DisclosureGroup("Örnek gör") { StudyText(text: mission.models[turn]) }
-          Button("Yanıtla") { send() }.primaryAction().disabled(
+          Button(turn == mission.goals.count - 1 ? L("Yanıtla ve bitir") : L("Yanıtla")) { send() }.primaryAction().disabled(
             typed.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
       } else {
@@ -99,7 +108,13 @@ struct MissionView: View {
   func send() {
     guard !busy, questions.indices.contains(turn), !typed.isEmpty else { return }
     store.stopSpeech()
-    let last = typed
+    let last = typed.trimmingCharacters(in: .whitespacesAndNewlines)
+    composing = false
+    if let problem = mission.issue(last, turn: turn) {
+      issue = problem
+      return
+    }
+    issue = nil
     answers.append(last)
     typed = ""
     turn += 1
@@ -114,7 +129,7 @@ struct MissionView: View {
       store.book = book
       let view = Stamp(title: topicTitle(mission.title)).frame(width: 320, height: 540).background(
         Color(uiColor: .systemBackground))
-      let renderer = ImageRenderer(content: view)
+      let renderer = ImageRenderer(content: view.environmentObject(weather))
       renderer.scale = 3
       if let bitmap = renderer.uiImage { image = Image(uiImage: bitmap) }
       finished = true

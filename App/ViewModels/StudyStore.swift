@@ -77,8 +77,8 @@ final class StudyStore: ObservableObject {
     }
   }
   @Published var vocabulary = WordCollection()
-  func loadVocabulary() async {
-    vocabulary = await Task.detached { WordListFiles.shared.read() }.value
+  func loadVocabulary(progress: @escaping @Sendable (Int) -> Void = { _ in }) async {
+    vocabulary = await Task.detached { WordListFiles.shared.read(progress: progress) }.value
   }
   var cards: [Card] {
     guard let track else { return [] }

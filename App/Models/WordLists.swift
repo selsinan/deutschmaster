@@ -92,6 +92,15 @@ struct WordCollection {
       let bare = card.bare.lowercased()
       if index[bare] == nil { index[bare] = card }
     }
+    // Only index full plural forms after exact headwords have been indexed.
+    for id in order {
+      guard let card = index[id], card.article != nil else { continue }
+      let form = card.plural ?? card.forms
+      let plural = form.hasPrefix("die ") ? String(form.dropFirst(4)) : form
+      guard plural.first?.isUppercase == true, plural.allSatisfy(\.isLetter) else { continue }
+      let key = plural.lowercased()
+      for alias in [key, "die " + key] where index[alias] == nil { index[alias] = card }
+    }
   }
 
   func lookup(_ input: String) -> Card? { index[Lexicon.clean(input).lowercased()] }

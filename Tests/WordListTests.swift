@@ -79,7 +79,12 @@ final class WordListTests: XCTestCase {
     try files.save(rows, source: .b1)
     try files.save(rows, source: .b1)
     XCTAssertThrowsError(try files.save([], source: .b1))
-    let snapshot = files.read()
+    let stages = (1...(WordList.allCases.count + 1)).map { expectation(description: "Step \($0)") }
+    let snapshot = files.read { step in
+      guard stages.indices.contains(step - 1) else { return XCTFail("Invalid step") }
+      stages[step - 1].fulfill()
+    }
+    wait(for: stages, timeout: 1, enforceOrder: true)
     XCTAssertEqual(snapshot.rows[.b1], rows)
     XCTAssertEqual(snapshot.lookup(existing.word)?.usages.count, existing.usages.count)
   }
