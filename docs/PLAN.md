@@ -4,6 +4,10 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 
 ---
 
+- [x] Document the [content engine proposal](CONTENT_ENGINE.md), including source boundaries, review and delivery.
+- [ ] Pilot local extraction against 30 labeled rows from an editorial PDF, a scanned page and an image. Check duplicate runs and source locations.
+- [ ] Trial a reviewed seven-day bundle of 14 dialogue examples for “Gemeinsam etwas planen” before rolling out other sections. Verify offline use and progress preservation.
+
 - [x] Show short three-language introductions before Academy examples and resolve explicit noun plurals including Kekse.
 - [x] Validate mission replies before advancing or issuing a stamp. Check the last turn with short time expressions and invalid input.
 - [ ] Review false positives and additional valid German alternatives in free-form mission replies on iPhone.

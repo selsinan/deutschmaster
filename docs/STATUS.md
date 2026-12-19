@@ -4,6 +4,10 @@
 
 ## 1. What Exists Now
 
+### Content engine proposal
+
+[Content engine design](CONTENT_ENGINE.md) covers editorial PDF and image extraction, review, stable IDs, offline delivery and rollback. This is a design document. No ingest service, remote catalog or new daily publication schedule is active.
+
 ### Grammar and dialogue follow-up · 2026-12-19
 
 All 140 Swift tests passed with the ten publisher PDFs, including the 39 mission model answers and invalid input cases. All six Python tests and the unsigned simulator build passed in `bash Scripts/check_ios.sh`. Signed simulator and device builds succeeded. The updated app launched on the iPhone 13 mini. The final stamp flow still needs an end-to-end tap test.
