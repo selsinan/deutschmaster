@@ -334,13 +334,14 @@ struct ProfileView: View {
       }
       ReviewBackupSection(track: track)
       Section("Destek") {
-        Text("Test sürümü ücretsizdir. Otomatik ödeme yoktur.")
+        NavigationLink {
+          PrivacyPolicyView()
+        } label: {
+          Label("Gizlilik politikası", systemImage: "hand.raised")
+        }
         if let mail = Support.mail(language: language) { Link("Bize ulaşın", destination: mail) }
         if let url = URL(string: "https://www.instagram.com/mitkartebitte_deutsch/") {
           Link("@mitkartebitte_deutsch", destination: url)
-        }
-        if let url = URL(string: "https://apps.apple.com/account/subscriptions") {
-          Link("Apple aboneliklerini yönet", destination: url)
         }
       }
       if store.person != nil {

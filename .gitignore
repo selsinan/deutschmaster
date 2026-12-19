@@ -6,6 +6,14 @@ xcuserdata/
 *.xcodeproj/xcshareddata/
 .DS_Store
 Local.xcconfig
+*.xcarchive/
+*.ipa
+*.p8
+*.p12
+*.mobileprovision
+*.xcdistributionlogs/
+*.dSYM/
+*.dSYM.zip
 
 __pycache__/
 

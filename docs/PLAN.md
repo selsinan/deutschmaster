@@ -99,7 +99,11 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [ ] Verify recovery email delivery and the return to MitKarte with a disposable account. Monitor monthly egress and database size during the pilot.
 - [ ] Define review and deletion procedures for reports.
 - [x] Declare optional account and progress data in the privacy manifest.
-- [ ] Verify bundled SDK privacy requirements and run Organizer validation before release.
+- [x] Add an offline privacy policy, publish trilingual support and privacy pages, and prepare localised TestFlight and App Store copy.
+- [x] Archive 1.0 (3), export an Apple Distribution IPA and verify signatures, profiles, dSYM UUIDs and localizations.
+- [x] Create the MitKarte app record and upload 1.0 (3) for TestFlight using Xcode Organizer.
+- [ ] Complete external beta review, verify the capped TestFlight link and test installation from TestFlight.
+- [ ] Confirm the App Store privacy answers, age rating, content rights, review access and availability before a separately authorised public submission.
 - [x] Share only the UI language and built-in noun ID with the widget via a dedicated Keychain group.
 - [ ] Check the Home Screen widget after language, track, day and account changes on a signed device.
 

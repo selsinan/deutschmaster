@@ -1,8 +1,18 @@
 # Project Status & Known Gaps (`docs/STATUS.md`)
 
-*Last updated: 2026-12-19 · Version: `0.2.0` (Build `2`) · Active branch: `codex/ios-test`*
+*Last updated: 2026-12-19 · Version: `1.0` (Build `3`) · Active branch: `codex/ios-test`*
 
 ## 1. What Exists Now
+
+### TestFlight preparation
+
+The app and widget share version 1.0 (3). The sign-in and Profile screens link to an offline privacy policy in Turkish, English and German. Profile no longer shows an unrelated subscription link or beta pricing copy. The policy includes the third-party speech notices. The privacy manifest now includes game data. The export declaration reflects the current use of Apple system cryptography.
+
+The [support](https://selsinan.github.io/mitkarte-support/) and [privacy](https://selsinan.github.io/mitkarte-support/privacy.html) pages are live in a separate repository. HTTPS checks matched all six localized pages and their stylesheet. Localized store descriptions, TestFlight instructions and review notes are prepared separately from the source repository.
+
+The release check passed 164 Swift and 15 Python tests, with the optional publisher-PDF fixture skipped. The unsigned simulator build, signed Release archive and Apple Distribution export succeeded. `Scripts/check_release.py` verified the app and widget profiles and matched the app, widget and Whisper dSYMs.
+
+Xcode Organizer created the Turkish-primary MitKarte record in App Store Connect and confirmed upload of 1.0 (3). Apple processing, Beta App Review, the 20-person external group invitation and public store review are separate stages. The owner will supply private review contact and test account details directly in App Store Connect.
 
 ### Navigation and friend games
 
@@ -168,7 +178,7 @@ python3 Scripts/import_telc.py ~/Downloads/b2-modelltest-bsk.pdf --audio-from ~/
 ## 3. Known Gaps, Bugs & Technical Debt
 
 ### App Store & Platform Compliance Gaps
-- The privacy manifest declares email, user ID, content and app interactions. Verify the archive, third-party SDK requirements and App Store Connect declarations before release.
+- Confirm App Store Connect privacy answers against account, game, learning and optional network features. Verify age rating, third-party content rights, review access, regional availability and legal contact details before public submission.
 - Verify widget refresh and display on a signed device. Check memory use on repeated audio turns, interruptions and permission denial.
 
 ### Backend & Testing Gaps

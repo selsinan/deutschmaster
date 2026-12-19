@@ -4,7 +4,7 @@
 
 - **Branches:**
   - `main` — Stable baseline branch.
-  - `codex/ios-test` — Active `0.2.0` iOS testing and feature integration branch.
+  - `codex/ios-test` — Active iOS testing and feature integration branch.
 - **Git Hygiene Rules:**
   - Never commit `Local.xcconfig`, `xcuserdata/`, `DerivedData/`, `.build/`, or copyrighted exam PDFs/MP3s.
   - Xcode `16+` uses `PBXFileSystemSynchronizedRootGroup` for `App/` and `DailyWidget/` (new Swift files inside `App/` automatically join the app target), **except** `DailyWidget` explicitly compiles shared model files (`App/Models/Study.swift`, `App/Models/Content.swift`, `App/Models/Review.swift`). If you split types out of those three files and `DailyWidget` needs them, update `DeutschMaster.xcodeproj/project.pbxproj`.
@@ -85,6 +85,20 @@ Cloud sync downloads a full snapshot on each sync attempt. At 50 kB per download
 3. In Xcode: select **Any iOS Device (arm64)** → **Product → Archive** → **Organizer → Validate App** → **Distribute App → App Store Connect → Upload**.
 4. Configure custom SMTP and rate limits in Supabase before external beta/production traffic (Supabase's default mailer only delivers to project team members).
 5. Ensure Redirect URL `mitkarte://auth/callback` is registered in *Supabase → Authentication → URL Configuration*.
+
+### Release checks
+
+Archive with the Release configuration for generic iOS. Use an App Store Connect **export** with automatic signing and `manageAppVersionAndBuildNumber` disabled when comparing an exact IPA with the archive. Keep the export, distribution logs and provisioning profiles outside the repository. Run the following locally on the Mac.
+
+```bash
+python3 Scripts/check_release.py "/path/to/MitKarte.xcarchive" "/path/to/DeutschMaster.ipa"
+```
+
+The script checks signatures, matching app and widget versions, private and shared Keychain groups, distribution profile type, dSYM UUIDs, language resources, privacy manifests, permission descriptions, the Supabase key type and a short list of prohibited resources. Reassess the encryption declaration, data uses and SDK list when dependencies change. Check the [Apple SDK requirements](https://developer.apple.com/support/third-party-SDK-requirements/) and the [submission requirements](https://developer.apple.com/support/upcoming-requirements/).
+
+Use the [support](https://selsinan.github.io/mitkarte-support/) and [privacy](https://selsinan.github.io/mitkarte-support/privacy.html) URLs for Turkish. English uses `index-en.html` and `privacy-en.html`. German uses `index-de.html` and `privacy-de.html`. Update the separate public pages and in-app copy together. Never include a tester link, credentials, personal contact details or a review password in the public repositories.
+
+In Organizer, choose App Store Connect for external testing. Confirm the application ID, team and build number, then wait for processing in TestFlight. Add an internal group before the external group. Complete beta test information and provide review credentials through Apple's private form when needed. Submit for Beta App Review and verify approval before sharing a capped link. Public App Store review and release are separate decisions. See [Apple's external testing instructions](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers/).
 
 ## 5. Production Access & Security Boundaries
 

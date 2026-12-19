@@ -6234,29 +6234,6 @@
         }
       }
     },
-    "Apple aboneliklerini yönet": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple aboneliklerini yönet"
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Manage Apple subscriptions"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Apple-Abos verwalten"
-          }
-        }
-      }
-    },
     "Hesabımı sil": {
       "extractionState": "manual",
       "localizations": {
@@ -7978,29 +7955,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Freiwillig. Stadtname und Koordinaten des Stadtzentrums gehen an Open-Meteo. GPS wird nicht verwendet."
-          }
-        }
-      }
-    },
-    "Test sürümü ücretsizdir. Otomatik ödeme yoktur.": {
-      "extractionState": "manual",
-      "localizations": {
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Test sürümü ücretsizdir. Otomatik ödeme yoktur."
-          }
-        },
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "This test version is free. No automatic charges."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Die Testversion ist kostenlos. Es gibt keine automatischen Zahlungen."
           }
         }
       }
@@ -33876,6 +33830,351 @@
           "stringUnit": {
             "state": "translated",
             "value": "Regel üben"
+          }
+        }
+      }
+    },
+    "Gizlilik politikası": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gizlilik politikası"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datenschutzerklärung"
+          }
+        }
+      }
+    },
+    "privacy.intro": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "MitKarte’yi hesap açmadan kullanabilirsin. Reklam takibi yapmıyoruz ve kişisel verilerini satmıyoruz."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "You can use MitKarte without an account. We do not track you for advertising or sell personal data."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Du kannst MitKarte ohne Konto nutzen. Wir verfolgen dich nicht zu Werbezwecken und verkaufen keine persönlichen Daten."
+          }
+        }
+      }
+    },
+    "privacy.local": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cihazında kalanlar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On your device"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auf deinem Gerät"
+          }
+        }
+      }
+    },
+    "privacy.localBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Misafir olarak yaptığın çalışmalar cihazında saklanır. Kart tarama, defter fotoğrafları ve PDF işleme cihazında gerçekleşir. Widget yalnızca seçilen hazır kartın kimliğini, günü ve dilini uygulamayla paylaşır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Guest progress stays on your device. Scans, notebook photos and PDFs are processed on your device. The widget shares only the selected built-in card ID, day and language with the app."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Lernfortschritt als Gast bleibt auf deinem Gerät. Scans, Fotos aus deinem Heft und PDFs werden dort verarbeitet. Das Widget teilt nur die Kennung der ausgewählten integrierten Karte, den Tag und die Sprache mit der App."
+          }
+        }
+      }
+    },
+    "privacy.account": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap ve eşitleme"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account and sync"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Konto und Synchronisierung"
+          }
+        }
+      }
+    },
+    "privacy.accountBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kaydolursan Supabase e-posta adresini, hesap kimliğini ve kullanıcı adını işler. Doğrulama ve parola yenileme iletileri e-posta hizmeti üzerinden gönderilir. Bulut eşitlemesini açarsan kartlar, ilerleme, deneme yanıtları, yazı ve diyaloglar da Supabase’e kaydedilir. Eşitlemeyi Profil’den kapatmak yeni aktarımları durdurur. Önceki bulut kaydı korunur."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If you sign up, Supabase processes your email address, account ID and username. An email service delivers verification and password reset messages. Optional cloud sync stores cards, progress, practice answers, writing and dialogues in Supabase. Turning sync off in Profile stops future transfers. Your existing cloud copy remains."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bei der Registrierung verarbeitet Supabase deine E-Mail-Adresse, Kontokennung und deinen Benutzernamen. Ein E-Mail-Dienst versendet Nachrichten zur Bestätigung und zum Zurücksetzen des Passworts. Die optionale Cloud-Synchronisierung speichert Karten, Fortschritte, Prüfungsantworten, Texte und Dialoge bei Supabase. Du kannst sie im Profil ausschalten. Die bestehende Cloud-Kopie bleibt erhalten."
+          }
+        }
+      }
+    },
+    "privacy.friends": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arkadaşlar ve oyunlar"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Friends and games"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Freunde und Spiele"
+          }
+        }
+      }
+    },
+    "privacy.friendsBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kullanıcı adını bilenler seni bulabilir. Arkadaş istekleri, gönderilen kartlar, düello davetleri, hamleler ve engellemeler Supabase’de tutulur. Kartı alan kişi kendi kopyasını saklayabilir. Bildirdiğin kart ve ilgili hesap kimlikleri inceleme için kaydedilir. Kişileri engelleyebilir veya arkadaşlıktan çıkarabilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "People who know your username can find you. Supabase stores friend requests, shared cards, duel invitations, moves and blocks. Recipients can keep their own copies of cards. Reported cards and the associated account IDs are stored for review. You can block or remove friends."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wer deinen Benutzernamen kennt, kann dich finden. Supabase speichert Freundschaftsanfragen, geteilte Karten, Duelleinladungen, Spielzüge und Blockierungen. Empfänger können eigene Kopien von Karten behalten. Gemeldete Karten und die zugehörigen Kontokennungen werden zur Prüfung gespeichert. Du kannst Personen blockieren oder als Freunde entfernen."
+          }
+        }
+      }
+    },
+    "privacy.speech": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ses ve konuşma"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio and speech"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Audio und Sprache"
+          }
+        }
+      }
+    },
+    "privacy.speechBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mikrofonu konuşma alıştırmaları için kullanırız. Ses kayıtları bulut eşitlemesine dahil edilmez. Apple’a ses göndermek için her kayıt için ayrıca onayını isteriz. Çevrimdışı konuşma modeli isteğin üzerine Hugging Face’ten indirilir."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The microphone is used for speaking exercises. Cloud sync excludes audio recordings. We ask for separate permission for each clip before sending audio to Apple. The offline speech model is downloaded from Hugging Face at your request."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Das Mikrofon dient den Sprechübungen. Audioaufnahmen werden nicht mit der Cloud synchronisiert. Vor dem Senden an Apple fragen wir für jede Aufnahme einzeln nach deiner Zustimmung. Das Offline-Sprachmodell wird auf Wunsch von Hugging Face geladen."
+          }
+        }
+      }
+    },
+    "privacy.services": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumu ve haberler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather and news"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wetter und Nachrichten"
+          }
+        }
+      }
+    },
+    "privacy.servicesBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hava durumu için aradığın şehir veya seçtiğin şehir merkezinin koordinatları Open-Meteo’ya iletilir. GPS kullanılmaz. Haberler seçilen bölge için Google News’e bağlanır. Dış bağlantılarda ilgili sitenin kuralları geçerlidir. Çevrimiçi hizmetler bağlantı için IP adresini alır."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weather requests send your city search or the selected city centre coordinates to Open-Meteo. GPS is not used. News connects to Google News for the selected region. External sites apply their own policies. Online services receive your IP address to connect."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für das Wetter erhält Open-Meteo deine Stadtsuche oder die Koordinaten der gewählten Stadtmitte. GPS wird nicht verwendet. Nachrichten werden für die gewählte Region bei Google News abgerufen. Für externe Seiten gelten deren eigene Richtlinien. Onlinedienste erhalten für die Verbindung deine IP-Adresse."
+          }
+        }
+      }
+    },
+    "privacy.deletion": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Saklama, silme ve iletişim"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Retention, deletion and contact"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Speicherung, Löschung und Kontakt"
+          }
+        }
+      }
+    },
+    "privacy.deletionBody": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hesap verilerin hesabın açık olduğu sürece saklanır. Profil’de Hesabımı sil’i seçerek hesabını, bulut verilerini, arkadaşlıklarını ve bu cihazdaki hesap ilerlemeni silebilirsin. Diğer cihazlardaki yerel kopyaları ve dışa aktardığın yedekleri ayrıca kaldır. Erişim, düzeltme ve silme talepleri için MitKarte’ye ulaşabilirsin."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Account data is kept while your account is active. Choose Delete my account in Profile to delete your account, cloud data, friendships and account progress on this device. Remove local copies on other devices and exported backups separately. Contact MitKarte to request access, correction or deletion."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kontodaten bleiben gespeichert, solange dein Konto besteht. Wähle im Profil „Konto löschen“, um dein Konto, deine Cloud-Daten, Freundschaften und den Kontofortschritt auf diesem Gerät zu löschen. Entferne lokale Kopien auf anderen Geräten und exportierte Sicherungen separat. Für Auskunft, Berichtigung oder Löschung wende dich an MitKarte."
+          }
+        }
+      }
+    },
+    "Açık kaynak lisansları": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Açık kaynak lisansları"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open source licences"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open-Source-Lizenzen"
           }
         }
       }

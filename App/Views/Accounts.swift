@@ -62,6 +62,7 @@ struct AccountView: View {
         Button("Çevrimdışı çalış") { store.enter() }
         Text("Misafir çalışmaları bu cihazda saklanır. Arkadaşlarla paylaşım için hesap gerekir.")
           .font(.footnote).foregroundStyle(.secondary)
+        NavigationLink("Gizlilik politikası") { PrivacyPolicyView() }
       }.disabled(busy || store.linkBusy)
     }
     .onChange(of: store.recoveryLink != nil, initial: true) { _, present in
