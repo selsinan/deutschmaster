@@ -14,7 +14,9 @@ The release check passed 164 Swift and 15 Python tests, with the optional publis
 
 Three guest UI tests passed on a dedicated iPhone simulator in Turkish, English and German. The local release folder contains six 1320 × 2868 RGB screenshots per language. The privacy screen was checked separately in each language.
 
-Xcode Organizer created the Turkish-primary MitKarte record in App Store Connect and uploaded 1.0 (3). TestFlight finished processing the build and showed `Ready to Submit`. The internal test group has automatic distribution disabled. The external group was created with a public link capped at 20 testers, verified at 0 of 20. The link stays out of Git. The owner will supply private review contact and test account details directly in App Store Connect. An approved build is still required for external testing.
+Xcode Organizer created the Turkish-primary MitKarte record in App Store Connect and uploaded 1.0 (3). TestFlight finished processing the build and showed `Ready to Submit`. The internal test group has automatic distribution disabled. The external group was created with a public link capped at 20 testers, verified at 0 of 20. The link stays out of Git.
+
+App Store Connect saved the beta descriptions, feedback address, localized privacy links and build test instructions for Turkish, English and German. The review contact and notes were saved separately. The external group wizard still requests sign-in information. Only the owner enters demo credentials directly in Apple’s private form. Beta review has not yet been submitted.
 
 ### Navigation and friend games
 

@@ -104,7 +104,8 @@ Keep this backlog ordered by impact. When completing an item, move or update its
 - [x] Create the MitKarte app record and upload 1.0 (3) for TestFlight using Xcode Organizer.
 - [x] Verify TestFlight processing and capture six store screenshots per language in isolated guest simulator sessions.
 - [x] Create internal and external groups and verify the external invitation limit of 20.
-- [ ] Complete the private review fields, add build 3 to the external group, pass Beta App Review and verify installation via TestFlight.
+- [x] Save trilingual TestFlight metadata, build test instructions, review notes and the private review contact in App Store Connect.
+- [ ] Complete review sign-in, add build 3 to the external group, pass Beta App Review and verify installation via TestFlight.
 - [ ] Confirm the App Store privacy answers, age rating, content rights, review access and availability before a separately authorised public submission.
 - [x] Share only the UI language and built-in noun ID with the widget via a dedicated Keychain group.
 - [ ] Check the Home Screen widget after language, track, day and account changes on a signed device.
